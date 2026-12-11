@@ -123,6 +123,83 @@ class VisionLanguageModel:
 
         return answer.strip()
 
+    @torch.inference_mode()
+    def answer_images_batch(self, images, question, max_new_tokens=64, system=None):
+        """One question asked separately about each image, generated as one batch.
+
+        ``images`` holds paths or PIL images. Returns one answer per image.
+        """
+        if not images:
+            return []
+        pictures = []
+        for item in images:
+            if isinstance(item, (str, Path)):
+                with Image.open(item) as img:
+                    pictures.append(img.convert("RGB"))
+            else:
+                pictures.append(item.convert("RGB"))
+        system = system or ("You describe images. Always respond in English. Describe only what is visible. "
+                            "Keep answers concise.")
+        messages = [{"role": "system", "content": system},
+                    {"role": "user", "content": [{"type": "image"}, {"type": "text", "text": question}]}]
+        prompt = self.processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        tokenizer = self.processor.tokenizer
+        side, tokenizer.padding_side = tokenizer.padding_side, "left"
+        try:
+            inputs = self.processor(text=[prompt] * len(pictures), images=pictures, padding=True, return_tensors="pt")
+        finally:
+            tokenizer.padding_side = side
+        inputs = inputs.to(self.model.get_input_embeddings().weight.device)
+        generated = self.model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
+        generated = generated[:, inputs["input_ids"].shape[1]:]
+        return [text.strip() for text in self.processor.batch_decode(
+            generated, skip_special_tokens=True, clean_up_tokenization_spaces=False)]
+
+    @torch.inference_mode()
+    def yes_probability_batch(self, images, question, system=None):
+        """P(answer starts with "Yes") for a yes/no question about each image, from one forward pass."""
+        if not images:
+            return []
+        pictures = []
+        for item in images:
+            if isinstance(item, (str, Path)):
+                with Image.open(item) as img:
+                    pictures.append(img.convert("RGB"))
+            else:
+                pictures.append(item.convert("RGB"))
+        system = system or "You check images carefully. Answer only Yes or No."
+        messages = [{"role": "system", "content": system},
+                    {"role": "user", "content": [{"type": "image"},
+                                                 {"type": "text", "text": f"{question} Answer Yes or No."}]}]
+        prompt = self.processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        tokenizer = self.processor.tokenizer
+        side, tokenizer.padding_side = tokenizer.padding_side, "left"
+        try:
+            inputs = self.processor(text=[prompt] * len(pictures), images=pictures, padding=True, return_tensors="pt")
+        finally:
+            tokenizer.padding_side = side
+        inputs = inputs.to(self.model.get_input_embeddings().weight.device)
+        logits = self.model(**inputs).logits[:, -1, :].float()
+        yes = [tokenizer.encode(word, add_special_tokens=False)[0] for word in ("Yes", "yes")]
+        no = [tokenizer.encode(word, add_special_tokens=False)[0] for word in ("No", "no")]
+        pair = torch.stack([logits[:, yes].logsumexp(-1), logits[:, no].logsumexp(-1)], dim=-1)
+        return pair.softmax(-1)[:, 0].cpu().tolist()
+
+    @torch.inference_mode()
+    def answer_text(self, prompt, max_new_tokens=256, system=None):
+        """Text-only generation (summaries, answers composed from notes)."""
+        system = system or ("You are a careful assistant. Always respond in English. Use only the information "
+                            "you are given; if it is not enough, say so.")
+        messages = [{"role": "system", "content": system},
+                    {"role": "user", "content": [{"type": "text", "text": prompt}]}]
+        text = self.processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        inputs = self.processor(text=[text], return_tensors="pt")
+        inputs = inputs.to(self.model.get_input_embeddings().weight.device)
+        generated = self.model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False,
+                                        repetition_penalty=1.05)
+        generated = generated[:, inputs["input_ids"].shape[1]:]
+        return self.processor.batch_decode(generated, skip_special_tokens=True,
+                                           clean_up_tokenization_spaces=False)[0].strip()
 
     @torch.inference_mode()
     def answer_video_frames(

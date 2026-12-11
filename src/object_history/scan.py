@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 import json
 from pathlib import Path
+import re
 from time import perf_counter
 
 import numpy as np
@@ -131,6 +132,18 @@ def _read_rows(path):
     return rows
 
 
+PERSON_WORDS = {
+    "person", "people", "man", "men", "woman", "women", "guy", "guys", "girl", "girls", "boy", "boys", "lady",
+    "ladies", "female", "male", "kid", "kids", "child", "children", "adult", "pedestrian", "someone", "somebody",
+    "gentleman", "worker", "officer", "passenger", "customer", "teenager", "student",
+}
+
+
+def is_person_phrase(phrase):
+    """True when the phrase names a person ("female in blue top"), not an object."""
+    return any(word in PERSON_WORDS for word in re.findall(r"[a-z]+", phrase.lower()))
+
+
 def suppress_people_overlaps(objects, people, max_overlap=0.85):
     """Drop object detections that are really a whole person (e.g. "bag" on a coat)."""
     return [o for o in objects if not any(box_iou(o.box, p.box) >= max_overlap for p in people)]
@@ -172,23 +185,16 @@ def run_scan(video_path, folder, config, segmenter_factory, progress=None):
     started = perf_counter()
     if pending:
         segmenter = segmenter_factory()
+        resolution = getattr(segmenter, "resolution", None)
+        if resolution is not None:
+            segmenter.resolution = config.resolution  # the scan's own setting; restored below
         number = {index: position for position, index in enumerate(indices)}
-        with rows_path.open("a", encoding="utf-8") as stream:
-            for count, (frame, image) in enumerate(videos.iter_frames(info, pending, size), start=1):
-                encoding = segmenter.encode(image)
-                people = segmenter.detect(encoding, config.person_prompt, config.person_threshold, size, config.grid)
-                objects = segmenter.detect(encoding, config.object_phrase, config.object_threshold, size, config.grid)
-                if config.object_phrase.strip().lower() not in {"person", "people", "man", "woman"}:
-                    objects = suppress_people_overlaps(objects, people)
-                videos.write_jpeg(folder / "frames" / f"{frame:08d}.jpg", videos.resize(image, store), 82)
-                stream.write(json.dumps(_row(number[frame], frame, info.time_of(frame), objects, people)) + "\n")
-                if count % 10 == 0:
-                    stream.flush()
-                if progress:
-                    elapsed = perf_counter() - started
-                    progress("scan", (len(done) + count) / len(indices),
-                             f"Scanned {info.time_of(frame):.0f}s of {info.duration:.0f}s "
-                             f"({count / max(elapsed, 1e-6):.1f} samples/s)")
+        try:
+            _scan_frames(info, pending, size, store, number, segmenter, config, folder, rows_path, progress,
+                         len(done), len(indices), started)
+        finally:
+            if resolution is not None:
+                segmenter.resolution = resolution
     rows = sorted(_read_rows(rows_path), key=lambda row: row["frame"])
     with rows_path.open("w", encoding="utf-8") as stream:
         for row in rows:
@@ -197,3 +203,27 @@ def run_scan(video_path, folder, config, segmenter_factory, progress=None):
     meta["samples"] = len(rows)
     meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return load_scan(folder)
+
+
+def _scan_frames(info, pending, size, store, number, segmenter, config, folder, rows_path, progress, done, total,
+                 started):
+    """Detect people (and the object, if a phrase is set) on each pending frame."""
+    phrase = config.object_phrase.strip()
+    with rows_path.open("a", encoding="utf-8") as stream:
+        for count, (frame, image) in enumerate(videos.iter_frames(info, pending, size), start=1):
+            encoding = segmenter.encode(image)
+            people = segmenter.detect(encoding, config.person_prompt, config.person_threshold, size, config.grid)
+            objects = []
+            if phrase:
+                objects = segmenter.detect(encoding, phrase, config.object_threshold, size, config.grid)
+                if not is_person_phrase(phrase):
+                    objects = suppress_people_overlaps(objects, people)
+            videos.write_jpeg(folder / "frames" / f"{frame:08d}.jpg", videos.resize(image, store), 82)
+            stream.write(json.dumps(_row(number[frame], frame, info.time_of(frame), objects, people)) + "\n")
+            if count % 10 == 0:
+                stream.flush()
+            if progress:
+                elapsed = perf_counter() - started
+                progress("scan", (done + count) / total,
+                         f"Scanned {info.time_of(frame):.0f}s of {info.duration:.0f}s "
+                         f"({count / max(elapsed, 1e-6):.1f} samples/s)")

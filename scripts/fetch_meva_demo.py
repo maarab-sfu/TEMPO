@@ -118,7 +118,7 @@ def ground_truth(camera, folder, clips):
         frames, width = frame_count(clip)
         scale = OUTPUT_SIZE[0] / width
         name = clip.name.replace(".r13.avi", "")
-        clip_rows.append({"name": name, "offset_frames": offset, "frames": frames})
+        clip_rows.append({"name": name, "offset_frames": offset, "frames": frames, "width": width})
         parsed = parse_clip(folder, name)
         if parsed is None:
             print(f"no annotation for {name}", file=sys.stderr)
@@ -152,6 +152,31 @@ def ground_truth(camera, folder, clips):
     return {"camera": camera, "fps": fps, "size": list(OUTPUT_SIZE), "clips": clip_rows, "events": events}
 
 
+def people_truth(camera, folder, clip_rows, every_seconds=1.0, fps=30.0):
+    """Every annotated person box on a 1-sample-per-second grid of the joined video.
+
+    MEVA track ids restart in every 5-minute clip, so ids are written as "<clip>:<id>".
+    MEVA annotates the people taking part in annotated activities, not every bystander.
+    """
+    samples = {}
+    for number, clip in enumerate(clip_rows):
+        parsed = parse_clip(folder, clip["name"])
+        if parsed is None:
+            continue
+        kinds, tracks, _ = parsed
+        step = round(every_seconds * fps)
+        first = -(-clip["offset_frames"] // step) * step  # first grid frame inside this clip
+        for frame in range(first, clip["offset_frames"] + clip["frames"], step):
+            local = frame - clip["offset_frames"]
+            # The joined video was resampled from the clips' 30 fps; scale boxes like the video.
+            scale = OUTPUT_SIZE[0] / clip.get("width", 1920)
+            rows = [[f"{number}:{track}", *[round(v * scale, 1) for v in boxes[local]]]
+                    for track, boxes in tracks.items() if kinds.get(track) == "person" and local in boxes]
+            if rows:
+                samples[f"{frame / fps:.2f}"] = rows
+    return {"camera": camera, "every_seconds": every_seconds, "samples": samples}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--camera", default="bus.G331")
@@ -163,7 +188,14 @@ def main(argv=None):
             parser.error(f"{tool} is not on PATH")
     video = args.out / f"meva_{args.camera}.30min.mp4"
     truth_path = args.out / f"gt_{args.camera}.json"
+    people_path = args.out / f"gt_people_{args.camera}.json"
+    repo = args.out / "meva-data-repo"
     if video.is_file() and truth_path.is_file() and not args.force:
+        if not people_path.is_file():
+            fetch_annotations(repo, clip_names(args.camera))
+            clip_rows = json.loads(truth_path.read_text(encoding="utf-8"))["clips"]
+            people_path.write_text(json.dumps(people_truth(args.camera, repo, clip_rows)), encoding="utf-8")
+            print(f"person tracks: {people_path}")
         print(f"already built: {video} and {truth_path} (use --force to rebuild)")
         return 0
     clips_dir = args.out / "clips"
@@ -175,11 +207,11 @@ def main(argv=None):
         download(clip_url(name), path)
         clips.append(path)
     join(clips, clips_dir / f"{args.camera}.txt", video)
-    repo = args.out / "meva-data-repo"
     fetch_annotations(repo, names)
     truth = ground_truth(args.camera, repo, clips)
     truth["video"] = video.name
     truth_path.write_text(json.dumps(truth, indent=1), encoding="utf-8")
+    people_path.write_text(json.dumps(people_truth(args.camera, repo, truth["clips"])), encoding="utf-8")
     print(f"video: {video}\nground truth: {truth_path} ({len(truth['events'])} hand-over activities)")
     return 0
 
