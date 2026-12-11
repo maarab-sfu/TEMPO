@@ -59,6 +59,7 @@ data/playback/
 
 # Downloaded benchmark datasets
 data/datasets/
+data/benchmarks/videomme/
 
 # Generated evaluation reports
 data/reports/
