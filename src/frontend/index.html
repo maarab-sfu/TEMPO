@@ -61,6 +61,8 @@
             </div>
 
             <div>
+                <label><input id="memoryMode" type="checkbox" checked> Smart answers (people, scenes and objects)</label>
+                <div id="memoryStatus" class="history-note" role="status" aria-live="polite"></div>
                 <label><input id="objectMode" type="checkbox"> Object-aware mode</label>
                 <div id="objectReviewControls" hidden>
                     <label for="objectPhrase">Object to track</label>
@@ -105,5 +107,6 @@
     <script src="/static/app.js"></script>
     <script src="/static/object_mode.js?v=event-review-2"></script>
     <script src="/static/object_history.js?v=1"></script>
+    <script src="/static/memory.js?v=1"></script>
 </body>
 </html>

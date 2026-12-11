@@ -1,0 +1,357 @@
+"""Video memory tests that need no GPU.
+
+A synthetic video shows a person in a blue top and green trousers who walks in, stands
+still and leaves, a person in a red top who crosses later, and the first person coming
+back after a long gap. Fakes stand in for SAM 3.1, Qwen2.5-VL and CLIP.
+"""
+from pathlib import Path
+import tempfile
+import unittest
+
+import cv2
+import numpy as np
+from PIL import Image
+
+from src.object_history.segmenter import Detection
+from src.video_memory import ask as asking
+from src.video_memory import colors as colours
+from src.video_memory import describe as text
+from src.video_memory.build import MemoryConfig, Models, build_memory, load_memory
+
+WIDTH, HEIGHT, FPS, SECONDS = 320, 240, 5, 80
+BLUE, GREEN, RED, BLACK = (200, 60, 20), (30, 140, 40), (30, 30, 210), (25, 25, 25)
+
+
+def _blue_person(t):
+    if 2 <= t < 8:
+        return -30 + (t - 2) / 6 * 150      # walks in from the left
+    if 8 <= t < 20:
+        return 120                           # stands still
+    if 20 <= t < 28:
+        return 120 + (t - 20) / 8 * 230      # leaves on the right
+    if 62 <= t < 75:
+        return 60 + (t - 62) / 13 * 60       # comes back much later
+    return None
+
+
+def _red_person(t):
+    if 30 <= t < 45:
+        return 330 - (t - 30) / 15 * 380
+    return None
+
+
+def _draw(image, x, top, bottom):
+    x = int(x)
+    cv2.rectangle(image, (x, 100), (x + 30, 140), top, -1)
+    cv2.rectangle(image, (x, 140), (x + 30, 185), bottom, -1)
+
+
+def render(t, background):
+    image = background.copy()
+    blue, red = _blue_person(t), _red_person(t)
+    if blue is not None:
+        _draw(image, blue, BLUE, GREEN)
+    if red is not None:
+        _draw(image, red, RED, BLACK)
+    return image
+
+
+def make_video(path):
+    tiles = (np.indices((HEIGHT, WIDTH)).sum(axis=0) // 16) % 2
+    background = np.repeat((120 + 20 * tiles).astype(np.uint8)[:, :, None], 3, axis=2)
+    writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"MJPG"), FPS, (WIDTH, HEIGHT))
+    for index in range(FPS * SECONDS):
+        writer.write(render(index / FPS, background))
+    writer.release()
+
+
+def _people(image):
+    """Boxes of the drawn people: saturated or very dark pixels."""
+    image = image.astype(np.int16)
+    spread = image.max(axis=2) - image.min(axis=2)
+    mask = ((spread > 60) | (image.max(axis=2) < 50)).astype(np.uint8)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
+    out = []
+    for label in range(1, count):
+        x, y, w, h, area = stats[label]
+        if area >= 150:
+            top = image[y + 5:y + h // 3, x:x + w].reshape(-1, 3).mean(axis=0)
+            out.append(((float(x), float(y), float(x + w), float(y + h)), labels == label, top))
+    return out
+
+
+class FakeSegmenter:
+    resolution = 672
+
+    def __init__(self):
+        self.encoded = 0
+
+    def encode(self, image):
+        self.encoded += 1
+        return image
+
+    @staticmethod
+    def _grid(mask, size, grid):
+        shape = (max(1, round(size[0] * grid)), max(1, round(size[1] * grid)))
+        return cv2.resize(mask.astype(np.uint8), shape, interpolation=cv2.INTER_NEAREST) > 0
+
+    def detect(self, encoding, prompt, threshold, image_size, grid, duplicate_iou=0.8):
+        found = []
+        for box, mask, top in _people(encoding):
+            blue_top = top[0] > top[2] + 60
+            red_top = top[2] > top[0] + 60
+            score = 0.9
+            if prompt != "person":
+                wants_blue, wants_red = "blue" in prompt, "red" in prompt
+                score = 0.8 if (wants_blue and blue_top) or (wants_red and red_top) else 0.05
+            if score >= threshold:
+                found.append(Detection(box, score, self._grid(mask, image_size, grid)))
+        return found
+
+
+def _colour_of(image):
+    rgb = np.asarray(image.convert("RGB") if hasattr(image, "convert") else Image.open(image).convert("RGB"))
+    rgb = rgb.astype(np.int16)
+    blue = ((rgb[..., 2] - rgb[..., 0]) > 80).sum()
+    red = ((rgb[..., 0] - rgb[..., 2]) > 80).sum()
+    if max(blue, red) < 20:
+        return "none"
+    return "blue" if blue >= red else "red"
+
+
+class FakeVLM:
+    def __init__(self):
+        self.calls = 0
+
+    def answer_images_batch(self, images, question, max_new_tokens=64, system=None):
+        self.calls += 1
+        out = []
+        for image in images:
+            colour = _colour_of(image)
+            if question == text.PERSON_PROMPT:
+                out.append("A woman with short hair wearing a blue top and green pants." if colour == "blue"
+                           else "A man wearing a red jacket and black pants.")
+            elif question == text.SCENE_PROMPT:
+                out.append(f"A tiled hallway; a person in {colour} is visible." if colour != "none"
+                           else "An empty tiled hallway.")
+            else:
+                out.append("The person is standing in the hallway.")
+        return out
+
+    def yes_probability_batch(self, images, question, system=None):
+        self.calls += 1
+        asked = "blue" if "blue" in question else "red" if "red" in question else None
+        return [0.9 if asked and _colour_of(image) == asked else 0.1 for image in images]
+
+    def answer_text(self, prompt, max_new_tokens=256, system=None):
+        self.calls += 1
+        return "The woman in blue walks in, waits in the hallway and leaves to the right."
+
+    def answer_video_frames(self, frames, question, max_new_tokens=256, **kwargs):
+        self.calls += 1
+        return "A"
+
+
+class FakeClip:
+    @staticmethod
+    def _vector(index):
+        vector = np.zeros(512, dtype=np.float32)
+        vector[index] = 1.0
+        return vector
+
+    def encode_images(self, paths, batch_size=16):
+        index = {"blue": 0, "red": 1, "none": 2}
+        return np.stack([self._vector(index[_colour_of(path)]) for path in paths])
+
+    def encode_text(self, texts):
+        return np.stack([self._vector(0 if "blue" in t else 1 if "red" in t else 2) for t in texts])
+
+
+class ParsingTests(unittest.TestCase):
+    def test_time_ranges(self):
+        cases = {
+            "what does she do in the first 5 minutes of the video?": (0, 300),
+            "what happens in the last 2 minutes": (1680, 1800),
+            "between 2:00 and 4:30": (120, 270),
+            "from 1 minute to 3 minutes": (60, 180),
+            "after 10 minutes": (600, 1800),
+            "before 0:45": (0, 45),
+            "is there a dog at 12:30": (720, 780),
+            "first two minutes": (0, 120),
+        }
+        for question, expected in cases.items():
+            found = asking.parse_time_range(question, 1800)
+            self.assertIsNotNone(found, question)
+            self.assertEqual((round(found[0]), round(found[1])), expected, question)
+        self.assertIsNone(asking.parse_time_range("who is at the ATM?", 1800))
+
+    def test_routes(self):
+        self.assertEqual(asking.route("what happened to the bag?"), ("object", "bag"))
+        self.assertEqual(asking.route("who took the laptop"), ("object", "laptop"))
+        self.assertEqual(asking.route("what happened to the woman in blue"), ("person", "woman in blue"))
+        self.assertEqual(asking.route("female in blue top and green bottom"),
+                         ("person", "female in blue top and green bottom"))
+        self.assertEqual(asking.route("Tell me about the man with the red backpack who sits down"),
+                         ("person", "man with the red backpack"))
+        self.assertEqual(asking.route("what is the guy in the grey hoodie doing?"), ("person", "guy in the grey hoodie"))
+        self.assertEqual(asking.route("summarize the video")[0], "scene")
+        self.assertEqual(asking.route("how many people are there?")[0], "scene")
+
+    def test_query_colours(self):
+        self.assertEqual(colours.query_colors("female in blue top and green bottom"),
+                         [("top", "blue"), ("bottom", "green")])
+        self.assertEqual(colours.query_colors("man in a red jacket and black jeans"),
+                         [("top", "red"), ("bottom", "black")])
+        self.assertEqual(colours.query_colors("woman wearing blue"), [("any", "blue")])
+
+    def test_colour_match(self):
+        measured = [[("blue", 0.6), ("black", 0.3)], [("khaki", 0.5), ("gray", 0.4)]]
+        self.assertAlmostEqual(colours.color_match([("top", "blue"), ("bottom", "green")], measured), 1.0)
+        self.assertEqual(colours.color_match([("top", "red")], measured), 0.0)
+        self.assertIsNone(colours.color_match([], measured))
+
+    def test_region_colours_reads_dim_navy(self):
+        image = np.full((100, 40, 3), 30, np.uint8)
+        image[15:50] = (85, 45, 35)      # dim navy (BGR)
+        image[50:92] = (60, 80, 75)      # dull olive
+        top, bottom = colours.region_colors(image, (0, 0, 40, 100))
+        self.assertEqual(top[0][0], "blue")
+        self.assertIn(bottom[0][0], {"khaki", "green"})
+
+    def test_description_match(self):
+        wanted = colours.query_colors("woman in blue top and green bottom")
+        self.assertEqual(asking.description_match(wanted, "A woman in a dark blue jacket and olive green pants."), 1.0)
+        self.assertLess(asking.description_match(wanted, "A man in a red shirt and black jeans."), 0.2)
+
+
+class EndToEndTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        root = Path(cls.tmp.name)
+        cls.video = root / "hallway.avi"
+        make_video(cls.video)
+        cls.segmenter, cls.vlm = FakeSegmenter(), FakeVLM()
+        cls.models = Models(segmenter=cls.segmenter, vlm=cls.vlm, clip=FakeClip())
+        cls.cache = root / "memory"
+        cls.folder = build_memory(cls.video, cls.cache, MemoryConfig(scene_seconds=10.0), cls.models)
+        cls.memory = load_memory(cls.folder)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_people_are_tracked_with_their_story(self):
+        people = self.memory["people"]
+        self.assertEqual(len(people), 3, [(p["first_seen"], p["last_seen"]) for p in people])
+        first = people[0]
+        self.assertEqual(first["enters"], "left")
+        self.assertEqual(first["leaves"], "right")
+        self.assertTrue(any(6 <= s["start"] <= 10 and s["end"] >= 18 for s in first["stops"]), first["stops"])
+        self.assertEqual(first["colors"][0][0][0], "blue")
+        self.assertIn("blue top", first["description"])
+
+    def test_scenes_and_summaries(self):
+        self.assertEqual(len(self.memory["scenes"]), 8)
+        self.assertEqual(len(self.memory["minutes"]), 2)
+        self.assertTrue(self.memory["summary"])
+
+    def test_second_build_is_cached(self):
+        encoded, calls = self.segmenter.encoded, self.vlm.calls
+        build_memory(self.video, self.cache, MemoryConfig(scene_seconds=10.0), self.models)
+        self.assertEqual((self.segmenter.encoded, self.vlm.calls), (encoded, calls))
+
+    def test_person_question_in_a_window(self):
+        result = asking.ask(self.folder, "What does the woman in the blue top do in the first 30 seconds?", self.models)
+        self.assertEqual(result["route"], "person")
+        self.assertEqual(result["status"], "answered")
+        self.assertEqual(result["person"]["tracks"], [self.memory["people"][0]["id"]])
+        self.assertTrue(any("comes in from the left" in fact for fact in result["facts"]), result["facts"])
+        for item in result["evidence"]:
+            self.assertTrue((Path(result["run_dir"]) / item["image"]).is_file())
+
+    def test_person_fragments_are_grouped(self):
+        result = asking.ask(self.folder, "What does the woman in the blue top do?", self.models)
+        ids = [p["id"] for p in self.memory["people"]]
+        self.assertEqual(result["person"]["tracks"], [ids[0], ids[2]])
+        self.assertTrue(any("not tracked" in fact for fact in result["facts"]), result["facts"])
+
+    def test_other_person(self):
+        result = asking.ask(self.folder, "what does the man in red do?", self.models)
+        self.assertEqual(result["person"]["tracks"], [self.memory["people"][1]["id"]])
+
+    def test_scene_questions(self):
+        summary = asking.ask(self.folder, "Summarize the video", self.models)
+        self.assertEqual(summary["route"], "scene")
+        self.assertTrue(summary["answer"])
+        self.assertTrue(summary["evidence"])
+        specific = asking.ask(self.folder, "Is anyone wearing red at 0:35?", self.models)
+        self.assertEqual(specific["window"], [5.0, 65.0])
+        for item in specific["evidence"]:
+            self.assertTrue((Path(specific["run_dir"]) / item["image"]).is_file())
+
+    def test_object_questions_are_handed_off(self):
+        result = asking.ask(self.folder, "What happened to the bag?", self.models)
+        self.assertEqual((result["route"], result["status"]), ("object", "needs_object_history"))
+
+
+class ApiTests(unittest.TestCase):
+    """The ask endpoint end to end, with the fakes standing in for the models."""
+
+    @classmethod
+    def setUpClass(cls):
+        import time
+
+        from fastapi.testclient import TestClient
+
+        from src.api import video_memory as api
+        from src.api.main import app
+
+        cls.time = time
+        cls.tmp = tempfile.TemporaryDirectory()
+        root = Path(cls.tmp.name)
+        video = root / "hallway.avi"
+        make_video(video)
+        cls.api, cls.saved = api, (api.CACHE, api._video, api.models)
+        api.CACHE = root / "memory"
+        api._video = lambda video_id: video
+        fakes = Models(segmenter=FakeSegmenter(), vlm=FakeVLM(), clip=FakeClip())
+        api.models = lambda: fakes
+        cls.client = TestClient(app)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.api.CACHE, cls.api._video, cls.api.models = cls.saved
+        cls.tmp.cleanup()
+
+    def _wait(self, job_id):
+        for _ in range(200):
+            job = self.client.get(f"/api/ask/jobs/{job_id}").json()
+            if job["status"] in {"done", "failed"}:
+                return job
+            self.time.sleep(0.1)
+        self.fail("the job did not finish")
+
+    def test_ask_builds_the_memory_then_answers(self):
+        response = self.client.post("/api/videos/demo/ask", json={"question": "What does the woman in the blue top do?"})
+        self.assertEqual(response.status_code, 202)
+        job = self._wait(response.json()["job_id"])
+        self.assertEqual(job["status"], "done", job.get("error"))
+        result = job["result"]
+        self.assertEqual(result["route"], "person")
+        self.assertNotIn("run_dir", result)
+        self.assertEqual(self.client.get("/api/videos/demo/memory").json()["status"], "ready")
+        image = result["evidence"][0]["image"]
+        self.assertEqual(self.client.get(f"/api/ask/jobs/{job['job_id']}/files/{image}").status_code, 200)
+        self.assertEqual(self.client.get(f"/api/ask/jobs/{job['job_id']}/files/..%2Fanswer.txt").status_code, 404)
+        self.assertEqual(self.client.get(f"/api/ask/jobs/{job['job_id']}/files/answer.txt").status_code, 400)
+
+        other = result["candidates"][-1]["id"]
+        response = self.client.post("/api/videos/demo/ask", json={"question": "What does this person do?",
+                                                                    "person_id": other})
+        job = self._wait(response.json()["job_id"])
+        self.assertEqual(job["result"]["person"]["id"], other)
+
+
+if __name__ == "__main__":
+    unittest.main()

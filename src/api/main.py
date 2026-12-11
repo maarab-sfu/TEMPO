@@ -204,6 +204,13 @@ def index_uploaded_video(video_id: str, video_path: Path):
 
     except Exception as exc:
         jobs.update(video_id, "failed", str(exc))
+        return
+
+    # Then index people and scenes once, so later questions are answered from memory.
+    # Failures are reported by GET /api/videos/{video_id}/memory; frame search keeps working.
+    from src.api.video_memory import build as build_memory
+
+    build_memory(video_id, video_path)
 
 
 @app.post("/api/videos", status_code=202)
@@ -401,3 +408,7 @@ app.include_router(object_query_router)
 # Long-video object history (scan -> resting places -> handoffs -> cited answer)
 from src.api.object_history import router as object_history_router
 app.include_router(object_history_router)
+
+# Video memory: people, scenes and objects answered from one index built at upload
+from src.api.video_memory import router as video_memory_router
+app.include_router(video_memory_router)

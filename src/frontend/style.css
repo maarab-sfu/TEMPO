@@ -260,3 +260,31 @@ button:disabled {
     padding: 4px 8px;
     background: #303b55;
 }
+
+.person-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 12px;
+}
+
+.person-choice img {
+    height: 72px;
+    width: auto;
+    border-radius: 4px;
+}
+
+#memoryStatus {
+    margin: 4px 0 10px;
+}
+
+#memoryStatus button {
+    margin-left: 6px;
+    padding: 2px 8px;
+}
+
+#memoryStatus details p {
+    margin: 6px 0 0;
+    color: #d1d5db;
+}
