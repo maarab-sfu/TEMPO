@@ -180,3 +180,83 @@ button:disabled {
 #uploadStatus.success {
     color: #4ade80;
 }
+
+.video-stage {
+    position: relative;
+}
+
+#selectOverlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    border-radius: 8px;
+}
+
+.history-controls {
+    display: grid;
+    gap: 8px;
+    margin: 8px 0 12px;
+}
+
+.history-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.history-note {
+    margin: 0;
+    font-size: 13px;
+    color: #9ca3af;
+}
+
+.timeline-event {
+    width: 100%;
+    padding: 10px 0;
+    border-bottom: 1px solid #30343d;
+}
+
+.timeline-event .time {
+    padding: 4px 8px;
+    margin-right: 8px;
+}
+
+.timeline-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.timeline-thumbs figure {
+    margin: 0;
+    width: 160px;
+    cursor: pointer;
+}
+
+.timeline-thumbs img {
+    width: 100%;
+    display: block;
+    border-radius: 6px;
+}
+
+.timeline-thumbs figcaption {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-top: 4px;
+}
+
+.candidate-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.candidate-buttons button {
+    padding: 4px 8px;
+    background: #303b55;
+}

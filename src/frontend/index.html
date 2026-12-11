@@ -42,7 +42,10 @@
                 <option value="">Loading videos...</option>
             </select>
 
-            <video id="videoPlayer" controls></video>
+            <div class="video-stage">
+                <video id="videoPlayer" controls></video>
+                <canvas id="selectOverlay" hidden></canvas>
+            </div>
 
             <h3>Retrieved evidence</h3>
             <div id="evidence"></div>
@@ -68,6 +71,21 @@
                         <option value="summary">Object summary</option>
                     </select>
                 </div>
+                <label><input id="historyMode" type="checkbox"> Object history (long videos)</label>
+                <div id="historyControls" class="history-controls" hidden>
+                    <label for="historyPhrase">Object</label>
+                    <input id="historyPhrase" type="text" maxlength="120" placeholder="e.g. laptop, black backpack">
+                    <div class="history-actions">
+                        <button id="historyPick" type="button">Select it on the video</button>
+                        <button id="historyClear" type="button" hidden>Clear selection</button>
+                        <span id="historySelection" class="history-note"></span>
+                    </div>
+                    <label><input id="historyDescribe" type="checkbox"> Describe the people (slower)</label>
+                    <p class="history-note">
+                        The first question scans the whole video (about 5 minutes per 30 minutes of video);
+                        later questions about the same object reuse the scan.
+                    </p>
+                </div>
             </div>
 
             <form id="questionForm">
@@ -86,5 +104,6 @@
 
     <script src="/static/app.js"></script>
     <script src="/static/object_mode.js?v=event-review-2"></script>
+    <script src="/static/object_history.js?v=1"></script>
 </body>
 </html>
