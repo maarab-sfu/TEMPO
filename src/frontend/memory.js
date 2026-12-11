@@ -142,14 +142,14 @@
     reply.textContent = result.answer || 'No answer.';
     const meta = document.createElement('div');
     meta.className = 'history-note';
-    const window = result.window_text ? ` · ${clock(result.window[0])}–${clock(result.window[1])}` : '';
-    meta.textContent = `Answered from: ${result.route}${result.phrase ? ` (“${result.phrase}”)` : ''}${window}`;
+    const range = result.window_text ? ` · ${clock(result.window[0])}–${clock(result.window[1])}` : '';
+    meta.textContent = `Answered from: ${result.route}${result.phrase ? ` (“${result.phrase}”)` : ''}${range}`;
     reply.appendChild(meta);
 
     if (result.route === 'person' && result.candidates?.length) {
-      const row = document.createElement('div');
-      row.className = 'candidate-buttons';
-      row.append(result.person ? 'Not this person? ' : 'Closest matches: ');
+      const choices = document.createElement('div');
+      choices.className = 'candidate-buttons';
+      choices.append(result.person ? 'Not this person? ' : 'Closest matches: ');
       for (const candidate of result.candidates.filter(c => c.id !== result.person?.id).slice(0, 6)) {
         const choice = document.createElement('button');
         choice.type = 'button';
@@ -160,9 +160,9 @@
         image.alt = candidate.label || 'person';
         choice.append(image, clock(candidate.first_seen));
         choice.addEventListener('click', () => ask(text, { person_id: candidate.id }));
-        row.appendChild(choice);
+        choices.appendChild(choice);
       }
-      reply.appendChild(row);
+      reply.appendChild(choices);
     }
     if (select.value !== videoId || !evidence) return;
     evidence.replaceChildren();
