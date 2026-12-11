@@ -222,8 +222,13 @@ def proposed_claims(raw):
     """Read typed observations and recover separate sentences from plain replies."""
     seen = set()
     boundary = r"(?<=[.!?])\s+(?!\[)|\s*[,;]?\s+\b(?:and\s+)?then\s+"
+    frame_reference = r"\[(?:(?:frames?\s+)?[0-9]+(?:\s*,\s*[0-9]+)*|none)\]"
     for line in raw.splitlines():
-        for part in re.split(boundary, line, flags=re.IGNORECASE):
+        # Qwen sometimes puts several independently cited observations on one line.
+        line = re.sub(
+            rf"({frame_reference}[.!?]?)\s+(?=[A-Z])", r"\1\n", line,
+        )
+        for part in re.split(rf"{boundary}|\n", line, flags=re.IGNORECASE):
             part = re.sub(r"^\s*(?:[-*]+\s*|\d+[.)]\s+)", "", part).strip("* ")
             match = re.match(r"^(CHANGE|VISIBLE|INFERENCE)\s*:\s*(.*)", part, flags=re.IGNORECASE)
             kind, claim = (match[1].lower(), match[2].strip("* ")) if match else ("change", part)
@@ -232,7 +237,7 @@ def proposed_claims(raw):
                 continue
             labels = re.findall(r"\[(G[1-9][0-9]*)\]", claim, flags=re.IGNORECASE)
             claim = re.sub(r"\s*\[G[1-9][0-9]*\]", "", claim, flags=re.IGNORECASE).strip()
-            claim = re.sub(r"\s*\[(?:[0-9]+|none)\]\s*[.!]?\s*$", "", claim, flags=re.IGNORECASE)
+            claim = re.sub(rf"\s*{frame_reference}\s*[.!?]?\s*$", "", claim, flags=re.IGNORECASE)
             key = claim.rstrip(".!?").casefold(), tuple(sorted(set(label.upper() for label in labels)))
             if claim and key not in seen:
                 seen.add(key)
@@ -398,7 +403,59 @@ def track_result_events(rows, object_name, width, height, stride):
         x1, y1, x2, y2 = row["bbox_xyxy"]
         return (y1, height - y2, x1, width - x2)
 
+    edges = ("top", "bottom", "left", "right")
+    margin = max(2, round(min(width, height) * 0.01))
+
+    def linked(left, right):
+        return left["track_id"] in (right["track_id"], right.get("candidate_previous_track_id"))
+
+    def gap_edge(left, right):
+        if left == 0 or right + 1 == len(rows):
+            return None
+        previous, last, first, following = rows[left - 1], rows[left], rows[right], rows[right + 1]
+        if (
+            not linked(last, first) or not detected(previous) or not detected(following)
+            or previous["track_id"] != last["track_id"] or following["track_id"] != first["track_id"]
+            or last["frame_index"] - previous["frame_index"] != stride
+            or following["frame_index"] - first["frame_index"] != stride
+        ):
+            return None
+        before, leaving, returning, after = map(edge_distances, (previous, last, first, following))
+        matches = [
+            i for i, _ in enumerate(edges)
+            if 0 <= leaving[i] <= margin and 0 <= returning[i] <= margin
+            and before[i] > leaving[i] and after[i] > returning[i]
+        ]
+        return matches[0] if len(matches) == 1 else None
+
     detections = [i for i, row in enumerate(rows) if detected(row)]
+    rejected = {}
+    if stride == 1:
+        for left, middle, right in zip(detections, detections[1:], detections[2:]):
+            # Require at least two misses on each side and a short, uninterrupted frame span.
+            if min(middle - left, right - middle) < 3:
+                continue
+            last, hit, first = rows[left], rows[middle], rows[right]
+            if (
+                first["frame_index"] - last["frame_index"] != right - left
+                or not 0 < first["timestamp"] - last["timestamp"] <= 1.0
+                or hit.get("phase") == "seed"
+                or not last["track_id"] == hit["track_id"] == first["track_id"]
+            ):
+                continue
+            edge = gap_edge(left, right)
+            if edge is None:
+                continue
+            # Preserve near-edge hits. An isolated interior hit must be at least one
+            # boundary-box size away from the exit/re-entry edge to be rejected.
+            extent = max(max(x2 - x1, y2 - y1) for x1, y1, x2, y2 in (last["bbox_xyxy"], first["bbox_xyxy"]))
+            if edge_distances(hit)[edge] > margin + extent:
+                rejected[middle] = {
+                    **evidence(hit), "reason": "isolated_hit_in_edge_gap", "edge": edges[edge],
+                    "boundary_frame_indices": [last["frame_index"], first["frame_index"]],
+                }
+        detections = [i for i in detections if i not in rejected]
+
     events = []
     for left, right in zip(detections, detections[1:]):
         if right == left + 1:
@@ -408,35 +465,23 @@ def track_result_events(rows, object_name, width, height, stride):
             continue
         previous = rows[left - 1] if left else None
         following = rows[right + 1] if right + 1 < len(rows) else None
-        related = last["track_id"] in (first["track_id"], first.get("candidate_previous_track_id"))
         middle = rows[(left + right) // 2]
+        if (left + right) // 2 in rejected:
+            # Cite an actual missing-mask frame. The rejected raw hit stays in diagnostics.
+            middle = rows[left + 1]
         selected = [last, middle, first]
         claim = f"Tracking detected the {object_name} before a gap and reported a detection afterward."
-        if not related:
+        if not linked(last, first):
             claim += " The tracker did not link the two detections."
-        if (
-            related and previous and following and detected(previous) and detected(following)
-            and previous["track_id"] == last["track_id"] and following["track_id"] == first["track_id"]
-            and last["frame_index"] - previous["frame_index"] == stride
-            and following["frame_index"] - first["frame_index"] == stride
-        ):
-            before, leaving, returning, after = (
-                edge_distances(row) for row in (previous, last, first, following)
+        edge_index = gap_edge(left, right)
+        if edge_index is not None:
+            edge = edges[edge_index]
+            claim = (
+                f"The {object_name} moves toward the {edge} edge, goes undetected, "
+                f"and appears to return through the {edge} edge. "
+                "The track is consistent with leaving and re-entering the frame."
             )
-            margin = max(2, round(min(width, height) * 0.01))
-            matching_edges = [
-                edge for i, edge in enumerate(("top", "bottom", "left", "right"))
-                if 0 <= leaving[i] <= margin and 0 <= returning[i] <= margin
-                and before[i] > leaving[i] and after[i] > returning[i]
-            ]
-            if len(matching_edges) == 1:
-                edge = matching_edges[0]
-                claim = (
-                    f"The {object_name} moves toward the {edge} edge, goes undetected, "
-                    f"and appears to return through the {edge} edge. "
-                    "The track is consistent with leaving and re-entering the frame."
-                )
-                selected = [previous, *selected, following]
+            selected = [previous, *selected, following]
         events.append({
             "claim": claim, "kind": "change", "identities": [], "link_statuses": {},
             "undetected_frame_interval": [rows[left + 1]["frame_index"], rows[right - 1]["frame_index"]],
@@ -448,7 +493,7 @@ def track_result_events(rows, object_name, width, height, stride):
         events.append({"claim": f"The tracker detected the {object_name} in this frame.",
                        "kind": "visible", "identities": [], "link_statuses": {},
                        "evidence": [evidence(last)]})
-    return events
+    return events, list(rejected.values())
 
 
 def summarize_track_results(path, video_override):
@@ -470,7 +515,7 @@ def summarize_track_results(path, video_override):
     if not rows or sorted(set(indices)) != indices or type(stride) is not int or stride < 1:
         raise ValueError("Expected sorted, unique source frames and a positive stride.")
     object_name = report.get("redetect_text") or report.get("text_prompt") or "tracked object"
-    events = track_result_events(rows, object_name, width, height, stride)
+    events, rejected = track_result_events(rows, object_name, width, height, stride)
     result = summarize_timeline({
         "question": f"What does the tracking show for the {object_name}?",
         "requested_identity": None, "tracked_window_count": 1,
@@ -479,29 +524,40 @@ def summarize_track_results(path, video_override):
     result["coverage"]["scope"] = "Saved SAM detections and sampled frames without a mask."
     result["track_results"] = str(path.resolve())
     result["source_video"] = str(video.resolve())
+    result["track_validation"] = {"rejected_detections": rejected}
     return result
 
 
-def answer_with_auto_track(args, target_time):
+def run_sam_step(script_name, options, log):
+    script = Path(__file__).resolve().with_name(script_name)
+    with log.open("x", encoding="utf-8") as stream:
+        completed = subprocess.run(
+            [sys.executable, "-u", str(script), *options], stdout=stream, stderr=subprocess.STDOUT,
+        )
+    if completed.returncode:
+        raise ValueError(f"{script_name} exited with code {completed.returncode}. See {log}")
+
+
+def answer_with_auto_track(args, target_time, *, track_output=None, scan_seed=None):
     """Find a text seed near the question time and track that local window."""
     start = max(0.0, target_time - args.window_seconds / 2)
-    track_output = args.output / "sam_track"
-    tracker = Path(__file__).resolve().with_name("track_scene_sam31.py")
-    command = [
-        sys.executable, "-u", str(tracker), "--video", str(args.video),
+    track_output = track_output or args.output / "sam_track"
+    options = [
+        "--video", str(args.video),
         "--checkpoint", str(args.checkpoint), "--output", str(track_output),
         "--text", args.track_object, "--redetect-text", args.track_object,
         "--start", str(start), "--seconds", str(args.window_seconds),
         "--stride", "1", "--resolution", str(args.resolution),
         "--threshold", str(args.detection_threshold),
     ]
-    args.output.mkdir(parents=True)
-    log = args.output / "sam_track.log"
+    if scan_seed is not None:
+        width, height = scan_seed["processed_size_wh"]
+        x1, y1, x2, y2 = scan_seed["candidates"][0]["bbox_xyxy"]
+        box = (x1 / width, y1 / height, x2 / width, y2 / height)
+        options.extend(["--seed-frame", str(scan_seed["frame_index"]), "--seed-box", *map(str, box)])
+    log = track_output.with_suffix(".log")
     print(f"Tracking the {args.track_object} near {target_time:g} s. Log: {log}", flush=True)
-    with log.open("x", encoding="utf-8") as stream:
-        completed = subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT)
-    if completed.returncode:
-        raise ValueError(f"Automatic SAM tracking exited with code {completed.returncode}. See {log}")
+    run_sam_step("track_scene_sam31.py", options, log)
 
     manifest = track_output / "results.json"
     result = summarize_track_results(manifest, args.video)
@@ -517,6 +573,84 @@ def answer_with_auto_track(args, target_time):
     result["coverage"]["reviewed_interval"] = [report["frames"][0]["timestamp"], report["frames"][-1]["timestamp"]]
     if report["seed_frame_index"] is None:
         result["answer"] = f"SAM did not find a seed for the {args.track_object} in the reviewed window."
+    return result
+
+
+def discover_track_windows(args):
+    scan_output = args.output / "sparse_scan"
+    scan_log = scan_output.with_suffix(".log")
+    print(f"Scanning for the {args.track_object} every {args.sample_seconds:g} s. Log: {scan_log}", flush=True)
+    seed_score = args.detection_threshold if args.seed_min_score is None else args.seed_min_score
+    run_sam_step("scan_scene_candidates.py", [
+        "--video", str(args.video), "--text", args.track_object,
+        "--checkpoint", str(args.checkpoint), "--output", str(scan_output),
+        "--sample-seconds", str(args.sample_seconds), "--max-track-windows", "0",
+        "--metadata-only", "--validate-seeds", "--seed-min-score", str(seed_score),
+        "--window-seconds", str(args.window_seconds), "--threshold", str(args.detection_threshold),
+        "--resolution", str(args.resolution),
+    ], scan_log)
+    manifest = scan_output / "candidates.json"
+    scan = read_json(manifest)
+    hits = [row for row in scan["samples"] if row["status"] == "scanned" and row["candidates"]]
+    confirmed = [row for row in hits if row["seed_validation"]["status"] == "confirmed"]
+    # Group nearby detections before allocating the window budget across the video.
+    group_seconds = args.window_seconds / 2
+    groups = {}
+    for row in confirmed:
+        start = max(0.0, row["frame_index"] / scan["source_fps"] - group_seconds)
+        bucket = math.floor(start / group_seconds)
+        score = row["candidates"][0]["detection_score"]
+        if bucket not in groups or score > groups[bucket][0]:
+            groups[bucket] = (score, row)
+    seeds = [row for _, row in spread(list(groups.values()), args.max_windows)]
+    decode_errors = sum(row["status"] == "decode_error" for row in scan["samples"])
+
+    windows, tracking = [], []
+    for seed in seeds:
+        index = seed["frame_index"]
+        time = index / scan["source_fps"]
+        identifier = f"w{index:08d}"
+        record = {"window_id": identifier, "scan_seed_frame_index": index, "scan_seed_timestamp": seed["timestamp"]}
+        track_output = args.output / identifier
+        try:
+            result = answer_with_auto_track(args, time, track_output=track_output, scan_seed=seed)
+        except ValueError as exc:
+            tracking.append({**record, "status": "tracking_error", "error": str(exc)})
+            continue
+        tracking.append({
+            **record, "status": result["status"], "track_results": result["track_results"],
+            "reviewed_interval": result["coverage"]["reviewed_interval"],
+            "automatic_seed": result["automatic_seed"],
+            "track_validation": result["track_validation"],
+        })
+        windows.append({"window_id": identifier, "events": result["observations"]})
+
+    result = summarize_timeline({
+        "question": args.question, "requested_identity": None,
+        "tracked_window_count": len(windows), "windows": windows,
+    })
+    result["source_video"] = str(args.video.resolve())
+    result["coverage"]["scope"] = "Sparse full-video detections followed by frame-by-frame tracking in selected windows."
+    result["discovery"] = {
+        "scan_manifest": str(manifest.resolve()), "sample_seconds": args.sample_seconds,
+        "samples": scan["sample_count"], "samples_with_detections": len(hits),
+        "confirmed_seeds": len(confirmed), "seed_min_score": seed_score,
+        "seed_validation": [
+            {"frame_index": row["frame_index"], "timestamp": row["timestamp"],
+             "detection_score": row["candidates"][0]["detection_score"], **row["seed_validation"]}
+            for row in hits
+        ],
+        "decode_errors": decode_errors, "candidate_windows": len(groups),
+        "max_windows": args.max_windows, "windows": tracking,
+    }
+    if not seeds:
+        result["answer"] = (
+            f"The sparse scan found candidates for the {args.track_object}, but no seed passed validation."
+            if hits else f"The sparse scan found no detections for the {args.track_object} in the decoded samples."
+        )
+    elif not windows:
+        result["status"] = "error"
+        result["answer"] = "All selected tracking windows failed. See the tracking logs."
     return result
 
 
@@ -580,7 +714,7 @@ def main():
     source.add_argument("--identities", type=Path)
     source.add_argument("--timeline", type=Path, help="Summarize saved observations without running Qwen.")
     source.add_argument("--track-results", type=Path, help="Summarize a saved SAM tracking results.json.")
-    source.add_argument("--track-object", help="Detect and track an object near the question time.")
+    source.add_argument("--track-object", help="Track a named object near a question time or discover windows across the video.")
     parser.add_argument("--question")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--video", type=Path)
@@ -588,8 +722,12 @@ def main():
     parser.add_argument("--model", default="Qwen/Qwen2.5-VL-3B-Instruct")
     parser.add_argument("--checkpoint", type=Path, default=Path("models/sam3.1_multiplex.pt"))
     parser.add_argument("--window-seconds", type=float, default=3.0)
+    parser.add_argument("--sample-seconds", type=float, default=2.0, help="Sparse scan interval for questions without a timestamp.")
+    parser.add_argument("--max-windows", type=int, default=6, help="Maximum number of discovered windows to track.")
     parser.add_argument("--resolution", type=int, default=1008)
     parser.add_argument("--detection-threshold", type=float, default=0.35)
+    parser.add_argument("--seed-min-score", type=float,
+                        help="Optional minimum score for discovery anchors before nearby-frame validation.")
     args = parser.parse_args()
     if args.identity:
         args.identity = args.identity.upper()
@@ -610,12 +748,17 @@ def main():
             parser.error("--track-object requires a nonempty object phrase and an existing --video.")
         if not args.checkpoint.is_file():
             parser.error(f"SAM checkpoint not found: {args.checkpoint}")
-        target_time = question_time(args.question or "")
-        if target_time is None or not math.isfinite(target_time):
-            parser.error('Include a target time in --question, such as "around 17 seconds".')
+        if not (args.question or "").strip():
+            parser.error("--track-object requires a nonempty --question.")
+        target_time = question_time(args.question)
+        if target_time is not None and not math.isfinite(target_time):
+            parser.error("The question time must be finite.")
         if (not math.isfinite(args.window_seconds) or args.window_seconds <= 0
-                or args.resolution < 1 or not 0 <= args.detection_threshold <= 1):
-            parser.error("Use a positive duration and resolution and a detection threshold from 0 to 1.")
+                or not math.isfinite(args.sample_seconds) or args.sample_seconds <= 0
+                or min(args.max_windows, args.resolution) < 1 or not 0 <= args.detection_threshold <= 1):
+            parser.error("Use positive durations, window budget, and resolution, and a detection threshold from 0 to 1.")
+        if args.seed_min_score is not None and not args.detection_threshold <= args.seed_min_score <= 1:
+            parser.error("--seed-min-score must be at least --detection-threshold and at most 1.")
 
     try:
         if args.identities:
@@ -624,7 +767,9 @@ def main():
             run(args, lambda: VisionLanguageModel(model_name=args.model))
             return
         if args.track_object:
-            result = answer_with_auto_track(args, target_time)
+            args.output.mkdir(parents=True)
+            result = (answer_with_auto_track(args, target_time) if target_time is not None else
+                      discover_track_windows(args))
         else:
             result = (summarize_timeline(read_json(args.timeline)) if args.timeline else
                       summarize_track_results(args.track_results, args.video))

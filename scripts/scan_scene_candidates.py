@@ -14,9 +14,9 @@ import torch
 from torch.nn.functional import interpolate
 
 if __package__:
-    from .track_scene_sam31 import write_image
+    from .track_scene_sam31 import mask_appearance, write_image
 else:
-    from track_scene_sam31 import write_image
+    from track_scene_sam31 import mask_appearance, write_image
 
 
 COLORS = ((60, 210, 255), (255, 165, 70), (110, 235, 110), (235, 120, 240),
@@ -107,7 +107,45 @@ def detect_candidates(detector, image, args):
             [ranked_scores[i] for i, keep in zip(retained, valid, strict=True) if keep])
 
 
-def scan(capture, fps, indices, detector, args):
+def corroborate_seed(capture, index, fps, image, mask, box, detector, args, stop):
+    """Look for a nearby text detection consistent with the anchor mask."""
+    x1, y1, x2, y2 = box
+    center_x, center_y = (x1 + x2) / 2, (y1 + y2) / 2
+    area = (x2 - x1) * (y2 - y1)
+    allowed_motion = max(math.hypot(x2 - x1, y2 - y1), 0.08 * math.hypot(*image.shape[:2]))
+    appearance = mask_appearance(image, mask)
+    offset = max(1, round(min(0.2, args.window_seconds / 4) * fps))
+    probes = []
+    for probe_index in (index - offset, index + offset):
+        if not 0 <= probe_index < stop:
+            continue
+        probe = {"frame_index": probe_index, "status": "decode_error"}
+        probes.append(probe)
+        try:
+            seek(capture, probe_index)
+            ok, frame = capture.read()
+        except OSError:
+            continue
+        if not ok:
+            continue
+        frame = resize_frame(frame, args.max_image_side)
+        masks, _, scores = detect_candidates(detector, frame, args)
+        probe["status"] = "no_match"
+        for candidate, score in zip(masks, scores, strict=True):
+            a, b, c, d = mask_box(candidate)
+            ratio = (c - a) * (d - b) / area
+            movement = math.hypot((a + c) / 2 - center_x, (b + d) / 2 - center_y)
+            if not 0.25 <= ratio <= 4 or movement > allowed_motion:
+                continue
+            similarity = float(appearance @ mask_appearance(frame, candidate))
+            if similarity >= 0.70:
+                probe.update(status="matched", appearance_similarity=round(similarity, 6),
+                             detection_score=round(score, 6))
+                return {"status": "confirmed", "probes": probes}
+    return {"status": "unconfirmed", "probes": probes}
+
+
+def scan(capture, fps, indices, detector, args, stop):
     samples = []
     with (args.output / "scan_progress.jsonl").open("x", encoding="utf-8") as progress:
         for number, index in enumerate(indices, start=1):
@@ -125,13 +163,17 @@ def scan(capture, fps, indices, detector, args):
                 image = resize_frame(image, args.max_image_side)
                 masks, logits, scores = detect_candidates(detector, image, args)
                 ids = [f"f{index:08d}-c{i:02d}" for i in range(1, len(scores) + 1)]
-                overlay, boxes = annotate(image, masks, [f"C{i}" for i in range(1, len(ids) + 1)], seconds)
-                overlay_path = f"scan_overlays/{index:08d}.jpg"
-                write_image(args.output / overlay_path, overlay)
+                overlay_path = None
                 seed_path = None
-                if logits is not None:
-                    seed_path = f"seeds/{index:08d}.npz"
-                    np.savez_compressed(args.output / seed_path, logits=logits, masks=masks)
+                if args.metadata_only:
+                    boxes = [mask_box(mask) for mask in masks]
+                else:
+                    overlay, boxes = annotate(image, masks, [f"C{i}" for i in range(1, len(ids) + 1)], seconds)
+                    overlay_path = f"scan_overlays/{index:08d}.jpg"
+                    write_image(args.output / overlay_path, overlay)
+                    if logits is not None:
+                        seed_path = f"seeds/{index:08d}.npz"
+                        np.savez_compressed(args.output / seed_path, logits=logits, masks=masks)
                 row = {
                     "frame_index": index, "timestamp": seconds, "timestamp_source": time_source,
                     "status": "scanned", "processed_size_wh": [image.shape[1], image.shape[0]],
@@ -142,6 +184,13 @@ def scan(capture, fps, indices, detector, args):
                         for slot, (identifier, box, score) in enumerate(zip(ids, boxes, scores, strict=True))
                     ],
                 }
+                if args.validate_seeds and row["candidates"]:
+                    if scores[0] < args.seed_min_score:
+                        row["seed_validation"] = {"status": "below_seed_score", "probes": []}
+                    else:
+                        row["seed_validation"] = corroborate_seed(
+                            capture, index, fps, image, masks[0], boxes[0], detector, args, stop,
+                        )
             samples.append(row)
             progress.write(json.dumps(row, allow_nan=False) + "\n")
             progress.flush()
@@ -276,9 +325,10 @@ def run(args, core, device, dtype):
         indices = [first + round(i * stride) for i in range(math.ceil((stop - first) / stride))
                    if first + round(i * stride) < stop]
         args.output.mkdir(parents=True)
-        (args.output / "scan_overlays").mkdir()
-        (args.output / "seeds").mkdir()
-        samples = scan(capture, fps, indices, core.get_detector_context(), args)
+        if not args.metadata_only:
+            (args.output / "scan_overlays").mkdir()
+            (args.output / "seeds").mkdir()
+        samples = scan(capture, fps, indices, core.get_detector_context(), args, stop)
         windows = plan_windows(samples, first, stop, fps, args)
         result = {
             "schema_version": 1, "source_video": str(args.video), "source_fps": fps,
@@ -292,7 +342,7 @@ def run(args, core, device, dtype):
         }
         manifest = args.output / "candidates.json"
         write_json(manifest, result)
-        tracker = core.get_tracking_context()
+        tracker = core.get_tracking_context() if args.max_track_windows else None
         for window in windows:
             if window["status"] != "planned":
                 continue
@@ -326,6 +376,11 @@ def main():
     parser.add_argument("--sample-seconds", type=float, default=2)
     parser.add_argument("--window-seconds", type=float, default=3)
     parser.add_argument("--max-track-windows", type=int, default=4, help="Track 0 to run the scan only.")
+    parser.add_argument("--metadata-only", action="store_true",
+                        help="Skip scan images and mask archives when --max-track-windows is 0.")
+    parser.add_argument("--validate-seeds", action="store_true",
+                        help="Corroborate the leading detection in nearby frames in metadata-only mode.")
+    parser.add_argument("--seed-min-score", type=float, help="Minimum anchor score before corroboration.")
     parser.add_argument("--max-track-objects", type=int, default=8, help="Maximum tracks per selected window (1–16).")
     parser.add_argument("--track-stride", type=int, default=2)
     parser.add_argument("--threshold", type=float, default=0.35)
@@ -345,6 +400,14 @@ def main():
             or min(args.track_stride, args.resolution, args.max_image_side) < 1
             or not 0 <= args.threshold <= 1):
         parser.error("Invalid tracking budget, resolution, or threshold.")
+    if args.metadata_only and args.max_track_windows:
+        parser.error("--metadata-only requires --max-track-windows 0.")
+    if args.validate_seeds and not args.metadata_only:
+        parser.error("--validate-seeds requires --metadata-only.")
+    if args.seed_min_score is None:
+        args.seed_min_score = args.threshold
+    elif not args.threshold <= args.seed_min_score <= 1:
+        parser.error("--seed-min-score must be at least --threshold and at most 1.")
     if not torch.cuda.is_available():
         parser.error("CUDA is unavailable. Run this in your existing VideoMind CUDA virtual environment.")
 

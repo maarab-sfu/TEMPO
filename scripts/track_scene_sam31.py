@@ -92,11 +92,24 @@ def pick_point(sample):
         cv2.destroyAllWindows()
 
 
-def find_text_seed(model, samples, start, text, resolution, threshold, fps):
+def matches_seed_box(mask, box):
+    ys, xs = np.nonzero(mask)
+    if not len(xs):
+        return False
+    height, width = mask.shape
+    a, b, c, d = xs.min() / width, ys.min() / height, (xs.max() + 1) / width, (ys.max() + 1) / height
+    x1, y1, x2, y2 = box
+    overlap = max(0, min(c, x2) - max(a, x1)) * max(0, min(d, y2) - max(b, y1))
+    union = (c - a) * (d - b) + (x2 - x1) * (y2 - y1) - overlap
+    return overlap / union >= 0.25
+
+
+def find_text_seed(model, samples, start, text, resolution, threshold, fps, seed_box=None):
     detector = model.get_detector_context()
     tried = []
     last_probe = -math.inf
-    for position in range(start, len(samples)):
+    stop = start + 1 if seed_box is not None else len(samples)
+    for position in range(start, stop):
         sample = samples[position]
         if (sample.index - last_probe) / fps < 0.5:
             continue
@@ -113,8 +126,12 @@ def find_text_seed(model, samples, start, text, resolution, threshold, fps):
         # Use one seed so the text and point runs test the same tracking task.
         for index in scores[0].argsort(descending=True).tolist():
             mask = masks[:, index:index + 1]
-            if bool((mask > 0).any()):
-                return position, mask, float(scores[0, index]), tried
+            if seed_box is not None:
+                if not matches_seed_box(binary_mask(mask, sample), seed_box):
+                    continue
+            elif not bool((mask > 0).any()):
+                continue
+            return position, mask, float(scores[0, index]), tried
     return None, None, None, tried
 
 
@@ -225,7 +242,7 @@ def run(args, samples, fps, model, point, seed):
     text_score, tried, seed_logits = None, [], None
     if args.text:
         seed, seed_logits, text_score, tried = find_text_seed(
-            model, samples, seed, args.text, args.resolution, args.threshold, fps
+            model, samples, seed, args.text, args.resolution, args.threshold, fps, args.seed_box
         )
     payload = {
         "source_video": str(args.video.resolve()),
@@ -344,6 +361,8 @@ def main():
     parser.add_argument("--start", type=float, default=0, help="Window start in source-video seconds.")
     parser.add_argument("--seconds", type=float, default=4, help="Window length in seconds.")
     parser.add_argument("--seed-time", type=float, help="Prompt frame time in the source video.")
+    parser.add_argument("--seed-frame", type=int, help="Exact source frame for a verified text seed.")
+    parser.add_argument("--seed-box", nargs=4, type=float, help="Normalized XYXY box for a verified text seed.")
     parser.add_argument("--stride", type=int, default=1, help="Process every Nth source frame.")
     parser.add_argument("--resolution", type=int, default=1008)
     parser.add_argument("--threshold", type=float, default=0.35, help="Text detection threshold.")
@@ -357,6 +376,12 @@ def main():
         parser.error("Use a nonnegative --start and a positive --seconds.")
     if args.seed_time is not None and not args.start <= args.seed_time < args.start + args.seconds:
         parser.error("--seed-time must be inside the selected window.")
+    if args.seed_frame is not None or args.seed_box is not None:
+        if args.seed_frame is None or args.seed_frame < 0 or not args.seed_box or not args.text or args.seed_time is not None:
+            parser.error("Use --seed-frame and --seed-box together with --text.")
+        x1, y1, x2, y2 = args.seed_box
+        if not (0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1):
+            parser.error("--seed-box must be an ordered normalized XYXY box.")
     if args.stride < 1 or args.resolution < 1 or not 0 <= args.threshold <= 1:
         parser.error("Use positive --stride and --resolution and a --threshold between 0 and 1.")
     if args.text is not None and not args.text.strip():
@@ -373,7 +398,11 @@ def main():
     try:
         samples, fps = read_window(args.video, args.start, args.seconds, args.stride)
         seed = 0
-        if args.seed_time is not None:
+        if args.seed_frame is not None:
+            seed = next((i for i, sample in enumerate(samples) if sample.index == args.seed_frame), None)
+            if seed is None:
+                raise ValueError("The verified seed frame is outside the decoded window.")
+        elif args.seed_time is not None:
             seed = min(range(len(samples)), key=lambda i: abs(samples[i].timestamp - args.seed_time))
         point = pick_point(samples[seed]) if args.pick_point else args.point
         dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float32
