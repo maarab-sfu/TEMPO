@@ -1,0 +1,43 @@
+{
+  "description": "Object-history questions on 30 minutes of MEVA camera bus.G331 (2018-03-15 14:50-15:20). Build the video and ground truth with scripts/fetch_meva_demo.py; run with scripts/eval_object_history.py. Times are seconds into the joined video.",
+  "camera": "bus.G331",
+  "object_phrase": "bag",
+  "cases": [
+    {
+      "name": "owner-picks-up",
+      "question": "Who picked up the bag at 2:28?",
+      "placed": 19.0,
+      "annotated_placed": 14.7,
+      "note": "MEVA's put-down activity starts at 14.7 s while the owner walks up holding the bag; the frames show the bag reaching the floor at about 19 s.",
+      "removed": 148.0,
+      "same_person": true
+    },
+    {
+      "name": "theft-1",
+      "question": "Who stole the bag at 6:55?",
+      "placed": 209.0,
+      "removed": 414.7,
+      "same_person": false
+    },
+    {
+      "name": "theft-2",
+      "question": "Who took the bag from the bench at 23:31?",
+      "placed": 1353.7,
+      "removed": 1411.7,
+      "same_person": false
+    },
+    {
+      "name": "theft-2-owner",
+      "question": "Who left the bag at 22:33 and what happened to it?",
+      "placed": 1353.7,
+      "removed": 1411.7,
+      "same_person": false
+    },
+    {
+      "name": "abandoned",
+      "question": "Who left this bag at 28:09? Is it still there?",
+      "placed": 1689.0,
+      "removed": null
+    }
+  ]
+}
