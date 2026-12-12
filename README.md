@@ -18,10 +18,10 @@ object-history pipeline (who left it, who took it).
 
 | Stage | What it does | Bus video, 30 min, RTX 5060 Ti |
 |---|---|---|
-| scan | SAM 3.1 finds every person once per second (672 px input; frames kept at 640 px) | 3.8 min |
-| people | Fingerprints every detection with a person re-identification network ([OSNet-AIN](https://arxiv.org/abs/1910.06827)), links detections into tracks that stop at every doubt, then decides **who is who** (`identity.py`) from three kinds of evidence: the fingerprint; 16 yes/no details that Qwen2.5-VL checks on each track (`looks.py`: man or woman, short sleeves, cap, beanie, headphones, hood, long hair, beard …); and time and place (nobody is in two places at once). Keeps 3 views per track and measures clothing colours | 2.7 min + fingerprints |
-| clip | CLIP embeddings of the person crops and of every stored frame | 0.3 min |
-| describe | Qwen2.5-VL-3B describes each track (gender, age, hair, clothes, what they carry), batched | 3.3 min |
+| scan | SAM 3.1 [[1]](#ref-1) finds every person once per second (672 px input; frames kept at 640 px) | 3.8 min |
+| people | Fingerprints every detection with a person re-identification network (OSNet-AIN [[2]](#ref-2) [[3]](#ref-3)), links detections into tracks that stop at every doubt, then decides **who is who** (`identity.py`) from three kinds of evidence: the fingerprint; 16 yes/no details that Qwen2.5-VL checks on each track (`looks.py`: man or woman, short sleeves, cap, beanie, headphones, hood, long hair, beard …); and time and place (nobody is in two places at once). Keeps 3 views per track and measures clothing colours | 2.7 min + fingerprints |
+| clip | CLIP [[5]](#ref-5) embeddings of the person crops and of every stored frame | 0.3 min |
+| describe | Qwen2.5-VL-3B [[4]](#ref-4) describes each track (gender, age, hair, clothes, what they carry), batched | 3.3 min |
 | scenes | Qwen2.5-VL-3B captions one frame every 10 s | 1.5 min |
 | summary | Per-minute summaries and a whole-video summary written from the notes above | 2.0 min |
 
@@ -131,7 +131,7 @@ also showed two small mixes among half-hidden people who are not in the labels.
 
 ### MEVA: people and their actions
 
-[MEVA](https://mevadata.org) (Kitware/IARPA, CC BY 4.0) is real surveillance video with annotated
+[MEVA](https://mevadata.org) [[6]](#ref-6) (Kitware/IARPA, CC BY 4.0) is real surveillance video with annotated
 people and activities. All numbers below are for the 30-minute bus-station video (camera G331,
 `python scripts/fetch_meva_demo.py`), with `python scripts/eval_video_memory.py`.
 
@@ -184,7 +184,7 @@ door are not named better than chance.
 
 ### Video-MME (public long-video benchmark)
 
-[Video-MME](https://video-mme.github.io) (Fu et al., CVPR 2025) asks four-option questions about
+[Video-MME](https://video-mme.github.io) [[7]](#ref-7) (Fu et al., CVPR 2025) asks four-option questions about
 YouTube videos; its *long* split has 300 videos of 30–60 minutes. A small subset was run: 6 long videos
 (one per domain: knowledge, film, sports, art performance, life record, multilingual; 34–44 minutes
 each), 18 questions, no subtitles.
@@ -204,7 +204,7 @@ Both methods use the same Qwen2.5-VL-3B:
 Chance is 25%. The memory answered 4 questions the baseline missed and missed 2 it got; with 18
 questions this is not a significant difference (exact McNemar p = 0.69), so read it as "no worse,
 possibly better", not as a measured gain. Indexing took 11–17 minutes per video (0.36× real time).
-For reference, the Qwen2.5-VL technical report (https://arxiv.org/abs/2502.13923) gives Qwen2.5-VL-3B
+For reference, the Qwen2.5-VL technical report [[4]](#ref-4) gives Qwen2.5-VL-3B
 61.5% on all of Video-MME without subtitles, reading up to 768 frames per video; this subset uses the
 long split only and far fewer frames, so the numbers are not comparable.
 
@@ -251,8 +251,15 @@ pipeline; stand-ins replace SAM 3.1, Qwen and CLIP, so no GPU is needed.
 
 ## References
 
-- MEVA: Corona et al., *MEVA: A Large-Scale Multiview, Multimodal Video Dataset for Activity Detection*, WACV 2021. https://mevadata.org
-- Video-MME: Fu et al., *Video-MME: The First-Ever Comprehensive Evaluation Benchmark of Multi-modal LLMs in Video Analysis*, CVPR 2025. https://video-mme.github.io, data: https://huggingface.co/datasets/lmms-lab/Video-MME
-- SAM 3: Meta AI, *SAM 3: Segment Anything with Concepts*, 2025. https://github.com/facebookresearch/sam3, run through [muggled_sam](https://github.com/heyoeyo/muggled_sam)
-- Qwen2.5-VL: Bai et al., *Qwen2.5-VL Technical Report*, 2025. https://arxiv.org/abs/2502.13923, model: https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct
-- CLIP: Radford et al., *Learning Transferable Visual Models From Natural Language Supervision*, ICML 2021. https://huggingface.co/openai/clip-vit-base-patch32
+Models:
+
+1. <a id="ref-1"></a>**SAM 3.** Meta AI, *SAM 3: Segment Anything with Concepts*, 2025. [arXiv:2511.16719](https://arxiv.org/abs/2511.16719), [code](https://github.com/facebookresearch/sam3). This project runs the newer SAM 3.1 weights through [muggled_sam](https://github.com/heyoeyo/muggled_sam).
+2. <a id="ref-2"></a>**OSNet.** Zhou et al., *Omni-Scale Feature Learning for Person Re-Identification*, ICCV 2019. [arXiv:1905.00953](https://arxiv.org/abs/1905.00953)
+3. <a id="ref-3"></a>**OSNet-AIN.** Zhou et al., *Learning Generalisable Omni-Scale Representations for Person Re-Identification*, TPAMI 2021. [arXiv:1910.06827](https://arxiv.org/abs/1910.06827), [weights](https://huggingface.co/kaiyangzhou/osnet)
+4. <a id="ref-4"></a>**Qwen2.5-VL.** Bai et al., *Qwen2.5-VL Technical Report*, 2025. [arXiv:2502.13923](https://arxiv.org/abs/2502.13923), [model](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct)
+5. <a id="ref-5"></a>**CLIP.** Radford et al., *Learning Transferable Visual Models From Natural Language Supervision*, ICML 2021. [arXiv:2103.00020](https://arxiv.org/abs/2103.00020), [model](https://huggingface.co/openai/clip-vit-base-patch32)
+
+Evaluation data:
+
+6. <a id="ref-6"></a>**MEVA.** Corona et al., *MEVA: A Large-Scale Multiview, Multimodal Video Dataset for Activity Detection*, WACV 2021. [arXiv:2012.00914](https://arxiv.org/abs/2012.00914), [data](https://mevadata.org)
+7. <a id="ref-7"></a>**Video-MME.** Fu et al., *Video-MME: The First-Ever Comprehensive Evaluation Benchmark of Multi-modal LLMs in Video Analysis*, CVPR 2025. [arXiv:2405.21075](https://arxiv.org/abs/2405.21075), [project](https://video-mme.github.io), [data](https://huggingface.co/datasets/lmms-lab/Video-MME)
