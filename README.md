@@ -35,7 +35,7 @@ The question's **time range** ("first 5 minutes", "between 2:00 and 4:30", "afte
 
 | Route | Example | How it is answered |
 |---|---|---|
-| person | "What does the guy in the grey hoodie do?" | 1. Score every person in the time range by measured clothing colours, words in their description and CLIP. 2. Check the 12 best twice, on views from up to three of their tracks: SAM 3.1 must detect the phrase *on that person* (not a neighbour), and Qwen must answer "yes" to "Is this a ⟨description⟩?" (probability from its logits). 3. Tell the story of all their tracks: for each phase (staying somewhere, walking), how the person moved (from the track geometry) plus a Qwen caption of a crop around them; Qwen writes a short answer from that timeline only, followed by the exact first and last sighting. Other people are offered in case the wrong one was picked. A question that fits many people ("what does this guy do?") is answered with "Which person do you mean?" and photos to click. |
+| person | "What does the guy in the grey hoodie do?" | 1. Score every person in the time range by measured clothing colours, words in their description and CLIP. 2. Check the 12 best twice, on views from up to three of their tracks: SAM 3.1 must detect the phrase *on that person* (not a neighbour), and Qwen must answer "yes" to "Is this a ⟨description⟩?" (probability from its logits). 3. Tell the story of all their tracks: for each phase (standing, sitting, walking), how the person moved (from the track geometry) plus a Qwen caption of a crop around them. Qwen also checks "Is this person sitting down?" every few seconds, and every second around a change, which times when they sit down and get up; Qwen writes a short answer from that timeline only, followed by the exact first and last sighting. Other people are offered in case the wrong one was picked. A question that fits many people ("what does this guy do?") is answered with "Which person do you mean?" and photos to click; "he" and "she" mean the person talked about before, if there is one. Questions with "when" or "timestamps" get the timeline itself instead of Qwen's retelling. |
 | scene | "What happens in the last 3 minutes?" | Summaries and captions of the window; for specific questions, CLIP-retrieved frames plus nearby notes go to Qwen. |
 | object | "Who took the bag?" | The object-history pipeline below. |
 
@@ -144,21 +144,21 @@ name the action? The same story told about a random other person in the same win
 
 | Activity | Tracked | Event in the facts | Story names it | Control |
 |---|---|---|---|---|
-| sits down | 88% | 71% | 57% | 29% |
-| reads a document | 100% | – | 100% | 12% |
+| sits down | 88% | 71% | 57% | 14% |
+| reads a document | 100% | – | 100% | 0% |
 | texts on phone | 100% | – | 38% | 25% |
 | talks on phone | 100% | – | 83% | 0% |
 | talks to a person | 100% | – | 12% | 0% |
-| stands up | 100% | 62% | 0% | 0% |
-| exits through a door | 75% | 100% | 0% | 0% |
-| enters through a door | 50% | 100% | 0% | 0% |
-| **all** | **89%** | **80%** | **38%** | **9%** |
+| stands up | 100% | 62% | 25% | 0% |
+| exits through a door | 75% | 100% | 0% | 17% |
+| enters through a door | 50% | 100% | 25% | 0% |
+| **all** | **89%** | **80%** | **44%** | **7%** |
 
 (Before identities: 89%, 76%, 44%, 15%. The second column now reads the person's whole timeline, not one
-track. The gap between story and control is unchanged.)
+track.)
 
-Reading: the memory tracks most people and knows where they stop; captions name states seen in one
-frame (sitting, reading, on the phone) well above chance, but not transitions (standing up, entering).
+Reading: the memory tracks most people and knows where they stop; stories name states
+(sitting, reading, on the phone) well above chance, and now some transitions (standing up, entering).
 
 ### Video-MME (public long-video benchmark)
 
@@ -209,8 +209,8 @@ small case sets are sanity checks, not benchmark scores.
   seen only as a dim corner of the frame, can still be confused; somebody who changes clothes becomes a
   new person.
 - **Small people.** Qwen2.5-VL-3B sees people that are ~100 px tall; it sometimes gets gender or
-  details wrong (it called the woman in blue "male" twice), and per-frame captions miss actions
-  that are transitions (standing up, entering).
+  details wrong (it called the woman in blue "male" twice), and many quick changes
+  (standing up, entering) are still missed.
 - **Summaries** come from a 3B model and stay generic for long videos.
 - **Fixed cameras** suit the object-history and movement reasoning; edited videos (cuts) only get
   the caption- and frame-based answers.

@@ -279,6 +279,11 @@ button:disabled {
     font-size: 12px;
 }
 
+.person-photo {
+    height: 72px;
+    border-radius: 4px;
+}
+
 .person-choice img {
     height: 72px;
     width: auto;

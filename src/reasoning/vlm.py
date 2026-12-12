@@ -179,7 +179,7 @@ class VisionLanguageModel:
         finally:
             tokenizer.padding_side = side
         inputs = inputs.to(self.model.get_input_embeddings().weight.device)
-        logits = self.model(**inputs).logits[:, -1, :].float()
+        logits = self.model(**inputs, logits_to_keep=1).logits[:, -1, :].float()  # only the next word matters
         yes = [tokenizer.encode(word, add_special_tokens=False)[0] for word in ("Yes", "yes")]
         no = [tokenizer.encode(word, add_special_tokens=False)[0] for word in ("No", "no")]
         pair = torch.stack([logits[:, yes].logsumexp(-1), logits[:, no].logsumexp(-1)], dim=-1)

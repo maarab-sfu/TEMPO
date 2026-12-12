@@ -14,6 +14,7 @@
 
   let busy = false;
   let watching = null;
+  const lastPerson = {};  // per video: who "he" or "she" refers to in the next question
 
   const clock = seconds => {
     const total = Math.max(0, Math.round(seconds));
@@ -110,7 +111,7 @@
     try {
       const started = await fetch(`/api/videos/${encodeURIComponent(videoId)}/ask`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: text, ...extra }),
+        body: JSON.stringify({ question: text, last_person_id: lastPerson[videoId] ?? null, ...extra }),
       });
       const job = await started.json();
       if (!started.ok) throw new Error(typeof job.detail === 'string' ? job.detail : `HTTP ${started.status}`);
@@ -140,12 +141,23 @@
   function render(jobId, videoId, text, result, reply) {
     const file = name => `/api/ask/jobs/${jobId}/files/${encodeURIComponent(name)}`;
     reply.textContent = result.answer || 'No answer.';
+    if (result.person) lastPerson[videoId] = result.person.id;
     const meta = document.createElement('div');
     meta.className = 'history-note';
     const range = result.window_text ? ` · ${clock(result.window[0])}–${clock(result.window[1])}` : '';
     meta.textContent = `Answered from: ${result.route}${result.phrase ? ` (“${result.phrase}”)` : ''}${range}`;
     reply.appendChild(meta);
 
+    if (result.person) {
+      const who = document.createElement('div');
+      who.className = 'candidate-buttons';
+      const image = document.createElement('img');
+      image.className = 'person-photo';
+      image.src = file(result.person.crop);
+      image.alt = result.person.label || 'person';
+      who.append(image, result.same_person ? 'Same person as before' : 'This answer is about this person');
+      reply.prepend(who);
+    }
     if (result.route === 'person' && result.candidates?.length) {
       const hint = document.createElement('div');
       hint.className = 'candidate-hint';

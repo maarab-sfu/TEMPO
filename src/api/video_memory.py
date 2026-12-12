@@ -29,6 +29,7 @@ _lock = threading.Lock()
 class AskBody(BaseModel):
     question: str = Field(min_length=1, max_length=500)
     person_id: int | None = Field(default=None, ge=1)  # "not this one": tell the story of this person instead
+    last_person_id: int | None = Field(default=None, ge=1)  # who "he" or "she" refers to
 
 
 def _now():
@@ -175,7 +176,7 @@ def _run(job_id, video_id, video_path, body):
                 if kind == "object":
                     result = None
                 else:
-                    result = asking.ask(folder, body.question, models())
+                    result = asking.ask(folder, body.question, models(), last_person=body.last_person_id)
         if result is None:  # object questions take the lock themselves
             result = asking.ask(folder, body.question, models(), object_runner=object_runner)
         _set(job_id, status="done", message="Done", result=result, run_dir=result.get("run_dir"),

@@ -210,6 +210,28 @@ class ParsingTests(unittest.TestCase):
         self.assertEqual(asking.route("summarize the video")[0], "scene")
         self.assertEqual(asking.route("how many people are there?")[0], "scene")
 
+    def test_pronouns_are_about_a_person(self):
+        self.assertEqual(asking.route("what does he do throughout the video? give me timestamps as well"),
+                         ("person", "he"))
+        self.assertEqual(asking.route("When does she leave?"), ("person", "she"))
+        self.assertEqual(asking.route("What happens there?")[0], "scene")
+
+    def test_clothes_in_a_list(self):
+        self.assertEqual(asking.person_phrase("What does the guy in the black jacket, black cap and blue jeans do?"),
+                         "guy in the black jacket black cap and blue jeans")
+
+    def test_sitting_runs_ignore_odd_and_unclear_looks(self):
+        values = [0.1, 0.1, 0.9, 0.9, 0.1, 0.9, 0.5, 0.5, 0.5, 0.9, 0.1, 0.1, 0.1]
+        self.assertEqual(asking.sitting_runs(list(enumerate(values))), [(2, 9)])
+
+    def test_sitting_splits_a_stretch(self):
+        track = [[float(t), 0, 0, 40, 100, 0.9] for t in range(61)]
+        stretch = {"first_seen": 0.0, "last_seen": 60.0, "track": track,
+                   "stops": [{"start": 0.0, "end": 60.0, "box": [0, 0, 40, 100]}]}
+        self.assertEqual(asking.posture_phases(stretch, 8, [(10.0, 30.0), (40.0, 60.0)]),
+                         [(0.0, 10.0, False), (10.0, 30.0, True), (30.0, 40.0, False), (40.0, 60.0, True)])
+        self.assertEqual(asking.posture_phases(stretch, 8, []), [(0.0, 60.0, False)])
+
     def test_query_colours(self):
         self.assertEqual(colours.query_colors("female in blue top and green bottom"),
                          [("top", "blue"), ("bottom", "green")])
@@ -344,6 +366,15 @@ class EndToEndTests(unittest.TestCase):
         self.assertNotIn("person", result)
         only = asking.ask(self.folder, "What does this woman do?", self.models)
         self.assertEqual(only["status"], "answered")
+
+    def test_he_and_she_follow_the_conversation(self):
+        unknown = asking.ask(self.folder, "What does he do? Give me timestamps", self.models)
+        self.assertEqual(unknown["person"]["tracks"], [self.memory["people"][1]["id"]])  # the only man
+        she = self.memory["people"][0]
+        result = asking.ask(self.folder, "What does she do? Give me timestamps", self.models, last_person=she["id"])
+        self.assertEqual(result["person"]["identity"], she["identity"])
+        self.assertTrue(result["same_person"])
+        self.assertIn("\u2022 0:03-", result["answer"])
 
     def test_other_person(self):
         result = asking.ask(self.folder, "what does the man in red do?", self.models)
