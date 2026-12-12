@@ -67,8 +67,9 @@ Models:
 
 - **SAM 3.1**: put `sam3.1_multiplex.pt` (3.5 GB, from Meta's SAM 3 release, gated on Hugging Face) in `models/`.
 - **Qwen2.5-VL-3B-Instruct** and **CLIP ViT-B/32** download from Hugging Face on first use.
-  Once cached, set `HF_HUB_OFFLINE=1` (the CLI scripts do this by default) so an expired
-  Hugging Face token cannot break loading.
+  Both are public, so no login is needed and a stored (possibly expired) Hugging Face token is
+  not sent. Once they are cached, `HF_HUB_OFFLINE=1` skips the Hub entirely (the CLI scripts do
+  this by default).
 
 ## Use it
 
