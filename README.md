@@ -51,6 +51,9 @@ The question's **time range** ("first 5 minutes", "between 2:00 and 4:30", "afte
 If people hide the place while the object leaves, the answer says the change was not observed
 instead of naming whoever walked by.
 
+The web app also has an older **Object-aware mode**: Grounding DINO [[6]](#ref-6) finds the named
+object and SAM 2.1 [[7]](#ref-7) follows it.
+
 ## Setup
 
 Windows 11 / Linux, Python 3.12, NVIDIA GPU (tested on an RTX 5060 Ti 16 GB; SAM 3.1 + Qwen2.5-VL-3B +
@@ -131,7 +134,7 @@ also showed two small mixes among half-hidden people who are not in the labels.
 
 ### MEVA: people and their actions
 
-[MEVA](https://mevadata.org) [[6]](#ref-6) (Kitware/IARPA, CC BY 4.0) is real surveillance video with annotated
+[MEVA](https://mevadata.org) [[8]](#ref-8) (Kitware/IARPA, CC BY 4.0) is real surveillance video with annotated
 people and activities. All numbers below are for the 30-minute bus-station video (camera G331,
 `python scripts/fetch_meva_demo.py`), with `python scripts/eval_video_memory.py`.
 
@@ -184,7 +187,7 @@ door are not named better than chance.
 
 ### Video-MME (public long-video benchmark)
 
-[Video-MME](https://video-mme.github.io) [[7]](#ref-7) (Fu et al., CVPR 2025) asks four-option questions about
+[Video-MME](https://video-mme.github.io) [[9]](#ref-9) (Fu et al., CVPR 2025) asks four-option questions about
 YouTube videos; its *long* split has 300 videos of 30–60 minutes. A small subset was run: 6 long videos
 (one per domain: knowledge, film, sports, art performance, life record, multilingual; 34–44 minutes
 each), 18 questions, no subtitles.
@@ -258,8 +261,10 @@ Models:
 3. <a id="ref-3"></a>**OSNet-AIN.** Zhou et al., *Learning Generalisable Omni-Scale Representations for Person Re-Identification*, TPAMI 2021. [arXiv:1910.06827](https://arxiv.org/abs/1910.06827), [weights](https://huggingface.co/kaiyangzhou/osnet)
 4. <a id="ref-4"></a>**Qwen2.5-VL.** Bai et al., *Qwen2.5-VL Technical Report*, 2025. [arXiv:2502.13923](https://arxiv.org/abs/2502.13923), [model](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct)
 5. <a id="ref-5"></a>**CLIP.** Radford et al., *Learning Transferable Visual Models From Natural Language Supervision*, ICML 2021. [arXiv:2103.00020](https://arxiv.org/abs/2103.00020), [model](https://huggingface.co/openai/clip-vit-base-patch32)
+6. <a id="ref-6"></a>**Grounding DINO.** Liu et al., *Grounding DINO: Marrying DINO with Grounded Pre-Training for Open-Set Object Detection*, ECCV 2024. [arXiv:2303.05499](https://arxiv.org/abs/2303.05499), [model](https://huggingface.co/IDEA-Research/grounding-dino-tiny)
+7. <a id="ref-7"></a>**SAM 2.** Ravi et al., *SAM 2: Segment Anything in Images and Videos*, 2024. [arXiv:2408.00714](https://arxiv.org/abs/2408.00714), [code](https://github.com/facebookresearch/sam2)
 
 Evaluation data:
 
-6. <a id="ref-6"></a>**MEVA.** Corona et al., *MEVA: A Large-Scale Multiview, Multimodal Video Dataset for Activity Detection*, WACV 2021. [arXiv:2012.00914](https://arxiv.org/abs/2012.00914), [data](https://mevadata.org)
-7. <a id="ref-7"></a>**Video-MME.** Fu et al., *Video-MME: The First-Ever Comprehensive Evaluation Benchmark of Multi-modal LLMs in Video Analysis*, CVPR 2025. [arXiv:2405.21075](https://arxiv.org/abs/2405.21075), [project](https://video-mme.github.io), [data](https://huggingface.co/datasets/lmms-lab/Video-MME)
+8. <a id="ref-8"></a>**MEVA.** Corona et al., *MEVA: A Large-Scale Multiview, Multimodal Video Dataset for Activity Detection*, WACV 2021. [arXiv:2012.00914](https://arxiv.org/abs/2012.00914), [data](https://mevadata.org)
+9. <a id="ref-9"></a>**Video-MME.** Fu et al., *Video-MME: The First-Ever Comprehensive Evaluation Benchmark of Multi-modal LLMs in Video Analysis*, CVPR 2025. [arXiv:2405.21075](https://arxiv.org/abs/2405.21075), [project](https://video-mme.github.io), [data](https://huggingface.co/datasets/lmms-lab/Video-MME)
