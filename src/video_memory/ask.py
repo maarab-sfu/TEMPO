@@ -22,6 +22,7 @@ from src.object_history.geometry import box_iou
 from src.object_history.scan import PERSON_WORDS, is_person_phrase
 from src.video_memory import colors as colours
 from src.video_memory import describe as text
+from src.video_memory.people import stretches
 
 UNITS = {"h": 3600, "hr": 3600, "hrs": 3600, "hour": 3600, "hours": 3600, "m": 60, "min": 60, "mins": 60,
          "minute": 60, "minutes": 60, "s": 1, "sec": 1, "secs": 1, "second": 1, "seconds": 1}
@@ -174,7 +175,6 @@ class Memory:
     folder: Path
     data: dict
     people_clip: np.ndarray
-    appearance: np.ndarray
     frames: list
     frames_clip: np.ndarray
     _scan: object = field(default=None, repr=False)
@@ -202,7 +202,7 @@ def open_memory(folder):
     if data is None:
         raise FileNotFoundError(f"No finished video memory in {folder}")
     folder = Path(folder)
-    return Memory(folder, data, np.load(folder / "people_clip.npy"), np.load(folder / "people_appearance.npy"),
+    return Memory(folder, data, np.load(folder / "people_clip.npy"),
                   json.loads((folder / "frames.json").read_text(encoding="utf-8")), np.load(folder / "frames_clip.npy"))
 
 
@@ -268,7 +268,11 @@ def description_match(wanted, description, attributes=()):
 
 
 def score_people(memory, phrase, window, clip=None):
-    """Rank people in the time window by how well they fit the description. Returns [(score, index, parts)]."""
+    """Rank people in the time window by how well they fit the description.
+
+    Returns [(score, index, parts)], one row per person: ``index`` is their best-matching track and
+    ``parts["tracks"]`` lists their tracks, best match first.
+    """
     start, end = window
     wanted = colours.query_colors(phrase)
     attributes = attribute_words(phrase)
@@ -298,9 +302,21 @@ def score_people(memory, phrase, window, clip=None):
             parts["gender_mismatch"] = True
         visible = min(person["last_seen"], end) - max(person["first_seen"], start)
         score += 0.05 * min(1.0, visible / 30)  # a longer view is more reliable
-        ranked.append((round(score, 4), i, parts))
-    ranked.sort(key=lambda r: -r[0])
-    return ranked
+        ranked.append((score, i, parts))
+    # One row per person. Their typical track counts as much as the best one, so that people with many
+    # tracks do not win by having more chances.
+    by_identity = {}
+    for row in ranked:
+        by_identity.setdefault(memory.people[row[1]]["identity"], []).append(row)
+    out = []
+    for rows in by_identity.values():
+        rows.sort(key=lambda r: -r[0])
+        best = rows[0]
+        typical = np.average([r[0] for r in rows], weights=[memory.people[r[1]]["observations"] for r in rows])
+        out.append((round(float(0.5 * best[0] + 0.5 * typical), 4), best[1],
+                    {**best[2], "tracks": [r[1] for r in rows]}))
+    out.sort(key=lambda r: -r[0])
+    return out
 
 
 def _boxes_at(memory, t, tolerance=0.6):
@@ -314,10 +330,14 @@ def _boxes_at(memory, t, tolerance=0.6):
     return out
 
 
-def verify_people(memory, info, phrase, ranked, segmenter, vlm=None, top=16, views=2, threshold=0.15):
+def verify_people(memory, info, phrase, ranked, segmenter, vlm=None, top=12, tracks=3, views=2, threshold=0.15):
     """Check the best candidates twice: SAM 3.1 must find the phrase on this person (not a neighbour),
-    and the VLM must say the person's crop fits the description. Returns {index: {"sam", "vlm"}}."""
-    checks = [(index, view) for _, index, _ in ranked[:top] for view in memory.people[index]["views"][:views]]
+    and the VLM must say the person's crop fits the description. Returns {index: {"sam", "vlm"}}.
+
+    Views come from several of the person's tracks, and the clearest ones count: one track may show
+    only their back or a blurred corner."""
+    checks = [(index, view) for _, index, parts in ranked[:top] for track in parts.get("tracks", [index])[:tracks]
+              for view in memory.people[track]["views"][:views]]
     size = tuple(memory.data["size"])
     sam, seen = {}, {}
     if segmenter is not None and checks:
@@ -335,7 +355,8 @@ def verify_people(memory, info, phrase, ranked, segmenter, vlm=None, top=16, vie
             for detection in encoded[frame]:
                 overlaps = {i: box_iou(detection.box, box) for i, box in others.items()}
                 owner = max(overlaps, key=overlaps.get)
-                if owner == index and overlaps[index] >= 0.5:
+                same = memory.people[owner]["identity"] == memory.people[index]["identity"]
+                if same and overlaps[index] >= 0.5:
                     best = max(best, float(detection.score))
             sam.setdefault(index, []).append(best)
     vlm_scores = {}
@@ -346,9 +367,9 @@ def verify_people(memory, info, phrase, ranked, segmenter, vlm=None, top=16, vie
             vlm_scores.setdefault(index, []).append(value)
     out = {}
     for index in {i for i, _ in checks}:
-        values = sorted(sam.get(index, []), reverse=True)[:2]
-        out[index] = {"sam": round(float(np.mean(values)), 4) if values else None,
-                      "vlm": round(float(np.mean(vlm_scores[index])), 4) if index in vlm_scores else None}
+        found, agreed = (sorted(s.get(index, []), reverse=True) for s in (sam, vlm_scores))
+        out[index] = {"sam": round(float(np.mean(found[:2])), 4) if found else None,
+                      "vlm": round(float(np.mean(agreed[:3])), 4) if agreed else None}
     return out
 
 
@@ -361,48 +382,44 @@ def combined_score(text_score, check):
     return sum(w * v for w, v in parts) / total if check else 0.3 * text_score
 
 
-def _coexist(a, b, max_overlap=2.0, same_iou=0.4):
-    """True when two tracks show different people at the same time.
-
-    Overlapping tracks whose boxes coincide are duplicates of one person (e.g. a full-body and a
-    half-body detection), so they do not count as coexisting.
-    """
-    start, end = max(a["first_seen"], b["first_seen"]), min(a["last_seen"], b["last_seen"])
-    if end - start <= max_overlap:
-        return False
-    rows_b = {round(r[0]): r[1:5] for r in b["track"] if start <= r[0] <= end}
-    shared = [box_iou(r[1:5], rows_b[round(r[0])]) for r in a["track"] if round(r[0]) in rows_b]
-    return not shared or float(np.mean(shared)) < same_iou
-
-
-def group_fragments(memory, seed, ranked, scores, min_ratio=0.75, min_similarity=0.45):
-    """The seed track plus other strongly matching tracks that look like a group member and never
-    coexist with one. Clothing similarity is loose (lighting changes across a room); the match to
-    the description, checked by SAM and the VLM, does most of the work."""
-    group = [seed]
-    for score, index, _ in sorted(ranked, key=lambda r: -scores.get(r[1], r[0])):
-        if index == seed or scores.get(index, score) < min_ratio * scores[seed]:
-            continue
-        similar = max(float(memory.appearance[index] @ memory.appearance[g]) for g in group)
-        if similar < min_similarity:
-            continue
-        if not any(_coexist(memory.people[index], memory.people[g]) for g in group):
-            group.append(index)
-    return sorted(group, key=lambda i: memory.people[i]["first_seen"])
-
-
-def _visible_spans(memory, group, window):
-    spans = []
-    for index in group:
-        person = memory.people[index]
-        start, end = max(person["first_seen"], window[0]), min(person["last_seen"], window[1])
-        if end >= start:
-            spans.append((start, end, index))
-    return sorted(spans)
+def pieces_of(memory, index, window=None):
+    """Indices of every track of the same person (within the window), in time order."""
+    identity = memory.people[index]["identity"]
+    return [i for i, p in enumerate(memory.people) if p["identity"] == identity
+            and (window is None or (p["first_seen"] <= window[1] and p["last_seen"] >= window[0]))]
 
 
 def _rows(person, start, end):
     return [r for r in person["track"] if start - 0.5 <= r[0] <= end + 0.5]
+
+
+def phases(stretch, limit=10):
+    """Split a stretch into staying somewhere and moving on: [(start, end)], at most ``limit`` of them."""
+    stays = []
+    for stop in stretch["stops"]:
+        x, y = (stop["box"][0] + stop["box"][2]) / 2, stop["box"][3]
+        height = max(1.0, stop["box"][3] - stop["box"][1])
+        if stays and stop["start"] - stays[-1]["end"] <= 8 and math.dist((x, y), stays[-1]["at"]) < 0.6 * height:
+            stays[-1]["end"] = stop["end"]  # only shifted on the spot
+        else:
+            stays.append({"start": stop["start"], "end": stop["end"], "at": (x, y)})
+    start, end = stretch["first_seen"], stretch["last_seen"]
+    out = [(start, end)]
+    for shortest in (15, 30, 60, 120, 300):
+        out, now = [], start
+        for stay in (s for s in stays if s["end"] - s["start"] >= shortest):
+            if stay["start"] - now >= 4:
+                out.append((now, stay["start"]))
+                now = stay["start"]
+            out.append((now, stay["end"]))
+            now = stay["end"]
+        if end - now >= 4 or not out:
+            out.append((now, end))
+        else:
+            out[-1] = (out[-1][0], end)
+        if len(out) <= limit:
+            break
+    return out if len(out) <= limit else [(start, end)]
 
 
 def movement(person, start, end):
@@ -453,15 +470,20 @@ def context_view(image, box, min_side=360):
     return marked[top:top + int(2 * half_h), left:left + int(2 * half_w)]
 
 
-def narrate_person(memory, info, question, phrase, group, window, vlm, run_dir, seed=None, max_moments=8):
-    """A timeline (one line per stretch the person was tracked) and a short written answer."""
+def narrate_person(memory, info, question, phrase, seed, window, vlm, run_dir, max_moments=12):
+    """A timeline of one person (one line per phase) and a short written answer."""
     size = tuple(memory.data["size"])
-    spans = _visible_spans(memory, group, window)
-    captioned = sorted(sorted(spans, key=lambda s: s[0] - s[1])[:max_moments])  # longest stretches
-    moments = {(s, i): _telling_moment(memory.people[i], s, e) for s, e, i in captioned}
-    images = dict(videos.iter_frames(info, sorted({info.frame_at(t) for t, _ in moments.values()}), size))
+    group = pieces_of(memory, seed, window)
+    visible = stretches([memory.people[i] for i in group], size, window)
+    if not visible:
+        return (f"This person is not in view between {text.clock(window[0])} and {text.clock(window[1])}.", [], [])
+    share = max(2, 16 // len(visible))
+    spans = [(start, end, number) for number, stretch in enumerate(visible) for start, end in phases(stretch, share)]
+    captioned = sorted(sorted(spans, key=lambda s: s[0] - s[1])[:max_moments])  # the longest phases
+    moments = [(start, *_telling_moment(visible[number], start, end)) for start, end, number in captioned]
+    images = dict(videos.iter_frames(info, sorted({info.frame_at(t) for _, t, _ in moments}), size))
     evidence, views = [], []
-    for number, ((start, index), (t, box)) in enumerate(sorted(moments.items()), start=1):
+    for number, (start, t, box) in enumerate(moments, start=1):
         image = images.get(info.frame_at(t))
         if image is None:
             continue
@@ -470,7 +492,7 @@ def narrate_person(memory, info, question, phrase, group, window, vlm, run_dir, 
         width = min(960, size[0])
         videos.write_jpeg(run_dir / name, videos.resize(shown, (width, round(width * size[1] / size[0]))), 85)
         views.append(text.to_pil(context_view(image, box)))
-        evidence.append({"t": round(t, 2), "time": text.clock(t), "person": memory.people[index]["id"],
+        evidence.append({"t": round(t, 2), "time": text.clock(t), "person": memory.people[seed]["id"],
                          "box": [round(v, 1) for v in box], "image": name, "span": start})
     if vlm is not None and views:
         for item, caption in zip(evidence, vlm.answer_images_batch(views, text.ACTION_PROMPT, 60, text.SYSTEM)):
@@ -478,35 +500,92 @@ def narrate_person(memory, info, question, phrase, group, window, vlm, run_dir, 
     caption_of = {item["span"]: item for item in evidence}
 
     facts = []
-    for number, (start, end, index) in enumerate(spans):
-        person = memory.people[index]
-        arrive = (f"comes in from the {person['enters']}" if person.get("enters") and person["first_seen"] >= window[0]
-                  else "already in view" if person["first_seen"] < window[0] + 1
-                  else "first seen" if number == 0 else "seen again")
-        leave = (f"leaves at the {person['leaves']} edge" if person.get("leaves") and person["last_seen"] <= window[1]
-                 else "still in view" if person["last_seen"] > window[1] - 1 else "then lost from view")
-        line = f"{text.clock(start)}-{text.clock(end)}: {arrive}; {movement(person, start, end)}; {leave}."
+    for position, (start, end, number) in enumerate(spans):
+        stretch = visible[number]
+        parts = []
+        if start == stretch["first_seen"]:
+            parts.append(f"comes in from the {stretch['enters']}" if stretch["enters"] and start > window[0] + 1
+                         else "already in view" if start <= window[0] + 1
+                         else "first seen" if position == 0 else "seen again")
+        parts.append(movement(stretch, start, end))
+        if end == stretch["last_seen"]:
+            parts.append("still in view" if end >= window[1] - 2
+                         else f"leaves at the {stretch['leaves']} edge" if stretch["leaves"] else "then lost from view")
+        line = f"{text.clock(start)}-{text.clock(end)}: {'; '.join(parts)}."
         item = caption_of.get(start)
         if item and item.get("caption"):
             line += f" At {item['time']}: {item['caption']}"
         facts.append(line)
-        if number + 1 < len(spans) and spans[number + 1][0] - end > 2:
-            facts.append(f"{text.clock(end)}-{text.clock(spans[number + 1][0])}: not tracked (hidden, or out of view).")
-    seed = group[0] if seed is None else seed
+        if end == stretch["last_seen"] and number + 1 < len(visible):
+            facts.append(f"{text.clock(end)}-{text.clock(visible[number + 1]['first_seen'])}: "
+                         "not tracked (hidden, or out of view).")
     label = memory.people[seed].get("label") or phrase
+    first, last = visible[0]["first_seen"], visible[-1]["last_seen"]
+    until = "the video ends" if window[1] >= memory.duration - 1 else "this part of the video ends"
+    ending = (f"Still in view when {until} at {text.clock(window[1])}." if last >= window[1] - 2
+              else f"Last seen at {text.clock(last)}; not seen again before {until} at {text.clock(window[1])}.")
+    ending = (f"Already in view at {text.clock(first)}. " if first <= window[0] + 1
+              else f"First seen at {text.clock(first)}. ") + ending
     answer = None
-    if vlm is not None and facts:
+    if vlm is not None:
         prompt = (f"Question about a video: {question}\n"
                   f"The person asked about ({label}) was tracked in these stretches:\n- " + "\n- ".join(facts)
-                  + "\n\nAnswer the question in two to four sentences, in time order, like someone who watched the "
-                    "video. Use only the timeline: do not add places, objects or actions it does not mention.")
-        answer = text.clean(vlm.answer_text(prompt, max_new_tokens=200), 1500)
+                  + f"\nIn short: {ending}"
+                  + "\n\nAnswer the question in two to five sentences, in time order, like someone who watched the "
+                    "video. Use only the timeline: do not add places, objects or actions it does not mention. Losing "
+                    "sight of the person for a while does not mean they left.")
+        answer = text.clean(vlm.answer_text(prompt, max_new_tokens=240), 1500)
     if not answer:
         answer = f"I found {label}. " + " ".join(facts)
-    return answer, facts, evidence
+    # The VLM's wording can blur when the person came and left; the tracked times are exact, so state them.
+    return f"{answer}\n\n{ending}", [*facts, ending], evidence
+
+
+def is_vague(phrase):
+    """'guy', 'this person': nothing that tells one person from another."""
+    return not colours.query_colors(phrase) and not attribute_words(phrase) and len(phrase.split()) == 1
+
+
+def people_in_view(memory, phrase, window):
+    """Who a vague phrase could mean: the index of each person's clearest track, longest in view first."""
+    gender = question_gender(phrase)
+    found = {}
+    for person in memory.people:
+        inside = [r for r in person["track"] if window[0] <= r[0] <= window[1]]
+        if inside:
+            entry = found.setdefault(person["identity"], {"seconds": 0, "pieces": []})
+            entry["seconds"] += len(inside)
+            entry["pieces"].append(person)
+    people = []
+    for entry in found.values():
+        said = [description_gender(p.get("description")) for p in entry["pieces"] for _ in range(p["observations"])]
+        known = [g for g in said if g]
+        if gender and known and max(set(known), key=known.count) != gender:
+            continue
+        people.append(entry)
+    people.sort(key=lambda e: -e["seconds"])
+    index_of = {p["id"]: i for i, p in enumerate(memory.people)}
+    return [index_of[max(e["pieces"], key=lambda p: (p.get("label") is not None, p["duration"]))["id"]]
+            for e in people]
+
+
+def which_person(memory, phrase, people, run_dir, limit=12):
+    """Ask back instead of guessing."""
+    candidates = [_candidate(memory, index, run_dir) for index in people[:limit]]
+    more = f" (the {limit} longest in view are shown)" if len(people) > limit else ""
+    return {"status": "which_person", "candidates": candidates,
+            "answer": f"Which person do you mean? I see {len(people)} people who could be \u201c{phrase}\u201d{more}. "
+                      "Click a photo, or ask again with what they are wearing."}
 
 
 def answer_person(memory, info, question, phrase, window, models, run_dir, verify=True):
+    if is_vague(phrase):
+        people = people_in_view(memory, phrase, window)
+        if len(people) > 1:
+            return which_person(memory, phrase, people, run_dir)
+        if people:
+            ranked = [(1.0, people[0], {})]
+            return _story(memory, info, question, phrase, people[0], ranked, {people[0]: 1.0}, {}, window, models, run_dir)
     clip = models.get("clip")
     ranked = score_people(memory, phrase, window, clip)
     if not ranked:
@@ -528,14 +607,13 @@ def answer_person(memory, info, question, phrase, window, models, run_dir, verif
 
 
 def _story(memory, info, question, phrase, seed, ranked, scores, verified, window, models, run_dir):
-    group = group_fragments(memory, seed, ranked, scores)
-    answer, facts, evidence = narrate_person(memory, info, question, phrase, group, window, models.get("vlm"), run_dir,
-                                             seed=seed)
+    answer, facts, evidence = narrate_person(memory, info, question, phrase, seed, window, models.get("vlm"), run_dir)
     crop = _copy_crop(memory, seed, run_dir)
     return {"status": "answered", "answer": answer, "facts": facts, "evidence": evidence,
-            "person": {"id": memory.people[seed]["id"], "label": memory.people[seed].get("label"),
+            "person": {"id": memory.people[seed]["id"], "identity": memory.people[seed]["identity"],
+                       "label": memory.people[seed].get("label"),
                        "description": memory.people[seed].get("description"),
-                       "tracks": [memory.people[i]["id"] for i in group], "crop": crop},
+                       "tracks": [memory.people[i]["id"] for i in pieces_of(memory, seed, window)], "crop": crop},
             "candidates": _candidates(memory, ranked, scores, verified, run_dir)}
 
 
@@ -547,15 +625,20 @@ def _copy_crop(memory, index, run_dir):
     return name
 
 
+def _candidate(memory, index, run_dir):
+    """One person to choose from. Times cover all their tracks, not only the pictured one."""
+    person = memory.people[index]
+    pieces = [memory.people[i] for i in pieces_of(memory, index)]
+    return {"id": person["id"], "identity": person["identity"],
+            "first_seen": min(p["first_seen"] for p in pieces), "last_seen": max(p["last_seen"] for p in pieces),
+            "label": person.get("label"), "crop": _copy_crop(memory, index, run_dir)}
+
+
 def _candidates(memory, ranked, scores, verified, run_dir, limit=8):
-    out = []
-    for score, index, parts in sorted(ranked, key=lambda r: -scores.get(r[1], r[0]))[:limit]:
-        person = memory.people[index]
-        out.append({"id": person["id"], "score": round(scores.get(index, score), 3), "match": parts,
-                    "verified": verified.get(index),
-                    "first_seen": person["first_seen"], "last_seen": person["last_seen"],
-                    "label": person.get("label"), "crop": _copy_crop(memory, index, run_dir)})
-    return out
+    return [{**_candidate(memory, index, run_dir), "score": round(scores.get(index, score), 3),
+             "match": {k: v for k, v in parts.items() if k != "tracks"},
+             "verified": verified.get(index)}
+            for score, index, parts in sorted(ranked, key=lambda r: -scores.get(r[1], r[0]))[:limit]]
 
 
 def ask_about_person(memory, question, person_id, models, run_root=None):
@@ -572,8 +655,9 @@ def ask_about_person(memory, question, person_id, models, run_root=None):
     run_dir.mkdir(parents=True, exist_ok=True)
     phrase = memory.people[index].get("label") or "person"
     ranked = score_people(memory, phrase, (0.0, memory.duration), models.get("clip"))
+    identity = memory.people[index]["identity"]
+    ranked = [(1.0, index, {})] + [r for r in ranked if memory.people[r[1]]["identity"] != identity]
     scores = {i: s for s, i, _ in ranked}
-    scores[index] = max(scores.values(), default=1.0) + 1.0
     result = _story(memory, info, question, phrase, index, ranked, scores, {}, window, models, run_dir)
     result = {"question": question, "route": "person", "phrase": phrase,
               "window": [round(window[0], 2), round(window[1], 2)], "window_text": found[2] if found else None,
@@ -600,6 +684,8 @@ def answer_scene(memory, question, window, models, run_dir, frames=6, options=No
     start, end = window
     scenes = [s for s in memory.data["scenes"] if start <= s["t"] <= end]
     minutes = [m for m in memory.data["minutes"] if m["end"] > start and m["start"] < end]
+    from src.video_memory.build import notable_people
+
     vlm = models.get("vlm")
     whole = (end - start) >= 0.95 * memory.duration
     if SUMMARY_WORDS.search(question) and options is None:
@@ -607,8 +693,8 @@ def answer_scene(memory, question, window, models, run_dir, frames=6, options=No
             notes = [f"Overall: {memory.data.get('summary') or ''}"] + [
                 f"[{text.clock(m['start'])}-{text.clock(m['end'])}] {m['summary']}" for m in minutes]
         elif end - start <= 360:
-            notes = text.window_notes(scenes, [p for p in memory.people if p["duration"] >= 10 and p.get("label")],
-                                      start, end, limit=60)
+            notes = text.window_notes(scenes, notable_people(memory.people, tuple(memory.data["size"])), start, end,
+                                      limit=60)
         else:
             notes = [f"[{text.clock(m['start'])}-{text.clock(m['end'])}] {m['summary']}" for m in minutes]
         prompt = (f"Notes about a video between {text.clock(start)} and {text.clock(end)}:\n" + "\n".join(notes)

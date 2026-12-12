@@ -64,7 +64,7 @@ def models():
 
 
 def memory_state(video_id, video_path):
-    from src.video_memory.build import load_memory, memory_folder
+    from src.video_memory.build import count_people, load_memory, memory_folder
 
     with _lock:
         build = dict(_builds.get(video_id) or {})
@@ -73,7 +73,7 @@ def memory_state(video_id, video_path):
     memory = load_memory(memory_folder(video_path, CACHE))
     if memory is None:
         return {"status": "missing", "message": "Not indexed for people and scenes yet."}
-    return {"status": "ready", "people": len(memory["people"]), "scenes": len(memory["scenes"]),
+    return {"status": "ready", "people": count_people(memory["people"]), "scenes": len(memory["scenes"]),
             "duration": memory["duration"], "summary": memory.get("summary"),
             "minutes": memory.get("minutes", []), "timings": memory.get("timings")}
 

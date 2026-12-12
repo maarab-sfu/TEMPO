@@ -147,10 +147,15 @@
     reply.appendChild(meta);
 
     if (result.route === 'person' && result.candidates?.length) {
+      const hint = document.createElement('div');
+      hint.className = 'candidate-hint';
+      hint.textContent = result.person
+        ? 'Wrong person? Click the right one and I will tell their story instead. Otherwise ignore these.'
+        : result.status === 'which_person' ? 'Click the person you mean:' : 'Closest matches. Click one to see their story:';
+      reply.appendChild(hint);
       const choices = document.createElement('div');
       choices.className = 'candidate-buttons';
-      choices.append(result.person ? 'Not this person? ' : 'Closest matches: ');
-      for (const candidate of result.candidates.filter(c => c.id !== result.person?.id).slice(0, 6)) {
+      for (const candidate of result.candidates.filter(c => c.id !== result.person?.id).slice(0, result.person ? 6 : 12)) {
         const choice = document.createElement('button');
         choice.type = 'button';
         choice.className = 'person-choice';
@@ -158,7 +163,7 @@
         const image = document.createElement('img');
         image.src = file(candidate.crop);
         image.alt = candidate.label || 'person';
-        choice.append(image, clock(candidate.first_seen));
+        choice.append(image, `${clock(candidate.first_seen)}–${clock(candidate.last_seen)}`);
         choice.addEventListener('click', () => ask(text, { person_id: candidate.id }));
         choices.appendChild(choice);
       }

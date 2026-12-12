@@ -13,7 +13,7 @@ import time
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.video_memory.build import DEFAULT_CACHE, MemoryConfig, Models, build_memory, load_memory  # noqa: E402
+from src.video_memory.build import DEFAULT_CACHE, MemoryConfig, Models, build_memory, count_people, load_memory  # noqa: E402
 
 
 def main():
@@ -36,7 +36,7 @@ def main():
         started = time.time()
         folder = build_memory(video, args.cache_dir, MemoryConfig(scene_seconds=args.scene_seconds), models, progress)
         memory = load_memory(folder)
-        print(f"{video.name}: {len(memory['people'])} people, {len(memory['scenes'])} scene notes, "
+        print(f"{video.name}: {count_people(memory['people'])} people, {len(memory['scenes'])} scene notes, "
               f"{time.time() - started:.0f}s -> {folder}")
         print("timings:", memory["timings"])
         print("summary:", memory["summary"])

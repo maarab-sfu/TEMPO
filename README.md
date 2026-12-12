@@ -19,13 +19,13 @@ object-history pipeline (who left it, who took it).
 | Stage | What it does | Bus video, 30 min, RTX 5060 Ti |
 |---|---|---|
 | scan | SAM 3.1 finds every person once per second (672 px input; frames kept at 640 px) | 3.8 min |
-| people | Links detections into tracks (Hungarian matching on predicted position, size and clothing colour; then joins tracklets split by occlusion). Keeps 3 views per person and measures upper/lower clothing colours | 0.4 min |
+| people | Fingerprints every detection with a person re-identification network ([OSNet-AIN](https://arxiv.org/abs/1910.06827)), links detections into tracks, then decides **who is who** (`identity.py`): cuts a track where it jumps to somebody else, and joins tracks of the same person however far apart in time (never two that are seen in different places at once). Keeps 3 views per track and measures clothing colours | 0.5 min + fingerprints |
 | clip | CLIP embeddings of the person crops and of every stored frame | 0.3 min |
-| describe | Qwen2.5-VL-3B describes each person (gender, age, hair, clothes, what they carry), batched | 2.8 min |
+| describe | Qwen2.5-VL-3B describes each track (gender, age, hair, clothes, what they carry), batched | 3.3 min |
 | scenes | Qwen2.5-VL-3B captions one frame every 10 s | 1.5 min |
 | summary | Per-minute summaries and a whole-video summary written from the notes above | 2.0 min |
 
-Total: 10.7 minutes for a 30-minute video (505 people tracked, 181 scene notes). Every stage is cached,
+About 11 minutes plus fingerprinting for a 30-minute video (101 people in 544 tracks, 181 scene notes). Every stage is cached,
 so an interrupted build resumes.
 
 ### 2. Answering (`src/video_memory/ask.py`)
@@ -35,7 +35,7 @@ The question's **time range** ("first 5 minutes", "between 2:00 and 4:30", "afte
 
 | Route | Example | How it is answered |
 |---|---|---|
-| person | "What does the guy in the grey hoodie do?" | 1. Score every person in the time range by measured clothing colours, words in their description and CLIP. 2. Check the 16 best twice: SAM 3.1 must detect the phrase *on that person* (not a neighbour), and Qwen must answer "yes" to "Is this a ⟨description⟩?" (probability from its logits). 3. Join track fragments of the same person (strong match, similar clothes, never in two places at once). 4. Tell the story: for each stretch, how the person moved (from the track geometry) plus a Qwen caption of a crop around them; Qwen writes a short answer from that timeline only. Other candidates are offered ("Not this person?"). |
+| person | "What does the guy in the grey hoodie do?" | 1. Score every person in the time range by measured clothing colours, words in their description and CLIP. 2. Check the 12 best twice, on views from up to three of their tracks: SAM 3.1 must detect the phrase *on that person* (not a neighbour), and Qwen must answer "yes" to "Is this a ⟨description⟩?" (probability from its logits). 3. Tell the story of all their tracks: for each phase (staying somewhere, walking), how the person moved (from the track geometry) plus a Qwen caption of a crop around them; Qwen writes a short answer from that timeline only, followed by the exact first and last sighting. Other people are offered in case the wrong one was picked. A question that fits many people ("what does this guy do?") is answered with "Which person do you mean?" and photos to click. |
 | scene | "What happens in the last 3 minutes?" | Summaries and captions of the window; for specific questions, CLIP-retrieved frames plus nearby notes go to Qwen. |
 | object | "Who took the bag?" | The object-history pipeline below. |
 
@@ -66,8 +66,8 @@ pip install -r requirements.txt
 Models:
 
 - **SAM 3.1**: put `sam3.1_multiplex.pt` (3.5 GB, from Meta's SAM 3 release, gated on Hugging Face) in `models/`.
-- **Qwen2.5-VL-3B-Instruct** and **CLIP ViT-B/32** download from Hugging Face on first use.
-  Both are public, so no login is needed and a stored (possibly expired) Hugging Face token is
+- **Qwen2.5-VL-3B-Instruct**, **CLIP ViT-B/32** and **OSNet-AIN** (17 MB, MIT licence) download from
+  Hugging Face on first use. All are public, so no login is needed and a stored (possibly expired) Hugging Face token is
   not sent. Once they are cached, `HF_HUB_OFFLINE=1` skips the Hub entirely (the CLI scripts do
   this by default).
 
@@ -82,8 +82,9 @@ uvicorn src.api.main:app --port 8000
 Open http://localhost:8000 and upload a video. After the frame index, the video memory is built in the
 background (progress is shown under **Smart answers**). Videos uploaded earlier show an
 **Index it now** button. With **Smart answers** ticked (the default), just ask; the answer names the
-route it used, the evidence panel shows a clickable timeline with frames, and person answers offer
-the other candidates.
+route it used, the evidence panel shows a clickable timeline with frames. Under a person answer are
+photos of other people: click one only if the answer is about the wrong person. Memories built before
+people had identities are rebuilt on first use (a few minutes; the slow scan is reused).
 
 API:
 
@@ -114,20 +115,24 @@ people and activities. All numbers below are for the 30-minute bus-station video
 `python scripts/fetch_meva_demo.py`), with `python scripts/eval_video_memory.py`.
 
 **Described-person questions** (`data/benchmarks/video_memory_meva.json`): the person followed must
-match boxes of the asked-about person (46 hand-checked boxes for the woman in blue; MEVA's annotated
-track for the others).
+match boxes of the asked-about person (hand-checked boxes for the woman in blue and the man in the cap;
+MEVA's annotated track for the others). *Before* is the version that matched people by clothing colour.
 
-| Question (time range) | Right person | Ground truth covered | Fragments right / wrong |
-|---|---|---|---|
-| female in blue top and green bottom (first 5 min) | ✓ | 39% | 7 / 0 |
-| woman wearing blue (first 5 min) | ✓ | 43% | 6 / 0 |
-| blonde woman in the blue jacket (first 5 min) | ✓ | 59% | 8 / 0 |
-| older woman with grey hair in a blue jacket | ✗ (a lookalike leads) | 75% | 4 / 2 |
-| man in the black t-shirt with sunglasses on his head | ✗ | 0% | 0 / 1 |
-| man in the black jacket reading a newspaper | ✓ | 100% | 1 / 0 |
-| person in the grey hoodie sitting by the window | ✓ | 100% | 1 / 0 |
-| person in black with red and white striped track pants | ✓ | 100% | 1 / 0 |
-| man in the blue shirt with a backpack | ✓ | 100% | 1 / 0 |
+| Question (time range) | Right person | Ground truth covered: before → now |
+|---|---|---|
+| female in blue top and green bottom (first 5 min) | ✓ | 39% → 100% |
+| woman wearing blue (first 5 min) | ✓ | 43% → 100% |
+| blonde woman in the blue jacket (first 5 min) | ✓ | 59% → 100% |
+| older woman with grey hair in a blue jacket | ✗ (a lookalike is picked) | 75%, mixed with a lookalike → 0% |
+| man in the black t-shirt with sunglasses on his head | ✗ | 0% → 0% |
+| man in the black jacket reading a newspaper | ✓ | 100% → 100% |
+| person in the grey hoodie sitting by the window | ✓ | 100% → 100% |
+| person in black with red and white striped track pants | ✓ | 100% → 100% |
+| man in the blue shirt with a backpack | ✓ | 100% → 100% |
+| man in the black jacket, black cap and blue jeans (whole video) | ✓ | 44%, mixed with two others → 100% |
+
+The thresholds were set on this same video, so expect less on other footage. The boxes for the man in the
+cap come from the tracker and were checked by eye; moments the detector missed are not counted.
 
 Example answer to the first question: *"…is first seen standing near the ATM machine, holding an
 object in her hand. She remains stationary for a few moments before being lost from view. Later,
@@ -139,15 +144,18 @@ name the action? The same story told about a random other person in the same win
 
 | Activity | Tracked | Event in the facts | Story names it | Control |
 |---|---|---|---|---|
-| sits down | 88% | 100% | 86% | 43% |
-| reads a document | 100% | – | 88% | 12% |
-| texts on phone | 100% | – | 75% | 25% |
-| talks on phone | 100% | – | 50% | 33% |
-| talks to a person | 100% | – | 25% | 0% |
-| stands up | 100% | 75% | 0% | 0% |
-| exits through a door | 75% | 67% | 0% | 0% |
-| enters through a door | 50% | 50% | 0% | 0% |
-| **all** | **89%** | **76%** | **44%** | **15%** |
+| sits down | 88% | 71% | 57% | 29% |
+| reads a document | 100% | – | 100% | 12% |
+| texts on phone | 100% | – | 38% | 25% |
+| talks on phone | 100% | – | 83% | 0% |
+| talks to a person | 100% | – | 12% | 0% |
+| stands up | 100% | 62% | 0% | 0% |
+| exits through a door | 75% | 100% | 0% | 0% |
+| enters through a door | 50% | 100% | 0% | 0% |
+| **all** | **89%** | **80%** | **38%** | **9%** |
+
+(Before identities: 89%, 76%, 44%, 15%. The second column now reads the person's whole timeline, not one
+track. The gap between story and control is unchanged.)
 
 Reading: the memory tracks most people and knows where they stop; captions name states seen in one
 frame (sitting, reading, on the phone) well above chance, but not transitions (standing up, entering).
@@ -197,9 +205,9 @@ small case sets are sanity checks, not benchmark scores.
 
 ## Limitations
 
-- **One person, many tracks.** Occlusion splits people into fragments; joining them relies on
-  clothing colour and the description match, so a story can miss stretches (39–59% coverage for the
-  woman in blue) or include a lookalike.
+- **Who is who** relies on whole-body appearance, tuned on one video. People in similar dark clothes, or
+  seen only as a dim corner of the frame, can still be confused; somebody who changes clothes becomes a
+  new person.
 - **Small people.** Qwen2.5-VL-3B sees people that are ~100 px tall; it sometimes gets gender or
   details wrong (it called the woman in blue "male" twice), and per-frame captions miss actions
   that are transitions (standing up, entering).

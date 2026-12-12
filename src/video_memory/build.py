@@ -2,7 +2,8 @@
 
 Stages (each one cached in the memory folder, so an interrupted build resumes):
     1. scan     SAM 3.1 finds every person once per second (frames are stored at 640 px)
-    2. people   detections are linked into tracks; best views are cropped; clothing colours measured
+    2. people   OSNet fingerprints every detection; detections are linked into tracks and tracks of the same
+                person get one identity; best views are cropped; clothing colours measured
     3. clip     CLIP embeddings of the person crops and of every stored frame
     4. describe Qwen2.5-VL describes each person from their best view
     5. scenes   Qwen2.5-VL captions one frame every ``scene_seconds``
@@ -15,6 +16,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 from time import perf_counter
 
 import numpy as np
@@ -23,9 +25,10 @@ from src.object_history import video as videos
 from src.object_history.scan import ScanConfig, load_scan, run_scan
 from src.video_memory import colors as colours
 from src.video_memory import describe as text
-from src.video_memory.people import LinkConfig, best_observation, link_people, summarize
+from src.video_memory.identity import IdentityConfig
+from src.video_memory.people import LinkConfig, best_observation, link_people, stretches, summarize
 
-MEMORY_VERSION = 1
+MEMORY_VERSION = 2  # 2: tracks carry an identity
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CACHE = ROOT / "outputs" / "video_memory"
 
@@ -44,6 +47,7 @@ class MemoryConfig:
     summary_min_seconds: float = 10.0  # people shown in minute notes
     batch: int = 8
     link: LinkConfig = field(default_factory=LinkConfig)
+    identity: IdentityConfig = field(default_factory=IdentityConfig)
 
     def scan_config(self):
         return ScanConfig(object_phrase="", sample_seconds=self.sample_seconds, resolution=self.resolution,
@@ -76,12 +80,18 @@ def _default_clip():
     return CLIPEncoder()
 
 
+def _default_reid():
+    from src.video_memory.reid import PersonReID
+
+    return PersonReID()
+
+
 class Models:
     """Models created on first use. Pass instances or zero-argument factories."""
 
-    def __init__(self, segmenter=None, vlm=None, clip=None):
+    def __init__(self, segmenter=None, vlm=None, clip=None, reid=None):
         self._sources = {"segmenter": segmenter or _default_segmenter, "vlm": vlm or _default_vlm,
-                         "clip": clip or _default_clip}
+                         "clip": clip or _default_clip, "reid": reid or _default_reid}
         self._values = {}
 
     def get(self, name):
@@ -143,7 +153,7 @@ def build_memory(video_path, cache_dir=DEFAULT_CACHE, config=None, models=None, 
     timings["scan"] = round(perf_counter() - mark, 1)
 
     mark = perf_counter()
-    people, appearance = _people_stage(scan, info, folder, config, key, progress)
+    people = _people_stage(scan, info, folder, config, key, models, progress)
     timings["people"] = round(perf_counter() - mark, 1)
 
     mark = perf_counter()
@@ -159,7 +169,7 @@ def build_memory(video_path, cache_dir=DEFAULT_CACHE, config=None, models=None, 
     timings["scenes"] = round(perf_counter() - mark, 1)
 
     mark = perf_counter()
-    minutes, summary = _summary_stage(folder, info, people, scenes, config, models, progress)
+    minutes, summary = _summary_stage(folder, info, scan.size, people, scenes, config, models, progress)
     timings["summary"] = round(perf_counter() - mark, 1)
     timings["total"] = round(perf_counter() - started, 1)
 
@@ -172,20 +182,60 @@ def build_memory(video_path, cache_dir=DEFAULT_CACHE, config=None, models=None, 
         "config": asdict(config),
     }
     _write_json(folder / "memory.json", memory)
-    progress("done", 1.0, f"Video memory ready: {len(people)} people, {len(scenes)} scene notes")
+    progress("done", 1.0, f"Video memory ready: {count_people(people)} people, {len(scenes)} scene notes")
     return folder
+
+
+def count_people(people):
+    return len({p["identity"] for p in people})
 
 
 # -- stages ------------------------------------------------------------------------------
 
-def _people_stage(scan, info, folder, config, key, progress):
+def _fingerprints(scan, info, folder, config, models, progress):
+    """{(sample index, detection index): re-identification vector} for every confident detection."""
+    path = folder / "reid.npz"
+    key = f"{scan.folder.name}:{config.link.min_score}"
+    if path.is_file():
+        with np.load(path) as stored:
+            if str(stored["key"]) == key:
+                return {tuple(k): v for k, v in zip(stored["rows"].tolist(), stored["vectors"].astype(np.float32))}
+    by_frame = {s.frame: s for s in scan.samples if any(p.score >= config.link.min_score for p in s.people)}
+    rows, vectors, crops = [], [], []
+    encoder = models.get("reid") if by_frame else None
+    for count, (frame, image) in enumerate(videos.iter_frames(info, sorted(by_frame), scan.size), start=1):
+        sample = by_frame[frame]
+        for index, person in enumerate(sample.people):
+            if person.score < config.link.min_score:
+                continue
+            x1, y1, x2, y2 = (max(0, int(round(v))) for v in person.box)
+            crop = image[y1:max(y2, y1 + 2), x1:max(x2, x1 + 2)]
+            rows.append((sample.index, index))
+            crops.append(crop.copy() if crop.size else np.zeros((2, 2, 3), np.uint8))
+        if len(crops) >= 256:
+            vectors.append(encoder.encode(crops))
+            crops = []
+            progress("people", 0.4 * count / len(by_frame), f"Recognising people: frame {count} of {len(by_frame)}")
+    if crops:
+        vectors.append(encoder.encode(crops))
+    if not rows:
+        return {}
+    vectors = np.concatenate(vectors).astype(np.float32)
+    np.savez(path, key=key, rows=np.array(rows), vectors=vectors.astype(np.float16))
+    return dict(zip(rows, vectors))
+
+
+def _people_stage(scan, info, folder, config, key, models, progress):
     path = folder / "people.json"
     cached = _read_json(path)
     if cached and cached.get("key") == key:
-        return cached["people"], np.load(folder / "people_appearance.npy")
+        return cached["people"]
     progress("people", 0.0, "Linking people into tracks")
-    tracks = link_people(scan, config.link, progress=progress)
+    vectors = _fingerprints(scan, info, folder, config, models, progress)
+    tracks = link_people(scan, config.link, vectors=vectors, identity=config.identity)
     crops = folder / "people"
+    if crops.is_dir():
+        shutil.rmtree(crops)  # views of an earlier numbering
     crops.mkdir(exist_ok=True)
     people, wanted = [], {}
     for track in tracks:
@@ -214,13 +264,8 @@ def _people_stage(scan, info, folder, config, key, progress):
             videos.write_jpeg(target, text.person_crop(image, box), 90)
         if count % 100 == 0:
             progress("people", 0.6 + 0.4 * count / len(wanted), f"Saved views from {count} of {len(wanted)} frames")
-    vectors = [t.descriptor() for t in tracks]
-    width = next((len(v) for v in vectors if v is not None), 1)
-    appearance = np.stack([np.asarray(v, dtype=np.float32) if v is not None else np.zeros(width, dtype=np.float32)
-                           for v in vectors]) if vectors else np.zeros((0, width), dtype=np.float32)
-    np.save(folder / "people_appearance.npy", appearance)
     _write_json(path, {"key": key, "people": people})
-    return people, appearance
+    return people
 
 
 def _clip_stage(scan, folder, people, key, models, progress):
@@ -307,12 +352,28 @@ def _scene_stage(scan, folder, info, config, models, progress):
     return [rows[frame] for frame in sorted(rows)]
 
 
-def _summary_stage(folder, info, people, scenes, config, models, progress):
+def notable_people(people, size, min_seconds=10.0):
+    """Each person's stretches in view, under one label, so the notes do not greet them at every occlusion."""
+    by_identity = {}
+    for person in people:
+        by_identity.setdefault(person["identity"], []).append(person)
+    out = []
+    for pieces in by_identity.values():
+        labelled = [p for p in pieces if p.get("label")]
+        if not labelled or sum(p["duration"] for p in pieces) < min_seconds:
+            continue
+        label = max(labelled, key=lambda p: p["duration"])["label"]
+        out += [{**s, "label": label} for s in stretches(pieces, size, max_gap=30.0)]
+    return out
+
+
+def _summary_stage(folder, info, size, people, scenes, config, models, progress):
     path = folder / "summaries.json"
     cached = _read_json(path, {})
-    if cached.get("prompt_version") != text.PROMPT_VERSION:
-        cached = {"prompt_version": text.PROMPT_VERSION, "minutes": {}, "video": None}
-    notable = [p for p in people if p["duration"] >= config.summary_min_seconds and p.get("label")]
+    version = f"{text.PROMPT_VERSION}:{_hash([[p['identity'], p.get('label'), p['first_seen']] for p in people])}"
+    if cached.get("version") != version:
+        cached = {"version": version, "minutes": {}, "video": None}
+    notable = notable_people(people, size, config.summary_min_seconds)
     windows = np.arange(0.0, info.duration, config.minute_seconds)
     minutes = []
     vlm = None

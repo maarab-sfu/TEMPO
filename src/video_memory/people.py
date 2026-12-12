@@ -1,4 +1,4 @@
-"""Link per-second person detections into tracks and summarise each track."""
+"""Link per-second person detections into tracks, decide which tracks are one person, and summarise them."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -9,6 +9,7 @@ from scipy.optimize import linear_sum_assignment
 
 from src.object_history.appearance import mean_descriptor, person_descriptor
 from src.object_history.geometry import border_side, box_center, box_iou
+from src.video_memory.identity import IdentityConfig, cut_points, join, view_quality, views_of
 
 
 @dataclass
@@ -35,12 +36,14 @@ class Observation:
     score: float
     detection: int         # index into the sample's people list
     descriptor: np.ndarray | None = None
+    vector: np.ndarray | None = None  # re-identification fingerprint
 
 
 @dataclass
 class PersonTrack:
     id: int
     observations: list = field(default_factory=list)
+    identity: int = 0      # tracks of the same person share this number
 
     @property
     def first(self):
@@ -104,8 +107,12 @@ def detection_descriptors(scan, sample, images):
     return out
 
 
-def link_people(scan, config=None, images=None, progress=None):
-    """Greedy-optimal frame-to-frame linking, then merging of tracklets split by occlusion."""
+def link_people(scan, config=None, images=None, progress=None, vectors=None, identity=None):
+    """Greedy-optimal frame-to-frame linking, then merging of tracklets split by occlusion.
+
+    ``vectors`` maps (sample index, detection index) to a re-identification vector. With it, tracks
+    are cut where the person changes and tracks of the same person get the same ``identity``.
+    """
     config = config or LinkConfig()
     images = images or (lambda sample: scan.image(sample))
     tracks, active, next_id = [], [], 1
@@ -114,7 +121,7 @@ def link_people(scan, config=None, images=None, progress=None):
         keep = [i for i, p in enumerate(sample.people) if p.score >= config.min_score]
         descriptors = detection_descriptors(scan, sample, images) if keep else []
         observations = [Observation(sample.index, sample.t, tuple(sample.people[i].box), sample.people[i].score, i,
-                                    descriptors[i]) for i in keep]
+                                    descriptors[i], (vectors or {}).get((sample.index, i))) for i in keep]
         active = [a for a in active if sample.t - a.track.last.t <= config.max_gap]
         cost = np.full((len(active), len(observations)), np.inf)
         for r, item in enumerate(active):
@@ -158,10 +165,41 @@ def link_people(scan, config=None, images=None, progress=None):
         if progress and number % 50 == 0:
             progress("people", number / total, f"Linking people: {sample.t:.0f}s")
     tracks = merge_tracklets(tracks, config)
-    tracks = [t for t in tracks if t.duration >= config.min_track_seconds]
-    for number, track in enumerate(sorted(tracks, key=lambda t: t.first.t), start=1):
-        track.id = number
-    return sorted(tracks, key=lambda t: t.id)
+    if vectors:
+        identity = identity or IdentityConfig()
+        tracks = [piece for track in tracks for piece in split_track(track, identity)]
+    tracks = sorted((t for t in tracks if t.duration >= config.min_track_seconds), key=lambda t: t.first.t)
+    for number, track in enumerate(tracks, start=1):
+        track.id = track.identity = number
+    if vectors:
+        assign_identities(tracks, scan.size, identity)
+    return tracks
+
+
+def split_track(track, config):
+    """Cut a track wherever the linker jumped to somebody else."""
+    rows = track.observations
+    if any(o.vector is None for o in rows):
+        return [track]
+    edges = [0, *cut_points(np.stack([o.vector for o in rows]), config), len(rows)]
+    return [PersonTrack(track.id, rows[a:b]) for a, b in zip(edges, edges[1:])]
+
+
+def assign_identities(tracks, size, config):
+    """Give all tracks of one person the same number, counted in order of first appearance."""
+    known = [t for t in tracks if all(o.vector is not None for o in t.observations)]
+    pieces = []
+    for track in known:
+        rows = track.observations
+        quality = view_quality([o.box for o in rows], size) * np.array([o.score for o in rows])
+        pieces.append({"views": views_of(np.stack([o.vector for o in rows]), quality, config),
+                       "boxes": {o.position: o.box for o in rows}})
+    first = {}
+    for track, group in zip(known, join(pieces, config)):
+        track.identity = first.setdefault(group, track.id)  # tracks are sorted by first appearance
+    numbers = {old: new for new, old in enumerate(sorted({t.identity for t in tracks}), start=1)}
+    for track in tracks:
+        track.identity = numbers[track.identity]
 
 
 def merge_tracklets(tracks, config):
@@ -239,6 +277,7 @@ def summarize(track, size, config=None):
     first, last = track.first, track.last
     return {
         "id": track.id,
+        "identity": track.identity,
         "first_seen": round(first.t, 2),
         "last_seen": round(last.t, 2),
         "duration": round(track.duration, 2),
@@ -250,6 +289,33 @@ def summarize(track, size, config=None):
                   for s in stops(track, config)],
         "observations": len(track.observations),
     }
+
+
+def stretches(pieces, size, window=None, max_gap=8.0, config=None):
+    """One person's pieces (summaries with their "track") as continuous stretches of being in view.
+
+    Each stretch looks like a piece: first_seen, last_seen, enters, leaves, stops and track.
+    """
+    rows = {}
+    for piece in pieces:
+        for row in piece["track"]:
+            if window and not window[0] - 0.5 <= row[0] <= window[1] + 0.5:
+                continue
+            kept = rows.get(row[0])
+            # The same person detected twice at once: keep the fuller box.
+            if kept is None or (row[3] - row[1]) * (row[4] - row[2]) > (kept[3] - kept[1]) * (kept[4] - kept[2]):
+                rows[row[0]] = row
+    groups = []
+    for t in sorted(rows):
+        if groups and t - groups[-1][-1][0] <= max_gap:
+            groups[-1].append(rows[t])
+        else:
+            groups.append([rows[t]])
+    out = []
+    for number, group in enumerate(groups, start=1):
+        track = PersonTrack(number, [Observation(0, r[0], tuple(r[1:5]), r[5], 0) for r in group])
+        out.append({**summarize(track, size, config), "track": group})
+    return out
 
 
 def best_observation(track, size, limit=1):

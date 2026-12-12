@@ -17,6 +17,7 @@ from src.video_memory import ask as asking
 from src.video_memory import colors as colours
 from src.video_memory import describe as text
 from src.video_memory.build import MemoryConfig, Models, build_memory, load_memory
+from src.video_memory.identity import IdentityConfig, cut_points, join, views_of
 
 WIDTH, HEIGHT, FPS, SECONDS = 320, 240, 5, 80
 BLUE, GREEN, RED, BLACK = (200, 60, 20), (30, 140, 40), (30, 30, 210), (25, 25, 25)
@@ -167,6 +168,18 @@ class FakeClip:
         return np.stack([self._vector(0 if "blue" in t else 1 if "red" in t else 2) for t in texts])
 
 
+class FakeReID:
+    """Fingerprint = the share of blue, red and dark pixels."""
+
+    def encode(self, crops):
+        out = []
+        for crop in crops:
+            blue, _, red = crop.reshape(-1, 3).astype(float).mean(axis=0)
+            vector = np.array([max(blue - red, 0), max(red - blue, 0), 5.0])
+            out.append(vector / np.linalg.norm(vector))
+        return np.array(out, dtype=np.float32)
+
+
 class ParsingTests(unittest.TestCase):
     def test_time_ranges(self):
         cases = {
@@ -224,6 +237,48 @@ class ParsingTests(unittest.TestCase):
         self.assertLess(asking.description_match(wanted, "A man in a red shirt and black jeans."), 0.2)
 
 
+class IdentityTests(unittest.TestCase):
+    config = IdentityConfig()
+
+    @staticmethod
+    def _person(axis, count, seed=0):
+        rows = np.random.default_rng(seed).normal(0, 0.03, (count, 8)).astype(np.float32)
+        rows[:, axis] += 1
+        return rows / np.linalg.norm(rows, axis=1, keepdims=True)
+
+    def _piece(self, axis, start, count, x=0, seed=0):
+        return {"views": views_of(self._person(axis, count, seed), np.ones(count), self.config),
+                "boxes": {start + i: (x, 0, x + 40, 100) for i in range(count)}}
+
+    def test_track_is_cut_where_the_person_changes(self):
+        vectors = np.concatenate([self._person(0, 20), self._person(1, 30)])
+        self.assertEqual(cut_points(vectors, self.config), [20])
+        self.assertEqual(cut_points(self._person(0, 50), self.config), [])
+
+    def test_same_person_is_joined_after_a_long_gap(self):
+        groups = join([self._piece(0, 0, 20), self._piece(1, 30, 20), self._piece(0, 900, 20, x=600, seed=1)],
+                      self.config)
+        self.assertEqual(groups[0], groups[2])
+        self.assertNotEqual(groups[0], groups[1])
+
+    def test_two_places_at_once_is_two_people(self):
+        groups = join([self._piece(0, 0, 20), self._piece(0, 10, 20, x=600, seed=1)], self.config)
+        self.assertNotEqual(groups[0], groups[1])
+
+    def test_short_close_up_fills_a_gap(self):
+        around = self._piece(0, 0, 20)
+        around["boxes"].update({k: (0, 0, 40, 100) for k in range(25, 40)})
+        close_up = self._piece(0, 20, 5)
+        close_up["views"] = np.array([[0.7, 0.714, 0, 0, 0, 0, 0, 0]], dtype=np.float32)
+        self.assertEqual(len(set(join([around, close_up], self.config))), 1)
+        close_up["boxes"] = {k: (500, 0, 540, 100) for k in close_up["boxes"]}  # somewhere else
+        self.assertEqual(len(set(join([around, close_up], self.config))), 2)
+
+    def test_double_detection_is_one_person(self):
+        groups = join([self._piece(0, 0, 20), self._piece(0, 10, 20, x=2, seed=1)], self.config)
+        self.assertEqual(groups[0], groups[1])
+
+
 class EndToEndTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -232,7 +287,7 @@ class EndToEndTests(unittest.TestCase):
         cls.video = root / "hallway.avi"
         make_video(cls.video)
         cls.segmenter, cls.vlm = FakeSegmenter(), FakeVLM()
-        cls.models = Models(segmenter=cls.segmenter, vlm=cls.vlm, clip=FakeClip())
+        cls.models = Models(segmenter=cls.segmenter, vlm=cls.vlm, clip=FakeClip(), reid=FakeReID())
         cls.cache = root / "memory"
         cls.folder = build_memory(cls.video, cls.cache, MemoryConfig(scene_seconds=10.0), cls.models)
         cls.memory = load_memory(cls.folder)
@@ -276,6 +331,20 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual(result["person"]["tracks"], [ids[0], ids[2]])
         self.assertTrue(any("not tracked" in fact for fact in result["facts"]), result["facts"])
 
+    def test_the_story_is_the_same_from_any_piece(self):
+        first, _, back = self.memory["people"]
+        self.assertEqual(first["identity"], back["identity"])
+        result = asking.ask_about_person(self.folder, "When does she come and leave?", back["id"], self.models)
+        self.assertTrue(result["facts"][-1].startswith("First seen at 0:03. Last seen at 1:14"), result["facts"])
+
+    def test_vague_question_asks_which_person(self):
+        result = asking.ask(self.folder, "What does this person do?", self.models)
+        self.assertEqual(result["status"], "which_person")
+        self.assertEqual(len(result["candidates"]), 2)  # two people, although there are three tracks
+        self.assertNotIn("person", result)
+        only = asking.ask(self.folder, "What does this woman do?", self.models)
+        self.assertEqual(only["status"], "answered")
+
     def test_other_person(self):
         result = asking.ask(self.folder, "what does the man in red do?", self.models)
         self.assertEqual(result["person"]["tracks"], [self.memory["people"][1]["id"]])
@@ -315,7 +384,7 @@ class ApiTests(unittest.TestCase):
         cls.api, cls.saved = api, (api.CACHE, api._video, api.models)
         api.CACHE = root / "memory"
         api._video = lambda video_id: video
-        fakes = Models(segmenter=FakeSegmenter(), vlm=FakeVLM(), clip=FakeClip())
+        fakes = Models(segmenter=FakeSegmenter(), vlm=FakeVLM(), clip=FakeClip(), reid=FakeReID())
         api.models = lambda: fakes
         cls.client = TestClient(app)
 

@@ -33,6 +33,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from src.object_history.geometry import box_iou  # noqa: E402
 from src.video_memory import ask as asking  # noqa: E402
 from src.video_memory.build import DEFAULT_CACHE, Models, build_memory  # noqa: E402
+from src.video_memory.people import stretches  # noqa: E402
 
 KEYWORDS = {
     "person_sits_down": r"\b(sit|sits|sitting|seated|sat)\b",
@@ -96,16 +97,18 @@ def track_for(memory, boxes, min_iou=0.3):
     return index, hits[index] / len(boxes)
 
 
-def structural(name, person, start, end):
-    """Does the memory's track summary show the event itself?"""
+def structural(memory, name, person, start, end):
+    """Does the timeline of this person (all their tracks) show the event itself?"""
+    timeline = stretches([p for p in memory.people if p["identity"] == person["identity"]], tuple(memory.data["size"]))
     if name == "person_enters_scene_through_structure":
-        return abs(person["first_seen"] - start) <= 5
+        return any(abs(s["first_seen"] - start) <= 5 for s in timeline)
     if name == "person_exits_scene_through_structure":
-        return abs(person["last_seen"] - end) <= 5
+        return any(abs(s["last_seen"] - end) <= 5 for s in timeline)
+    stops = [stop for s in timeline for stop in s["stops"]]
     if name == "person_sits_down":
-        return any(abs(s["start"] - end) <= 10 for s in person["stops"])
+        return any(abs(s["start"] - end) <= 10 for s in stops)
     if name == "person_stands_up":
-        return any(abs(s["end"] - start) <= 10 for s in person["stops"])
+        return any(abs(s["end"] - start) <= 10 for s in stops)
     return None
 
 
@@ -124,13 +127,13 @@ def activity_eval(memory, activities, models, per_type, seed):
             if index is not None:
                 person = memory.people[index]
                 row["track"] = person["id"]
-                row["structural"] = structural(activity, person, start, end)
+                row["structural"] = structural(memory, activity, person, start, end)
                 question = (f"What does this person do between {asking.text.clock(max(0, start - 5))} and "
                             f"{asking.text.clock(end + 5)}?")
                 story = asking.ask_about_person(memory, question, person["id"], models)
                 row["answer"] = story["answer"]
                 row["mentions"] = bool(re.search(KEYWORDS[activity], story["answer"].lower()))
-                others = [p for p in memory.people if p["id"] != person["id"]
+                others = [p for p in memory.people if p["identity"] != person["identity"]
                           and p["first_seen"] <= end and p["last_seen"] >= start]
                 if others:
                     other = rng.choice(others)
