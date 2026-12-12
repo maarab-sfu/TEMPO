@@ -7,23 +7,24 @@ import math
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
-from src.object_history.appearance import mean_descriptor, person_descriptor
 from src.object_history.geometry import border_side, box_center, box_iou
-from src.video_memory.identity import IdentityConfig, cut_points, join, view_quality, views_of
+from src.video_memory.identity import IdentityConfig, join, unit, view_quality, views_of
 
 
 @dataclass
 class LinkConfig:
     min_score: float = 0.4
-    max_gap: float = 3.0            # seconds a track survives without a detection
-    gate: float = 0.6               # max predicted-centre error, in person heights, plus ...
-    gate_per_second: float = 0.6    # ... this much per second since the last detection
-    min_appearance: float = 0.8     # clothing similarity needed to link at all
-    size_ratio: float = 1.6         # max height change between linked detections
-    merge_gap: float = 30.0         # tracklets this close in time may be the same person ...
-    merge_appearance: float = 0.88  # ... if they look this alike ...
-    merge_speed: float = 1.2        # ... and the jump needs at most this many heights per second
-    min_track_seconds: float = 2.0  # shorter tracks are dropped as detector noise
+    max_gap: float = 2.1            # seconds a track survives without a detection
+    duplicate_iou: float = 0.7      # two boxes overlapping this much are one person detected twice
+    min_iou: float = 0.35           # somebody who stays put overlaps their last box this much ...
+    min_similarity: float = 0.72    # ... and looks like the last few sightings
+    crowded_iou: float = 0.2        # if somebody else overlaps this much, be strict about the look:
+    crowded_similarity: float = 0.82
+    step: float = 0.8               # somebody who walks moves at most this many heights per second,
+    size_ratio: float = 1.43        # ... keeps about the same size,
+    walk_similarity: float = 0.76   # ... looks like before,
+    walk_margin: float = 0.12       # ... and clearly more so than anybody else nearby
+    min_sightings: int = 3          # shorter tracks are dropped as detector noise
     stop_seconds: float = 5.0       # standing still this long counts as a stop
     stop_motion: float = 0.35       # "still" = feet move less than this many heights
 
@@ -35,7 +36,6 @@ class Observation:
     box: tuple             # processing-image pixels
     score: float
     detection: int         # index into the sample's people list
-    descriptor: np.ndarray | None = None
     vector: np.ndarray | None = None  # re-identification fingerprint
 
 
@@ -57,10 +57,6 @@ class PersonTrack:
     def duration(self):
         return self.last.t - self.first.t
 
-    def descriptor(self, limit=12):
-        rows = sorted((o for o in self.observations if o.descriptor is not None), key=lambda o: -o.score)
-        return mean_descriptor([o.descriptor for o in rows[:limit]])
-
 
 def _height(box):
     return max(1.0, box[3] - box[1])
@@ -70,178 +66,102 @@ def _feet(box):
     return ((box[0] + box[2]) / 2, box[3])
 
 
-class _Active:
-    def __init__(self, track):
-        self.track = track
-        self.recent = []  # recent descriptors
+def _sightings(sample, vectors, config):
+    """Confident detections of one moment, each person once (the larger, surer box wins)."""
+    def size(index):
+        person = sample.people[index]
+        return person.score * math.sqrt(max(0.0, (person.box[2] - person.box[0]) * (person.box[3] - person.box[1])))
 
-    def predict(self, t):
-        rows = self.track.observations[-3:]
-        last = rows[-1]
-        if len(rows) < 2:
-            return box_center(last.box)
-        first = rows[0]
-        dt = max(1e-3, last.t - first.t)
-        (x0, y0), (x1, y1) = box_center(first.box), box_center(last.box)
-        vx, vy = (x1 - x0) / dt, (y1 - y0) / dt
-        limit = 1.2 * _height(last.box)  # walking speed bound, heights per second
-        speed = math.hypot(vx, vy)
-        if speed > limit:
-            vx, vy = vx * limit / speed, vy * limit / speed
-        gap = t - last.t
-        return x1 + vx * gap, y1 + vy * gap
-
-    def appearance(self):
-        return mean_descriptor(self.recent[-6:])
+    kept = []
+    for index in sorted((i for i, p in enumerate(sample.people) if p.score >= config.min_score), key=size, reverse=True):
+        if all(box_iou(sample.people[index].box, sample.people[k].box) < config.duplicate_iou for k in kept):
+            kept.append(index)
+    return [Observation(sample.index, sample.t, tuple(sample.people[i].box), sample.people[i].score, i,
+                        vectors[(sample.index, i)]) for i in kept]
 
 
-def detection_descriptors(scan, sample, images):
-    """Clothing descriptors of every person in a sample (stored frames, grid masks)."""
-    image = images(sample)
-    scale = scan.store_scale
-    out = []
-    for position, person in enumerate(sample.people):
-        box = tuple(v * scale for v in person.box)
-        mask = scan.mask(sample, "people", position)
-        out.append(person_descriptor(image, box, mask) if image is not None else None)
-    return out
+def _rival(table, r, c):
+    """The best competing value in the same row or column."""
+    return max(np.delete(table[r], c).max(initial=0.0), np.delete(table[:, c], r).max(initial=0.0))
 
 
-def link_people(scan, config=None, images=None, progress=None, vectors=None, identity=None):
-    """Greedy-optimal frame-to-frame linking, then merging of tracklets split by occlusion.
+def _continue(active, found, config):
+    """Pairs (track, sighting) that are certainly the same person one moment later."""
+    if not active or not found:
+        return []
+    overlap = np.array([[box_iou(track.last.box, o.box) for o in found] for track in active])
+    recent = np.stack([unit(np.mean([o.vector for o in track.observations[-5:]], axis=0)) for track in active])
+    similar = recent @ np.stack([o.vector for o in found]).T
+    pairs = []
+    for r, c in zip(*linear_sum_assignment(-overlap)):
+        if overlap[r, c] < config.min_iou:
+            continue
+        crowded = _rival(overlap, r, c) >= config.crowded_iou
+        if similar[r, c] >= (config.crowded_similarity if crowded else config.min_similarity):
+            pairs.append((r, c))
+    # One sample a second: somebody walking may not overlap their last box at all.
+    near = np.zeros_like(similar)
+    for r, track in enumerate(active):
+        for c, sighting in enumerate(found):
+            before, after = track.last.box, sighting.box
+            jump = math.dist(box_center(before), box_center(after)) / max(_height(before), _height(after))
+            ratio = _height(after) / _height(before)
+            if (jump <= config.step * (sighting.t - track.last.t) + 0.1
+                    and 1 / config.size_ratio < ratio < config.size_ratio):
+                near[r, c] = similar[r, c]
+    rows, columns = {r for r, _ in pairs}, {c for _, c in pairs}
+    for r, c in sorted(zip(*np.nonzero(near >= config.walk_similarity)), key=lambda rc: -near[rc]):
+        if r in rows or c in columns or _rival(near, r, c) > near[r, c] - config.walk_margin:
+            continue
+        pairs.append((r, c))
+        rows.add(r)
+        columns.add(c)
+    return pairs
 
-    ``vectors`` maps (sample index, detection index) to a re-identification vector. With it, tracks
-    are cut where the person changes and tracks of the same person get the same ``identity``.
+
+def link_people(scan, vectors, config=None, progress=None):
+    """Follow each person from sample to sample, and stop at every doubt.
+
+    ``vectors`` maps (sample index, detection index) to a re-identification fingerprint. People who
+    cross, hide or turn away end a track; ``assign_identities`` puts the pieces back together.
     """
     config = config or LinkConfig()
-    images = images or (lambda sample: scan.image(sample))
-    tracks, active, next_id = [], [], 1
-    total = len(scan.samples)
+    tracks, active = [], []
     for number, sample in enumerate(scan.samples):
-        keep = [i for i, p in enumerate(sample.people) if p.score >= config.min_score]
-        descriptors = detection_descriptors(scan, sample, images) if keep else []
-        observations = [Observation(sample.index, sample.t, tuple(sample.people[i].box), sample.people[i].score, i,
-                                    descriptors[i], (vectors or {}).get((sample.index, i))) for i in keep]
-        active = [a for a in active if sample.t - a.track.last.t <= config.max_gap]
-        cost = np.full((len(active), len(observations)), np.inf)
-        for r, item in enumerate(active):
-            predicted = item.predict(sample.t)
-            last = item.track.last
-            gap = sample.t - last.t
-            appearance = item.appearance()
-            for c, obs in enumerate(observations):
-                height = max(_height(obs.box), _height(last.box))
-                ratio = _height(obs.box) / _height(last.box)
-                if not 1 / config.size_ratio <= ratio <= config.size_ratio:
-                    continue
-                centre = box_center(obs.box)
-                error = math.hypot(centre[0] - predicted[0], centre[1] - predicted[1]) / height
-                if error > config.gate + config.gate_per_second * gap:
-                    continue
-                similar = 0.5 if appearance is None or obs.descriptor is None else float(appearance @ obs.descriptor)
-                if similar < config.min_appearance:
-                    continue
-                overlap = box_iou(last.box, obs.box)
-                cost[r, c] = error + 1.5 * (1 - similar) + 0.5 * (1 - overlap)
+        found = _sightings(sample, vectors, config)
+        active = [track for track in active if sample.t - track.last.t <= config.max_gap]
         matched = set()
-        if active and observations:
-            finite = np.where(np.isfinite(cost), cost, 1e6)
-            for r, c in zip(*linear_sum_assignment(finite)):
-                if np.isfinite(cost[r, c]):
-                    active[r].track.observations.append(observations[c])
-                    if observations[c].descriptor is not None:
-                        active[r].recent.append(observations[c].descriptor)
-                    matched.add(c)
-        for c, obs in enumerate(observations):
-            if c in matched:
-                continue
-            track = PersonTrack(next_id, [obs])
-            next_id += 1
-            tracks.append(track)
-            item = _Active(track)
-            if obs.descriptor is not None:
-                item.recent.append(obs.descriptor)
-            active.append(item)
+        for r, c in _continue(active, found, config):
+            active[r].observations.append(found[c])
+            matched.add(c)
+        fresh = [PersonTrack(0, [o]) for c, o in enumerate(found) if c not in matched]
+        tracks += fresh
+        active += fresh
         if progress and number % 50 == 0:
-            progress("people", number / total, f"Linking people: {sample.t:.0f}s")
-    tracks = merge_tracklets(tracks, config)
-    if vectors:
-        identity = identity or IdentityConfig()
-        tracks = [piece for track in tracks for piece in split_track(track, identity)]
-    tracks = sorted((t for t in tracks if t.duration >= config.min_track_seconds), key=lambda t: t.first.t)
+            progress("people", 0.4, f"Linking people: {sample.t:.0f}s")
+    tracks = sorted((t for t in tracks if len(t.observations) >= config.min_sightings), key=lambda t: t.first.t)
     for number, track in enumerate(tracks, start=1):
         track.id = track.identity = number
-    if vectors:
-        assign_identities(tracks, scan.size, identity)
     return tracks
 
 
-def split_track(track, config):
-    """Cut a track wherever the linker jumped to somebody else."""
-    rows = track.observations
-    if any(o.vector is None for o in rows):
-        return [track]
-    edges = [0, *cut_points(np.stack([o.vector for o in rows]), config), len(rows)]
-    return [PersonTrack(track.id, rows[a:b]) for a, b in zip(edges, edges[1:])]
+def assign_identities(tracks, size, config=None, looks=None):
+    """Give all tracks of one person the same number, counted in order of first appearance.
 
-
-def assign_identities(tracks, size, config):
-    """Give all tracks of one person the same number, counted in order of first appearance."""
-    known = [t for t in tracks if all(o.vector is not None for o in t.observations)]
+    ``looks`` maps a track id to its answers to ``looks.QUESTIONS``.
+    """
+    config = config or IdentityConfig()
     pieces = []
-    for track in known:
+    for track in tracks:
         rows = track.observations
         quality = view_quality([o.box for o in rows], size) * np.array([o.score for o in rows])
         pieces.append({"views": views_of(np.stack([o.vector for o in rows]), quality, config),
-                       "boxes": {o.position: o.box for o in rows}})
-    first = {}
-    for track, group in zip(known, join(pieces, config)):
-        track.identity = first.setdefault(group, track.id)  # tracks are sorted by first appearance
-    numbers = {old: new for new, old in enumerate(sorted({t.identity for t in tracks}), start=1)}
-    for track in tracks:
-        track.identity = numbers[track.identity]
-
-
-def merge_tracklets(tracks, config):
-    """Join a track that ends with one that starts soon after, nearby, looking alike."""
-    import bisect
-
-    tracks = sorted(tracks, key=lambda t: t.first.t)
-    descriptors = {id(t): t.descriptor() for t in tracks}
-    merged = True
-    while merged:
-        merged = False
-        candidates = []
-        tracks.sort(key=lambda t: t.first.t)
-        starts = [t.first.t for t in tracks]
-        for a in tracks:
-            lo = bisect.bisect_right(starts, a.last.t)
-            hi = bisect.bisect_right(starts, a.last.t + config.merge_gap)
-            for b in tracks[lo:hi]:
-                gap = b.first.t - a.last.t
-                if not 0 < gap <= config.merge_gap:
-                    continue
-                da, db = descriptors[id(a)], descriptors[id(b)]
-                if da is None or db is None:
-                    continue
-                similar = float(da @ db)
-                if similar < config.merge_appearance:
-                    continue
-                height = max(_height(a.last.box), _height(b.first.box))
-                jump = math.dist(_feet(a.last.box), _feet(b.first.box)) / height
-                if jump > 1.0 + config.merge_speed * gap:
-                    continue
-                candidates.append((similar - 0.02 * jump, a, b))
-        used = set()
-        for _, a, b in sorted(candidates, key=lambda c: -c[0]):
-            if id(a) in used or id(b) in used:
-                continue
-            used.update((id(a), id(b)))
-            a.observations.extend(b.observations)
-            tracks.remove(b)
-            descriptors[id(a)] = a.descriptor()
-            merged = True
-    return tracks
+                       "boxes": {o.position: o.box for o in rows},
+                       "span": (track.first.t, track.last.t, track.last.box), "first_box": track.first.box,
+                       "looks": (looks or {}).get(track.id)})
+    numbers = {}
+    for track, group in zip(tracks, join(pieces, config)):  # tracks are sorted by first appearance
+        track.identity = numbers.setdefault(group, len(numbers) + 1)
 
 
 # -- what a track does ---------------------------------------------------------------

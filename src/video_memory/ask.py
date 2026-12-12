@@ -22,6 +22,7 @@ from src.object_history.geometry import box_iou
 from src.object_history.scan import PERSON_WORDS, is_person_phrase
 from src.video_memory import colors as colours
 from src.video_memory import describe as text
+from src.video_memory import looks as details
 from src.video_memory.people import stretches
 
 UNITS = {"h": 3600, "hr": 3600, "hrs": 3600, "hour": 3600, "hours": 3600, "m": 60, "min": 60, "mins": 60,
@@ -41,7 +42,24 @@ STOP_AFTER = {
     "why", "how", "what", "while", "during", "throughout", "for", "at", "between", "after", "before", "from",
     "until", "is", "was", "are", "were", "has", "have", "had", "can", "could", "will", "would", "should", "there",
     "here", "then", "and then", "first", "last", "video", "clip", "scene",
+    # "what does the kid pick up": the verb is the question, not part of who is meant
+    "pick", "put", "play", "hold", "carry", "wear", "eat", "drink", "take", "give", "throw", "look", "read", "talk",
+    "say", "use", "touch", "move", "run", "walk", "leave", "come", "sit", "stand", "get", "find", "open", "close",
+    "see", "want", "make", "push", "pull", "drop", "bring", "keep", "start", "stop", "turn", "enter", "exit",
+    "s", "hand", "hands",
 }
+# Words of a question that the tracked timeline answers. Any other word asks for something to be looked at.
+TIMELINE_QUESTION = set("""
+    a about activity activities again all an and appear appeared appears arrive arrives arrived as at back be been before
+    after between by can come comes coming came clip could describe did do does doing done down during each end enter enters
+    entered entering every everything exact exit exits first for from full get gets getting give go goes going good had
+    happen happened happens has have he her here him his hour hours how i in is it last leave leaves leaving left long me
+    min mins minute minutes moment much now of off on once one out over please s scene sec second seconds secs see she
+    show sit sits sitting so stand standing stands start step story tell that the their them then there they this through
+    throughout till time times timeline timestamp timestamps to until up us video walk walking walks was well were what
+    when where which while whole with would you your
+""".split())
+TELL_ALL = re.compile(r"\bwhat\b[^,.?]*\b(?:do|doing|happens)\b(?! with)|\bdescribe\b|\bstory\b", re.I)
 SUMMARY_WORDS = re.compile(r"\b(summar\w*|overview|describe|what (?:happens|happened|is happening|goes on)|"
                            r"what(?:'s| is) going on|tell me about the (?:video|scene|clip))\b", re.I)
 OBJECT_PATTERNS = [
@@ -129,20 +147,36 @@ def person_phrase(question):
     before = []
     for word in reversed(words[max(0, index - 3):index]):
         if word in {"the", "a", "an", "this", "that", "does", "did", "is", "was", "what", "where", "who", "of",
-                    "about", "me", "tell", "describe", "find", "show", "any", "see", "with"} or not word.isalpha():
+                    "about", "me", "tell", "describe", "find", "show", "any", "see", "with", "in", "on", "at", "are",
+                    "were", "do", "has", "by", "and"} or not word.isalpha():
             break
         before.insert(0, word)
     after = []
     rest = words[index + 1:]
+    # "what is the boy holding?" asks; "what is the boy holding a ball doing?" describes.
+    asks = set(words[:index]) & {"is", "are", "was", "were"} and "doing" not in words
     for position, word in enumerate(rest):
         if word == "," and position + 1 < len(rest) and rest[position + 1] in _LIST_WORDS:
             continue  # "in a black jacket, black cap and blue jeans"
         if word in STOP_AFTER or not re.match(r"[a-z]", word):
             break
+        if asks and word.endswith("ing") and word != "wearing":
+            break
         after.append(word)
     while after and after[-1] in {"and", "a", "an", "the", "with", "in", "wearing"}:
         after.pop()
     return " ".join(before + [words[index]] + after)
+
+
+def needs_a_look(question, phrase):
+    """Is this about something to be seen ("what is in her hands?") rather than about coming, going and staying?"""
+    rest = question.lower().replace("\u2019", "'")
+    if re.match(r"\s*(is|are|was|were|has|have|does|do|did)\b", rest) and "doing" not in rest:
+        return True  # yes or no: "is the kid wearing shoes?"
+    if phrase:
+        rest = re.sub(r"\W+".join(map(re.escape, re.findall(r"[a-z-]+", phrase.lower()))), " ", rest, count=1)
+    words = re.findall(r"[a-z]+", rest)
+    return any(w not in TIMELINE_QUESTION and w not in PERSON_WORDS and w not in NUMBER_WORDS for w in words)
 
 
 def question_gender(phrase):
@@ -170,8 +204,9 @@ def route(question):
     if phrase:
         return "object", phrase
     person = person_phrase(question)
-    if person and (len(person.split()) > 1 or re.search(r"\b(the|this|that) " + re.escape(person) + r"\b",
-                                                         question.lower())):
+    if person and (len(person.split()) > 1 or re.search(
+            rf"\b(the|this|that) {re.escape(person)}\b|\b{re.escape(person)}(['\u2019]s|s?['\u2019]? hands?)\b",
+            question.lower())):
         return "person", person
     pronoun = None if person else PRONOUNS.search(question)
     if pronoun:  # "what does he do?": whoever was talked about, or ask who is meant
@@ -278,6 +313,11 @@ def description_match(wanted, description, attributes=()):
     return sum(parts) / len(parts)
 
 
+def _fit(found):
+    """One number for {detail: 0..1}. A missing detail weighs as much as all the others together."""
+    return 0.5 * (min(found.values()) + sum(found.values()) / len(found)) if found else None
+
+
 def score_people(memory, phrase, window, clip=None):
     """Rank people in the time window by how well they fit the description.
 
@@ -298,13 +338,14 @@ def score_people(memory, phrase, window, clip=None):
         spread = raw.std() or 1.0
         for i, value in zip(candidates, raw):
             clip_scores[i] = 1 / (1 + math.exp(-(value - raw.mean()) / spread))
+    fits = details.match(details.asked_details(phrase), details.of_people(memory.people))
     ranked = []
     for i in candidates:
         person = memory.people[i]
         parts = {"color": colours.color_match(wanted, person.get("colors") or [[], []]),
                  "description": description_match(wanted, person.get("description"), attributes),
-                 "clip": clip_scores.get(i)}
-        weights = {"color": 0.35, "description": 0.4, "clip": 0.25}
+                 "clip": clip_scores.get(i), "looks": _fit(fits.get(person["identity"]))}
+        weights = {"color": 0.35, "description": 0.4, "clip": 0.25, "looks": 0.5}
         used = {k: v for k, v in parts.items() if v is not None}
         score = sum(weights[k] * v for k, v in used.items()) / max(1e-6, sum(weights[k] for k in used)) if used else 0.0
         said = description_gender(person.get("description"))
@@ -325,7 +366,8 @@ def score_people(memory, phrase, window, clip=None):
         best = rows[0]
         typical = np.average([r[0] for r in rows], weights=[memory.people[r[1]]["observations"] for r in rows])
         out.append((round(float(0.5 * best[0] + 0.5 * typical), 4), best[1],
-                    {**best[2], "tracks": [r[1] for r in rows]}))
+                    {**best[2], "tracks": [r[1] for r in rows],
+                     "details": fits.get(memory.people[best[1]]["identity"])}))
     out.sort(key=lambda r: -r[0])
     return out
 
@@ -384,9 +426,9 @@ def verify_people(memory, info, phrase, ranked, segmenter, vlm=None, top=12, tra
     return out
 
 
-def combined_score(text_score, check):
-    """Text match from the memory, plus SAM and VLM checks when they ran."""
-    parts = [(0.3, text_score)]
+def combined_score(text_score, check, looks=None):
+    """Text match from the memory, plus SAM and VLM checks when they ran, plus the asked-for details."""
+    parts = [(0.3, text_score)] + ([(0.35, looks)] if looks is not None else [])
     if check:
         parts += [(0.35, check[k]) for k in ("sam", "vlm") if check.get(k) is not None]
     total = sum(w for w, _ in parts)
@@ -539,7 +581,28 @@ def sitting_spans(memory, info, visible, vlm, max_checks=72, min_step=3.0, short
               if row[0] not in looks and (start - 1.5 * step <= row[0] < start or end < row[0] <= end + 1.5 * step)}
     if closer and len(closer) <= 150:
         looks.update(_sitting_looks(memory, info, sorted(closer.items()), vlm))
-    return [(start, end) for _, start, end in runs() if end - start >= shortest], looks
+    found = [(stretch, start, end) for stretch, start, end in runs() if end - start >= shortest]
+    return _really_rises(found), looks
+
+
+def _really_rises(runs, taller=1.15, overlap=0.6):
+    """[(start, end)] of sitting. Two spans become one when the person's outline in between neither
+    moved nor grew: they never got up, the looks in between were just unclear."""
+    def outline(track, start, end):
+        rows = [r[1:5] for r in track if start <= r[0] <= end]
+        return np.median(rows, axis=0) if rows else None
+
+    out = []
+    for stretch, start, end in runs:
+        if out and out[-1][0] is stretch:
+            last = out[-1]
+            sat, between = outline(stretch["track"], last[1], last[2]), outline(stretch["track"], last[2] + 0.5, start - 0.5)
+            if between is None or (box_iou(sat, between) >= overlap
+                                   and between[3] - between[1] < taller * (sat[3] - sat[1])):
+                last[2] = end
+                continue
+        out.append([stretch, start, end])
+    return [(start, end) for _, start, end in out]
 
 
 def posture_phases(stretch, limit, sits):
@@ -566,6 +629,75 @@ def posture_phases(stretch, limit, sits):
     return out
 
 
+def _looks_per_phase(phases_, total, seconds=8.0):
+    """How many moments to look at in each phase: one, and more for long phases while there are looks left."""
+    counts = [1] * len(phases_)
+    while phases_ and sum(counts) < total:
+        shares = [(end - start) / (n + 1) for (start, end, _), n in zip(phases_, counts)]
+        longest = int(np.argmax(shares))
+        if shares[longest] < seconds:
+            break
+        counts[longest] += 1
+    return counts
+
+
+def look_for_answer(memory, info, question, seed, window, vlm, run_dir, looks=48, best=8, unclear=0.2):
+    """Answer a question about something visible ("what is in his hands?") by looking for it.
+
+    Looks at the person all through the window, ranks the moments by how clearly they show the
+    answer, and reads the best ones together. Returns (answer, evidence).
+    """
+    size = tuple(memory.data["size"])
+    rows = [row for stretch in stretches([memory.people[i] for i in pieces_of(memory, seed, window)], size, window)
+            for row in stretch["track"]]
+    if not rows:
+        return None, []
+    rows = [rows[i] for i in sorted(set(np.linspace(0, len(rows) - 1, min(looks, len(rows))).round().astype(int)))]
+    frames = {}
+    for row in rows:
+        frames.setdefault(info.frame_at(row[0]), []).append(row)
+    seen = []
+    for frame, image in videos.iter_frames(info, sorted(frames), size):
+        seen += [(row, context_view(image, row[1:5]), text.boxed(image, row[1:5])) for row in frames[frame]]
+    if not seen:
+        return None, []
+    check = f'Someone asks about the person outlined in red: "{question}" Does this picture clearly show the answer?'
+    clear = []
+    for start in range(0, len(seen), 12):
+        clear += vlm.yes_probability_batch([text.to_pil(view) for _, view, _ in seen[start:start + 12]], check)
+    gap = min(5.0, (rows[-1][0] - rows[0][0]) / (3 * best))
+    chosen = []
+    for index in sorted(range(len(seen)), key=lambda i: -clear[i]):
+        if all(abs(seen[index][0][0] - seen[other][0][0]) >= gap for other in chosen):
+            chosen.append(index)
+        if len(chosen) == best:
+            break
+    # Unclear pictures invite guessing; keep a few anyway, the check is not perfect.
+    chosen = [i for n, i in enumerate(chosen) if n < 3 or clear[i] >= 0.5 * max(clear)]
+    evidence, pictures = [], []
+    for number, index in enumerate(sorted(chosen), start=1):
+        row, view, whole = seen[index]
+        videos.write_jpeg(run_dir / f"look_{number:02d}_close.jpg", view, 92)
+        name = f"look_{number:02d}.jpg"
+        width = min(960, size[0])
+        videos.write_jpeg(run_dir / name, videos.resize(whole, (width, round(width * size[1] / size[0]))), 85)
+        pictures.append({"image_path": run_dir / f"look_{number:02d}_close.jpg", "timestamp": row[0]})
+        evidence.append({"t": round(row[0], 2), "time": text.clock(row[0]), "person": memory.people[seed]["id"],
+                         "box": [round(v, 1) for v in row[1:5]], "image": name, "caption": "",
+                         "shows_answer": round(float(clear[index]), 3)})
+    answer = text.clean(vlm.answer_video_frames(
+        pictures, f"{question} The question is about the person outlined in red. Answer directly in one to three "
+                  "sentences and name objects with their colours. Say only what the pictures show, do not guess what "
+                  "happens in between, and do not mention frames or the outline.", max_new_tokens=140), 900)
+    top = max(clear)
+    shown = [e["time"] for e in evidence if e["shows_answer"] >= max(unclear, 0.5 * top)]
+    if top < unclear:
+        answer = f"I looked at {len(seen)} moments and none shows it clearly. My best guess: {answer}"
+    elif shown:
+        answer += f"\n\nSeen most clearly at {', '.join(dict.fromkeys(shown))}."
+    return answer, evidence
+
+
 def narrate_person(memory, info, question, phrase, seed, window, vlm, run_dir, max_moments=12):
     """A timeline of one person (one line per phase) and a short written answer."""
     size = tuple(memory.data["size"])
@@ -586,7 +718,10 @@ def narrate_person(memory, info, question, phrase, seed, window, vlm, run_dir, m
             spans.append((start, end, number))
             seated[start] = sitting
     captioned = sorted(sorted(spans, key=lambda s: s[0] - s[1])[:max_moments])  # the longest phases
-    moments = [(start, *_telling_moment(visible[number], start, end)) for start, end, number in captioned]
+    moments = []
+    for (start, end, number), count in zip(captioned, _looks_per_phase(captioned, max_moments)):
+        edges = np.linspace(start, end, count + 1)
+        moments += [(start, *_telling_moment(visible[number], a, b)) for a, b in zip(edges, edges[1:])]
     images = dict(videos.iter_frames(info, sorted({info.frame_at(t) for _, t, _ in moments}), size))
     evidence, views = [], []
     for number, (start, t, box) in enumerate(moments, start=1):
@@ -608,7 +743,11 @@ def narrate_person(memory, info, question, phrase, seed, window, vlm, run_dir, m
             wrong = r"\b(stand\w*|walk\w*)\b" if seated[item["span"]] else r"\b(sit\w*|seated)\b"
             # One frame can fool the caption; the repeated posture checks are more reliable.
             item["caption"] = "" if sure and re.search(wrong, caption or "", re.I) else caption
-    caption_of = {item["span"]: item for item in evidence}
+    captions = {}
+    for item in evidence:
+        said = captions.setdefault(item["span"], [])
+        if item.get("caption") and item["caption"] not in [c for _, c in said]:
+            said.append((item["time"], item["caption"]))
 
     facts = []
     for position, (start, end, number) in enumerate(spans):
@@ -636,9 +775,7 @@ def narrate_person(memory, info, question, phrase, seed, window, vlm, run_dir, m
             parts.append("still in view" if end >= window[1] - 2
                          else f"leaves at the {stretch['leaves']} edge" if stretch["leaves"] else "then lost from view")
         line = f"{text.clock(start)}-{text.clock(end)}: {'; '.join(parts)}."
-        item = caption_of.get(start)
-        if item and item.get("caption"):
-            line += f" At {item['time']}: {item['caption']}"
+        line += "".join(f" At {time}: {caption}" for time, caption in captions.get(start, []))
         facts.append(line)
         if end == stretch["last_seen"] and number + 1 < len(visible) and visible[number + 1]["first_seen"] - end >= 15:
             facts.append(f"{text.clock(end)}-{text.clock(visible[number + 1]['first_seen'])}: "
@@ -735,7 +872,8 @@ def answer_person(memory, info, question, phrase, window, models, run_dir, verif
     verified = {}
     if verify:
         verified = verify_people(memory, info, phrase, ranked, models.get("segmenter"), models.get("vlm"))
-        scores = {index: combined_score(score, verified.get(index)) for index, score in scores.items()}
+        fit = {index: parts.get("looks") for _, index, parts in ranked}
+        scores = {index: combined_score(score, verified.get(index), fit[index]) for index, score in scores.items()}
     seed = max(scores, key=scores.get)
     check = verified.get(seed) or {}
     if verified and (check.get("sam") or 0.0) < 0.15 and (check.get("vlm") or 0.0) < 0.3:
@@ -743,11 +881,25 @@ def answer_person(memory, info, question, phrase, window, models, run_dir, verif
         return {"status": "not_found", "candidates": candidates,
                 "answer": (f"I could not find a {phrase} between {text.clock(window[0])} and "
                            f"{text.clock(window[1])}. Try describing their clothing differently.")}
-    return _story(memory, info, question, phrase, seed, ranked, scores, verified, window, models, run_dir)
+    result = _story(memory, info, question, phrase, seed, ranked, scores, verified, window, models, run_dir)
+    found = next(parts.get("details") for _, index, parts in ranked if index == seed) or {}
+    missing = [name for name, value in found.items() if value < 0.2]
+    if missing:
+        result["missing"] = missing
+        result["answer"] = (f"I see nobody who fits all of that between {text.clock(window[0])} and "
+                            f"{text.clock(window[1])}. This is the closest match, but I do not see "
+                            f"{' or '.join(missing)}.\n\n{result['answer']}")
+    return result
 
 
 def _story(memory, info, question, phrase, seed, ranked, scores, verified, window, models, run_dir):
-    answer, facts, evidence = narrate_person(memory, info, question, phrase, seed, window, models.get("vlm"), run_dir)
+    answer, facts, evidence = None, [], []
+    if needs_a_look(question, phrase):
+        answer, evidence = look_for_answer(memory, info, question, seed, window, models.get("vlm"), run_dir)
+    if not answer or TELL_ALL.search(question):
+        story, facts, moments = narrate_person(memory, info, question, phrase, seed, window, models.get("vlm"), run_dir)
+        answer = f"{answer}\n\n{story}" if answer else story
+        evidence = sorted([*evidence, *moments], key=lambda e: e["t"])
     crop = _copy_crop(memory, seed, run_dir)
     return {"status": "answered", "answer": answer, "facts": facts, "evidence": evidence,
             "person": {"id": memory.people[seed]["id"], "identity": memory.people[seed]["identity"],
@@ -776,7 +928,7 @@ def _candidate(memory, index, run_dir):
 
 def _candidates(memory, ranked, scores, verified, run_dir, limit=8):
     return [{**_candidate(memory, index, run_dir), "score": round(scores.get(index, score), 3),
-             "match": {k: v for k, v in parts.items() if k != "tracks"},
+             "match": {k: v for k, v in parts.items() if k not in ("tracks", "details")},
              "verified": verified.get(index)}
             for score, index, parts in sorted(ranked, key=lambda r: -scores.get(r[1], r[0]))[:limit]]
 

@@ -2,8 +2,9 @@
 
 Stages (each one cached in the memory folder, so an interrupted build resumes):
     1. scan     SAM 3.1 finds every person once per second (frames are stored at 640 px)
-    2. people   OSNet fingerprints every detection; detections are linked into tracks and tracks of the same
-                person get one identity; best views are cropped; clothing colours measured
+    2. people   OSNet fingerprints every detection; detections are linked into tracks; Qwen2.5-VL checks
+                telling details (sleeves, headgear, hair) of each; tracks of the same person get one
+                identity; best views are cropped; clothing colours measured
     3. clip     CLIP embeddings of the person crops and of every stored frame
     4. describe Qwen2.5-VL describes each person from their best view
     5. scenes   Qwen2.5-VL captions one frame every ``scene_seconds``
@@ -25,10 +26,12 @@ from src.object_history import video as videos
 from src.object_history.scan import ScanConfig, load_scan, run_scan
 from src.video_memory import colors as colours
 from src.video_memory import describe as text
+from src.video_memory import looks as details
 from src.video_memory.identity import IdentityConfig
-from src.video_memory.people import LinkConfig, best_observation, link_people, stretches, summarize
+from src.video_memory.people import (LinkConfig, assign_identities, best_observation, link_people, stretches,
+                                     summarize)
 
-MEMORY_VERSION = 2  # 2: tracks carry an identity
+MEMORY_VERSION = 4  # 2: tracks carry an identity; 4: telling details keep similar people apart
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CACHE = ROOT / "outputs" / "video_memory"
 
@@ -225,21 +228,48 @@ def _fingerprints(scan, info, folder, config, models, progress):
     return dict(zip(rows, vectors))
 
 
+def _looks(scan, info, folder, config, tracks, models, progress):
+    """{track id: answers to the questions that tell similar people apart}."""
+    path = folder / "looks.json"
+    key = _hash([scan.folder.name, asdict(config.link), details.QUESTIONS, details.VIEWS])
+    cached = _read_json(path)
+    if cached and cached.get("key") == key:
+        return {int(k): v for k, v in cached["looks"].items()}
+    wanted, crops = {}, {}
+    for track in tracks:
+        for obs in details.choose(track, scan.size):
+            wanted.setdefault(scan.samples[obs.position].frame, []).append((track.id, obs.box))
+    for frame, image in videos.iter_frames(info, sorted(wanted), scan.size):
+        for track_id, box in wanted[frame]:
+            crops.setdefault(track_id, []).append(details.crop(image, box))
+    ids, answers, step = sorted(crops), [], 64
+    for start in range(0, len(ids), step):
+        progress("people", 0.4 + 0.2 * start / len(ids), f"Telling people apart: {start} of {len(ids)}")
+        pictures = [details.side_by_side(crops[i]) for i in ids[start:start + step]]
+        answers += models.get("vlm").yes_probabilities(pictures, details.QUESTIONS)
+    found = {i: [round(float(v), 4) for v in row] for i, row in zip(ids, answers)}
+    _write_json(path, {"key": key, "questions": list(details.QUESTIONS), "looks": found})
+    return found
+
+
 def _people_stage(scan, info, folder, config, key, models, progress):
     path = folder / "people.json"
     cached = _read_json(path)
+    key = f"{key}:{MEMORY_VERSION}"
     if cached and cached.get("key") == key:
         return cached["people"]
     progress("people", 0.0, "Linking people into tracks")
     vectors = _fingerprints(scan, info, folder, config, models, progress)
-    tracks = link_people(scan, config.link, vectors=vectors, identity=config.identity)
+    tracks = link_people(scan, vectors, config.link, progress)
+    looks = _looks(scan, info, folder, config, tracks, models, progress)
+    assign_identities(tracks, scan.size, config.identity, looks)
     crops = folder / "people"
     if crops.is_dir():
         shutil.rmtree(crops)  # views of an earlier numbering
     crops.mkdir(exist_ok=True)
     people, wanted = [], {}
     for track in tracks:
-        summary = summarize(track, scan.size, config.link)
+        summary = {**summarize(track, scan.size, config.link), "looks": looks.get(track.id)}
         best = best_observation(track, scan.size, 1)
         spread = best_observation(track, scan.size, config.views) if len(track.observations) > 1 else [best]
         views = [best] + [o for o in spread if o is not best][: config.views - 1]

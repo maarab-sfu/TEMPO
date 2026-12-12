@@ -186,6 +186,53 @@ class VisionLanguageModel:
         return pair.softmax(-1)[:, 0].cpu().tolist()
 
     @torch.inference_mode()
+    def yes_probabilities(self, images, questions, system=None, batch=16):
+        """P("Yes") for many yes/no questions about many images: a list per image.
+
+        Each image is read once; the questions then branch off that cached reading, so a second
+        question costs a small fraction of the first. Same prompt as ``yes_probability_batch``.
+        """
+        system = system or "You check images carefully. Answer only Yes or No."
+        tokenizer, device = self.processor.tokenizer, self.model.get_input_embeddings().weight.device
+        yes = [tokenizer.encode(word, add_special_tokens=False)[0] for word in ("Yes", "yes")]
+        no = [tokenizer.encode(word, add_special_tokens=False)[0] for word in ("No", "no")]
+        mark = "<<question>>"
+        template = self.processor.apply_chat_template(
+            [{"role": "system", "content": system},
+             {"role": "user", "content": [{"type": "image"}, {"type": "text", "text": mark}]}],
+            tokenize=False, add_generation_prompt=True)
+        head, tail = template.split(mark)
+        endings = [tokenizer.encode(f"{q} Answer Yes or No.{tail}", add_special_tokens=False) for q in questions]
+        out = []
+        for start in range(0, len(images), batch):
+            pictures = [image.convert("RGB") for image in images[start:start + batch]]
+            side, tokenizer.padding_side = tokenizer.padding_side, "left"
+            try:
+                inputs = self.processor(text=[head] * len(pictures), images=pictures, padding=True, return_tensors="pt")
+            finally:
+                tokenizer.padding_side = side
+            inputs = inputs.to(device)
+            mask, count = inputs["attention_mask"], inputs["input_ids"].shape[1]
+            positions, _ = self.model.model.get_rope_index(inputs["input_ids"], inputs["image_grid_thw"],
+                                                           attention_mask=mask)
+            read = self.model(**inputs, position_ids=positions, use_cache=True, logits_to_keep=1)
+            cache, after = read.past_key_values, positions.amax(dim=(0, 2)) + 1
+            answers = []
+            for ending in endings:
+                ids = torch.tensor([ending] * len(pictures), device=device)
+                steps = torch.arange(len(ending), device=device)
+                logits = self.model(
+                    input_ids=ids, past_key_values=cache, use_cache=True, logits_to_keep=1,
+                    attention_mask=torch.cat([mask, torch.ones_like(ids)], dim=1),
+                    position_ids=(after[:, None] + steps).expand(3, -1, -1),
+                    cache_position=count + steps).logits[:, -1, :].float()
+                cache.crop(count)  # forget this question, keep the image
+                pair = torch.stack([logits[:, yes].logsumexp(-1), logits[:, no].logsumexp(-1)], dim=-1)
+                answers.append(pair.softmax(-1)[:, 0])
+            out += torch.stack(answers, dim=1).cpu().tolist()
+        return out
+
+    @torch.inference_mode()
     def answer_text(self, prompt, max_new_tokens=256, system=None):
         """Text-only generation (summaries, answers composed from notes)."""
         system = system or ("You are a careful assistant. Always respond in English. Use only the information "

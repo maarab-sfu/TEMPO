@@ -6,6 +6,7 @@ back after a long gap. Fakes stand in for SAM 3.1, Qwen2.5-VL and CLIP.
 """
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 
 import cv2
@@ -16,8 +17,11 @@ from src.object_history.segmenter import Detection
 from src.video_memory import ask as asking
 from src.video_memory import colors as colours
 from src.video_memory import describe as text
+from src.video_memory import looks as details
 from src.video_memory.build import MemoryConfig, Models, build_memory, load_memory
-from src.video_memory.identity import IdentityConfig, cut_points, join, views_of
+from src.video_memory.identity import IdentityConfig, join, views_of
+from src.video_memory.looks import QUESTIONS
+from src.video_memory.people import link_people
 
 WIDTH, HEIGHT, FPS, SECONDS = 320, 240, 5, 80
 BLUE, GREEN, RED, BLACK = (200, 60, 20), (30, 140, 40), (30, 30, 210), (25, 25, 25)
@@ -144,6 +148,10 @@ class FakeVLM:
         asked = "blue" if "blue" in question else "red" if "red" in question else None
         return [0.9 if asked and _colour_of(image) == asked else 0.1 for image in images]
 
+    def yes_probabilities(self, images, questions, system=None, batch=16):
+        self.calls += 1
+        return [[0.9 if _colour_of(image) == "red" and "a man" in q else 0.1 for q in questions] for image in images]
+
     def answer_text(self, prompt, max_new_tokens=256, system=None):
         self.calls += 1
         return "The woman in blue walks in, waits in the hallway and leaves to the right."
@@ -210,6 +218,29 @@ class ParsingTests(unittest.TestCase):
         self.assertEqual(asking.route("summarize the video")[0], "scene")
         self.assertEqual(asking.route("how many people are there?")[0], "scene")
 
+    def test_the_verb_is_not_part_of_the_person(self):
+        for question, phrase in (("what is in kids hands?", "kids"), ("what is in the kid's hands?", "kid"),
+                                 ("what does the kid pick up and what does he do throughout the video", "kid"),
+                                 ("what is the boy holding", "boy"), ("is the woman in blue talking to anyone?", "woman in blue"),
+                                 ("what is the man holding a red cup doing?", "man holding a red cup"),
+                                 ("is the woman wearing a hat?", "woman wearing a hat")):
+            self.assertEqual(asking.route(question), ("person", phrase), question)
+        self.assertEqual(asking.route("are there any women in the video?")[0], "scene")
+
+    def test_what_needs_a_look(self):
+        for question in ("what is in the kid's hands?", "what does he pick up?", "is the woman in blue talking to anyone?",
+                         "where does the kid put the cars?", "is the kid wearing shoes?"):
+            self.assertTrue(asking.needs_a_look(question, asking.route(question)[1]), question)
+        for question in ("What does the female in blue top and green bottom do in the first 5 minutes of the video?",
+                         "What does this person do between 24:36 and 25:06?", "When does she come and leave?",
+                         "what does the guy in the black cap do throughout the video? When does he leave for good?",
+                         "What does he do? Give me timestamps"):
+            self.assertFalse(asking.needs_a_look(question, asking.route(question)[1]), question)
+
+    def test_long_phases_get_more_looks(self):
+        self.assertEqual(asking._looks_per_phase([(0, 51, 0)], 12), [6])
+        self.assertEqual(asking._looks_per_phase([(0, 5, 0), (5, 45, 0)], 3), [1, 2])
+
     def test_pronouns_are_about_a_person(self):
         self.assertEqual(asking.route("what does he do throughout the video? give me timestamps as well"),
                          ("person", "he"))
@@ -268,14 +299,16 @@ class IdentityTests(unittest.TestCase):
         rows[:, axis] += 1
         return rows / np.linalg.norm(rows, axis=1, keepdims=True)
 
-    def _piece(self, axis, start, count, x=0, seed=0):
+    def _piece(self, axis, start, count, x=0, seed=0, looks=None):
+        box = (x, 0, x + 40, 100)
         return {"views": views_of(self._person(axis, count, seed), np.ones(count), self.config),
-                "boxes": {start + i: (x, 0, x + 40, 100) for i in range(count)}}
+                "boxes": {start + i: box for i in range(count)}, "looks": looks,
+                "span": (start, start + count - 1, box), "first_box": box}
 
-    def test_track_is_cut_where_the_person_changes(self):
-        vectors = np.concatenate([self._person(0, 20), self._person(1, 30)])
-        self.assertEqual(cut_points(vectors, self.config), [20])
-        self.assertEqual(cut_points(self._person(0, 50), self.config), [])
+    @staticmethod
+    def _looks(**answers):
+        """Answers to all questions: no, except for the given words."""
+        return [next((v for word, v in answers.items() if word in q), 0.1) for q in QUESTIONS]
 
     def test_same_person_is_joined_after_a_long_gap(self):
         groups = join([self._piece(0, 0, 20), self._piece(1, 30, 20), self._piece(0, 900, 20, x=600, seed=1)],
@@ -287,18 +320,97 @@ class IdentityTests(unittest.TestCase):
         groups = join([self._piece(0, 0, 20), self._piece(0, 10, 20, x=600, seed=1)], self.config)
         self.assertNotEqual(groups[0], groups[1])
 
-    def test_short_close_up_fills_a_gap(self):
-        around = self._piece(0, 0, 20)
-        around["boxes"].update({k: (0, 0, 40, 100) for k in range(25, 40)})
-        close_up = self._piece(0, 20, 5)
-        close_up["views"] = np.array([[0.7, 0.714, 0, 0, 0, 0, 0, 0]], dtype=np.float32)
-        self.assertEqual(len(set(join([around, close_up], self.config))), 1)
-        close_up["boxes"] = {k: (500, 0, 540, 100) for k in close_up["boxes"]}  # somewhere else
-        self.assertEqual(len(set(join([around, close_up], self.config))), 2)
+    def test_same_clothes_but_different_details_are_two_people(self):
+        cap, headphones = self._looks(brim=0.8), self._looks(headphones=0.8, sleeved=0.7)
+        pair = [self._piece(0, 0, 20, looks=cap), self._piece(0, 900, 20, seed=1, looks=headphones)]
+        self.config = IdentityConfig(join_similarity=0.85)  # the toy fingerprints are near-identical
+        self.assertEqual(len(set(join(pair, self.config))), 2)
+        pair[1]["looks"] = self._looks(brim=0.7)
+        self.assertEqual(len(set(join(pair, self.config))), 1)
+
+    def test_same_seat_a_moment_later_needs_less_proof(self):
+        config = IdentityConfig(unknown_look=0.0)
+        before, after = self._piece(0, 0, 20), self._piece(0, 25, 10)
+        after["views"] = np.array([[0.63, 0.776, 0, 0, 0, 0, 0, 0]], dtype=np.float32)  # alike, not enough
+        self.assertEqual(len(set(join([before, after], config))), 1)
+        after["first_box"] = (500, 0, 540, 100)  # somewhere else
+        self.assertEqual(len(set(join([before, after], config))), 2)
 
     def test_double_detection_is_one_person(self):
         groups = join([self._piece(0, 0, 20), self._piece(0, 10, 20, x=2, seed=1)], self.config)
         self.assertEqual(groups[0], groups[1])
+
+
+class DetailTests(unittest.TestCase):
+    """Choosing somebody by cap, headphones or hood."""
+
+    @staticmethod
+    def _people(**clearest):
+        rows = [{"identity": n, "observations": 9, "looks": IdentityTests._looks(**{word: 0.55})}
+                for n, word in enumerate(clearest.values())]
+        return rows + [{"identity": 50 + n, "observations": 9, "looks": IdentityTests._looks()} for n in range(8)]
+
+    def test_words_become_details(self):
+        names = [name for _, name, _ in details.asked_details("man with the black cap, dark top and blue jeans")]
+        self.assertEqual(names, ["a man", "a cap", "blue jeans"])
+        self.assertEqual(details.asked_details("red cup"), [])
+
+    def test_a_cap_is_not_headphones(self):
+        people = self._people(a="brim", b="headphones")
+        found = details.match(details.asked_details("person with headphones"), details.of_people(people))
+        self.assertEqual((found[0]["headphones"], found[1]["headphones"]), (0.0, 1.0))
+
+    def test_nobody_has_it(self):
+        found = details.match(details.asked_details("person with a beard"), details.of_people(self._people()))
+        self.assertEqual({v["a beard"] for v in found.values()}, {0.0})
+
+    def test_memories_without_details(self):
+        self.assertEqual(details.match(details.asked_details("a cap"), details.of_people([{"identity": 1}])), {})
+
+    def test_sitting_still_is_not_getting_up(self):
+        def stretch(box):
+            rows = [[t, 0, 0, 50, 80, 1] for t in range(20)] + [[t, *box, 1] for t in range(20, 30)]
+            return {"track": rows + [[t, 0, 0, 50, 80, 1] for t in range(30, 50)]}
+        for box, spans in (((0, 0, 50, 82), [(0, 49)]), ((0, -50, 50, 80), [(0, 19), (30, 49)])):
+            track = stretch(box)
+            self.assertEqual(asking._really_rises([(track, 0, 19), (track, 30, 49)]), spans)
+
+
+class LinkTests(unittest.TestCase):
+    """Synthetic detections: (x, fingerprint axis) per person and second."""
+
+    @staticmethod
+    def _link(seconds):
+        samples, vectors = [], {}
+        for index, row in enumerate(seconds):
+            people = []
+            for x, axis in row:
+                vectors[index, len(people)] = np.eye(4, dtype=np.float32)[axis]
+                people.append(SimpleNamespace(box=(x, 0, x + 40, 100), score=0.9))
+            samples.append(SimpleNamespace(index=index, t=float(index), people=people))
+        return link_people(SimpleNamespace(samples=samples), vectors)
+
+    def test_people_who_cross_are_not_swapped(self):
+        tracks = self._link([[(30 * t, 0), (270 - 30 * t, 1)] for t in range(10)])
+        self.assertGreaterEqual(len(tracks), 2)
+        for track in tracks:
+            self.assertEqual(len({int(np.argmax(o.vector)) for o in track.observations}), 1)
+
+    def test_somebody_else_on_the_same_seat_is_a_new_track(self):
+        tracks = self._link([[(0, 0)]] * 5 + [[(0, 1)]] * 5)
+        self.assertEqual([len(t.observations) for t in tracks], [5, 5])
+
+    def test_a_walker_without_overlap_is_followed(self):
+        tracks = self._link([[(70 * t, 0)] for t in range(6)])
+        self.assertEqual([len(t.observations) for t in tracks], [6])
+
+    def test_two_lookalikes_nearby_stay_undecided(self):
+        tracks = self._link([[(0, 0)]] * 3 + [[(60, 0), (-60, 0)]] * 3)
+        self.assertEqual(len(tracks), 3)
+
+    def test_double_detections_count_once(self):
+        tracks = self._link([[(0, 0), (3, 0)]] * 4)
+        self.assertEqual([len(t.observations) for t in tracks], [4])
 
 
 class EndToEndTests(unittest.TestCase):
@@ -375,6 +487,14 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual(result["person"]["identity"], she["identity"])
         self.assertTrue(result["same_person"])
         self.assertIn("\u2022 0:03-", result["answer"])
+
+    def test_question_about_something_visible(self):
+        result = asking.ask(self.folder, "What is the woman in the blue top holding?", self.models)
+        self.assertEqual((result["route"], result["status"]), ("person", "answered"))
+        self.assertIn("Seen most clearly at 0:03", result["answer"])
+        self.assertEqual(len(result["evidence"]), 8)
+        for item in result["evidence"]:
+            self.assertTrue((Path(result["run_dir"]) / item["image"]).is_file())
 
     def test_other_person(self):
         result = asking.ask(self.folder, "what does the man in red do?", self.models)

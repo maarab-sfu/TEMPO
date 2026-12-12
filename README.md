@@ -19,13 +19,13 @@ object-history pipeline (who left it, who took it).
 | Stage | What it does | Bus video, 30 min, RTX 5060 Ti |
 |---|---|---|
 | scan | SAM 3.1 finds every person once per second (672 px input; frames kept at 640 px) | 3.8 min |
-| people | Fingerprints every detection with a person re-identification network ([OSNet-AIN](https://arxiv.org/abs/1910.06827)), links detections into tracks, then decides **who is who** (`identity.py`): cuts a track where it jumps to somebody else, and joins tracks of the same person however far apart in time (never two that are seen in different places at once). Keeps 3 views per track and measures clothing colours | 0.5 min + fingerprints |
+| people | Fingerprints every detection with a person re-identification network ([OSNet-AIN](https://arxiv.org/abs/1910.06827)), links detections into tracks that stop at every doubt, then decides **who is who** (`identity.py`) from three kinds of evidence: the fingerprint; 16 yes/no details that Qwen2.5-VL checks on each track (`looks.py`: man or woman, short sleeves, cap, beanie, headphones, hood, long hair, beard …); and time and place (nobody is in two places at once). Keeps 3 views per track and measures clothing colours | 2.7 min + fingerprints |
 | clip | CLIP embeddings of the person crops and of every stored frame | 0.3 min |
 | describe | Qwen2.5-VL-3B describes each track (gender, age, hair, clothes, what they carry), batched | 3.3 min |
 | scenes | Qwen2.5-VL-3B captions one frame every 10 s | 1.5 min |
 | summary | Per-minute summaries and a whole-video summary written from the notes above | 2.0 min |
 
-About 11 minutes plus fingerprinting for a 30-minute video (101 people in 544 tracks, 181 scene notes). Every stage is cached,
+About 13 minutes plus fingerprinting for a 30-minute video (121 people in 694 tracks, 181 scene notes). Every stage is cached,
 so an interrupted build resumes.
 
 ### 2. Answering (`src/video_memory/ask.py`)
@@ -83,8 +83,8 @@ Open http://localhost:8000 and upload a video. After the frame index, the video 
 background (progress is shown under **Smart answers**). Videos uploaded earlier show an
 **Index it now** button. With **Smart answers** ticked (the default), just ask; the answer names the
 route it used, the evidence panel shows a clickable timeline with frames. Under a person answer are
-photos of other people: click one only if the answer is about the wrong person. Memories built before
-people had identities are rebuilt on first use (a few minutes; the slow scan is reused).
+photos of other people: click one only if the answer is about the wrong person. Memories from an
+older version are rebuilt on first use (a few minutes; the slow scan is reused).
 
 API:
 
@@ -106,7 +106,28 @@ python scripts/ask_video.py lobby.mp4 "Who took the laptop?"
 python scripts/object_history.py lobby.mp4 --object laptop --select 812,0.41,0.62,0.47,0.70
 ```
 
+Questions about something visible ("what is in the kid's hands?", "is she wearing shoes?") are answered by
+looking for it: up to 48 moments of that person are ranked by how clearly they show the answer, and the best
+ones are read together. Questions about coming, going and staying use the tracked timeline. If the best match
+lacks something you asked for ("black cap"), the answer says so.
+
 ## Evaluation
+
+### Who is who
+
+39 people in the MEVA bus video below were labelled by hand (`data/benchmarks/identity_meva.json`). Every
+person counts the same, so a ten-second passer-by matters as much as somebody who sits there all day:
+`python scripts/eval_identity.py outputs/video_memory/<memory folder>`.
+
+| | Fingerprint only (before) | With details |
+|---|---|---|
+| People mixed with somebody else | 10 of 39 | **0 of 39** |
+| Share of a person's sightings under one identity | 86% | 88% |
+| Sightings tracked | 95% | 99.9% |
+| Identities per person (1 is ideal) | 1.8 | 1.9 |
+
+The settings were chosen on this video, so expect some mistakes elsewhere. Looking through all 121 identities
+also showed two small mixes among half-hidden people who are not in the labels.
 
 ### MEVA: people and their actions
 
@@ -120,13 +141,13 @@ MEVA's annotated track for the others). *Before* is the version that matched peo
 
 | Question (time range) | Right person | Ground truth covered: before → now |
 |---|---|---|
-| female in blue top and green bottom (first 5 min) | ✓ | 39% → 100% |
-| woman wearing blue (first 5 min) | ✓ | 43% → 100% |
-| blonde woman in the blue jacket (first 5 min) | ✓ | 59% → 100% |
-| older woman with grey hair in a blue jacket | ✗ (a lookalike is picked) | 75%, mixed with a lookalike → 0% |
+| female in blue top and green bottom (first 5 min) | ✓ | 39% → 96% |
+| woman wearing blue (first 5 min) | ✓ | 43% → 96% |
+| blonde woman in the blue jacket (first 5 min) | ✓ | 59% → 96% |
+| older woman with grey hair in a blue jacket | ✓ | 75%, mixed with a lookalike → 98% |
 | man in the black t-shirt with sunglasses on his head | ✗ | 0% → 0% |
 | man in the black jacket reading a newspaper | ✓ | 100% → 100% |
-| person in the grey hoodie sitting by the window | ✓ | 100% → 100% |
+| person in the grey hoodie sitting by the window | ✓ | 100% → 94% |
 | person in black with red and white striped track pants | ✓ | 100% → 100% |
 | man in the blue shirt with a backpack | ✓ | 100% → 100% |
 | man in the black jacket, black cap and blue jeans (whole video) | ✓ | 44%, mixed with two others → 100% |
@@ -144,21 +165,22 @@ name the action? The same story told about a random other person in the same win
 
 | Activity | Tracked | Event in the facts | Story names it | Control |
 |---|---|---|---|---|
-| sits down | 88% | 71% | 57% | 14% |
+| sits down | 75% | 83% | 83% | 50% |
 | reads a document | 100% | – | 100% | 0% |
-| texts on phone | 100% | – | 38% | 25% |
-| talks on phone | 100% | – | 83% | 0% |
-| talks to a person | 100% | – | 12% | 0% |
-| stands up | 100% | 62% | 25% | 0% |
-| exits through a door | 75% | 100% | 0% | 17% |
-| enters through a door | 50% | 100% | 25% | 0% |
-| **all** | **89%** | **80%** | **44%** | **7%** |
+| texts on phone | 100% | – | 88% | 50% |
+| talks on phone | 83% | – | 100% | 60% |
+| talks to a person | 88% | – | 29% | 29% |
+| stands up | 100% | 88% | 50% | 12% |
+| exits through a door | 62% | 100% | 0% | 0% |
+| enters through a door | 88% | 100% | 0% | 14% |
+| **all** | **87%** | **92%** | **57%** | **26%** |
 
-(Before identities: 89%, 76%, 44%, 15%. The second column now reads the person's whole timeline, not one
-track.)
+(Previous version: 89%, 80%, 44%, 7%. Stories now look at more moments, so they name more actions, but the
+control rises too: the lead over it is 31 points, against 37 before.)
 
 Reading: the memory tracks most people and knows where they stop; stories name states
-(sitting, reading, on the phone) well above chance, and now some transitions (standing up, entering).
+(sitting, reading, on the phone) above chance, and standing up half the time; talking to somebody and using a
+door are not named better than chance.
 
 ### Video-MME (public long-video benchmark)
 
@@ -205,9 +227,9 @@ small case sets are sanity checks, not benchmark scores.
 
 ## Limitations
 
-- **Who is who** relies on whole-body appearance, tuned on one video. People in similar dark clothes, or
-  seen only as a dim corner of the frame, can still be confused; somebody who changes clothes becomes a
-  new person.
+- **Who is who** relies on whole-body appearance and visible details, tuned on one video. When in doubt it
+  splits: one person can appear as two or three entries. People seen only as a sliver can still be confused;
+  somebody who changes clothes becomes a new person.
 - **Small people.** Qwen2.5-VL-3B sees people that are ~100 px tall; it sometimes gets gender or
   details wrong (it called the woman in blue "male" twice), and many quick changes
   (standing up, entering) are still missed.
