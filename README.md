@@ -21,7 +21,7 @@ object-history pipeline (who left it, who took it).
 | Stage | What it does | Bus video, 30 min, RTX 5060 Ti |
 |---|---|---|
 | scan | SAM 3.1 [[1]](#ref-1) finds every person once per second (672 px input; frames kept at 640 px) | 3.8 min |
-| people | Fingerprints every detection with a person re-identification network (OSNet-AIN [[2]](#ref-2) [[3]](#ref-3)), links detections into tracks that stop at every doubt, then decides **who is who** (`identity.py`) from three kinds of evidence: the fingerprint; 16 yes/no details that Qwen2.5-VL checks on each track (`looks.py`: man or woman, short sleeves, cap, beanie, headphones, hood, long hair, beard …); and time and place (nobody is in two places at once). Keeps 3 views per track and measures clothing colours | 2.7 min + fingerprints |
+| people | Fingerprints every detection with a person re-identification network (OSNet-AIN [[2]](#ref-2) [[3]](#ref-3)), links detections into tracks that stop at every doubt, then decides **who is who** (`identity.py`) from three kinds of evidence: the fingerprint; 16 yes/no details that Qwen2.5-VL checks on each track (`looks.py`: man or woman, short sleeves, cap, beanie, headphones, hood, long hair, beard …), which count only in doubtful cases; and time and place (nobody is in two places at once). Keeps 3 views per track and measures clothing colours | 2.7 min + fingerprints |
 | clip | CLIP [[5]](#ref-5) embeddings of the person crops and of every stored frame | 0.3 min |
 | describe | Qwen2.5-VL-3B [[4]](#ref-4) describes each track (gender, age, hair, clothes, what they carry), batched | 3.3 min |
 | scenes | Qwen2.5-VL-3B captions one frame every 10 s | 1.5 min |
@@ -148,28 +148,31 @@ Report: [docs/report.md](docs/report.md) ([PDF](docs/report.pdf)). Rules, with e
 
 | Method | IDF1 | HOTA | MOTA |
 |---|---|---|---|
-| This system | 68.7 | 57.9 | 59.3 |
+| This system, first test | 68.7 | 57.9 | 59.3 |
+| This system now: visual details only in doubtful cases | 70.4 | 58.8 | 59.7 |
 | without visual details | 72.2 | 59.6 | 59.7 |
 | without joining pieces | 44.6 | 44.5 | 54.2 |
 | BoT-SORT [[14]](#ref-14) with YOLO11x [[15]](#ref-15) | 48.7 | 55.6 | 81.2 |
 | BoT-SORT with YOLO11n, best published result [[10]](#ref-10) | 42.5 | – | 68.8 |
 
-This system sees the whole video before deciding, the trackers decide frame by frame, and the detectors differ.
+This system sees the whole video before deciding, the trackers decide frame by frame, and the detectors differ. The
+second row is a follow-up prompted by the first test, so it is not an independent result (report, section 5.4).
 
 **Questions**, with answers computed from the labels: 269 on CHIRLA (who leaves, returns, how often, same person) and
 64 on MEVA [[8]](#ref-8) (short actions in 30-minute videos). The 7B model runs in 4 bits [[16]](#ref-16).
 
 | Method | CHIRLA (chance 31%) | MEVA (chance 26%) |
 |---|---|---|
-| Memory, read by Qwen2.5-VL-3B | 46.1% | 31.2% |
-| Memory, read by a program | 51.7% | – |
+| Memory, read by Qwen2.5-VL-3B | 46.1% (now 47.2%) | 31.2% |
+| Memory, read by a program | 51.7% (now 52.4%) | – |
 | Qwen2.5-VL-3B, 32 frames retrieved by CLIP | 37.9% | 26.6% |
 | Qwen2.5-VL-3B, 32 even frames | 36.8% | 29.7% |
 | Qwen2.5-VL-7B, 32 even frames | 33.8% | 29.7% |
 | Question only | 34.6% | 32.8% |
 
 The memory helps with leaving and returning (9.3 points over even frames, 95% interval 1.1 to 19.4). It does not help
-with short actions, and the visual details cost identity accuracy on this data.
+with short actions. The visual details cost 3.5 IDF1 points; using them only in doubtful cases wins back about half and
+still gives fewer people somebody else's identity than leaving them out.
 
 ```bash
 pip install ultralytics bitsandbytes git+https://github.com/JonathonLuiten/TrackEval.git
@@ -180,7 +183,7 @@ python scripts/eval_chirla_botsort.py --detector yolo11x
 python scripts/eval_chirla.py score
 python scripts/fetch_meva_test.py
 python scripts/eval_questions.py run --split test --methods blind uniform clip near notes lookup \
-    notes:no_details notes:no_joining notes:botsort_yolo11x uniform7b
+    notes:no_details notes:no_joining notes:botsort_yolo11x uniform7b notes:doubtful lookup:doubtful
 python scripts/eval_questions.py score --split test
 python scripts/make_report.py                  # figures and PDF; needs matplotlib, mistune and Chrome or Edge
 ```
@@ -191,15 +194,15 @@ python scripts/make_report.py                  # figures and PDF; needs matplotl
 person counts the same, so a ten-second passer-by matters as much as somebody who sits there all day:
 `python scripts/eval_identity.py outputs/video_memory/<memory folder>`.
 
-| | Fingerprint only (before) | With details |
-|---|---|---|
-| People mixed with somebody else | 10 of 39 | **0 of 39** |
-| Share of a person's sightings under one identity | 86% | 88% |
-| Sightings tracked | 95% | 99.9% |
-| Identities per person (1 is ideal) | 1.8 | 1.9 |
+| | Fingerprint only (before) | With details, always | With details, when in doubt (now) |
+|---|---|---|---|
+| People mixed with somebody else | 10 of 39 | 0 of 39 | **0 of 39** |
+| Share of a person's sightings under one identity | 86% | 88% | **91%** |
+| Sightings tracked | 95% | 99.9% | 99.9% |
+| Identities per person (1 is ideal) | 1.8 | 1.9 | **1.7** |
 
 The settings were chosen on this video, so expect some mistakes elsewhere. Looking through all 121 identities
-also showed two small mixes among half-hidden people who are not in the labels.
+of the middle version also showed two small mixes among half-hidden people who are not in the labels.
 
 ### MEVA: people and their actions
 

@@ -50,7 +50,8 @@ def dots(target, rows, label, line, limit):
 
 def figures():
     tracking = json.loads((ROOT / "outputs/chirla/scores_test.json").read_text(encoding="utf-8"))
-    names = (("full", "Full system", "ours"), ("no_details", "without visual details", "reduced"),
+    names = (("full", "Full system", "ours"), ("doubtful", "Follow-up: details when in doubt", "ours"),
+             ("no_details", "without visual details", "reduced"),
              ("no_glimpses", "without glimpses", "reduced"), ("no_joining", "without joining", "reduced"),
              ("botsort_yolo11x", "BoT-SORT, large detector", "other"),
              ("botsort_yolo11n", "BoT-SORT, small detector", "other"))

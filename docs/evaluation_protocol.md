@@ -124,3 +124,6 @@ Written on 2026-12-13, after the report and before the new rule was run on any t
 - One run on the test set, as method `doubtful`: IDF1 against `full` and `no_details` with the same bootstrap, and the 269
   CHIRLA questions with the 3B model and the program. The MEVA questions are not repeated. Whatever comes out is reported,
   and nothing is tuned afterwards.
+- 2026-12-13, result of that one run: IDF1 70.4, against 68.7 for `full` (difference 1.7, 95% interval 0.8 to 2.9) and 72.2
+  for `no_details` (-1.8, -3.6 to 0.1). Returns with a wrong identity: 11.9%, 10.3% and 15.7%. Questions: 3B model 47.2%
+  (46.1% before, p = 0.61), program 52.4% (51.7% before, p = 0.79). The rule is kept; nothing was tuned afterwards.

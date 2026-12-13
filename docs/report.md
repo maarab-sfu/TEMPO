@@ -2,7 +2,7 @@
 
 Mohammad Amin Arab · December 2026
 
-**Abstract.** Small vision-language models see a few dozen frames of a long video and cannot say who came back, or when. This report tests a system that first watches the whole video, follows every person, joins their separate appearances, and stores the result as a memory that a 3-billion-parameter model reads. Everything runs on one consumer GPU. On the CHIRLA test set (8 recordings, 56 videos) it reaches 68.7 IDF1, against 48.7 for the strongest BoT-SORT run here and 42.5 for the best published result; the trackers work online and with other detectors, so this is a comparison of systems, not of linking methods alone. On 269 questions about people in the same videos, the 3B model answers 46.1% correctly with the memory and 36.8% with 32 frames (difference 9.3 points, 95% interval 1.1 to 19.4; chance 31.4%). A program that reads the same memory reaches 51.7%. On 64 questions about actions in 30-minute surveillance videos the memory gives no gain. The results support identity memory for questions of presence and return, and show that recognising small actions remains unsolved here.
+**Abstract.** Small vision-language models see a few dozen frames of a long video and cannot say who came back, or when. This report tests a system that first watches the whole video, follows every person, joins their separate appearances, and stores the result as a memory that a 3-billion-parameter model reads. Everything runs on one consumer GPU. On the CHIRLA test set (8 recordings, 56 videos) it reaches 68.7 IDF1, against 48.7 for the strongest BoT-SORT run here and 42.5 for the best published result; the trackers work online and with other detectors, so this is a comparison of systems, not of linking methods alone. On 269 questions about people in the same videos, the 3B model answers 46.1% correctly with the memory and 36.8% with 32 frames (difference 9.3 points, 95% interval 1.1 to 19.4; chance 31.4%). A program that reads the same memory reaches 51.7%. On 64 questions about actions in 30-minute surveillance videos the memory gives no gain. A change made after these results, using visual details only in doubtful cases, raises IDF1 to 70.4 on the same test set. The results support identity memory for questions of presence and return, and show that recognising small actions remains unsolved here.
 
 ## 1. Introduction
 
@@ -70,7 +70,7 @@ The system sees the whole video before it decides. It cannot be used for live tr
 
 - **Joining is what matters.** It adds 24.1 IDF1 points (interval 20.1 to 27.8). Without it the system is no better than BoT-SORT with the large detector.
 - **The trackers are better at finding people.** BoT-SORT with YOLO11x has a far higher MOTA, since it looks at every frame and misses fewer people. This system's lead in HOTA is small (57.9 against 55.6).
-- **Visual details did not pay off.** They cost 3.5 IDF1 points (2.2 to 4.8), and IDF1 was lower with them in all 8 recordings. They reduced returns given to the wrong person from 15.7% to 10.3%. They had been added because they removed mix-ups in the development video.
+- **Visual details did not pay off.** Section 5.4 follows this up. They cost 3.5 IDF1 points (2.2 to 4.8), and IDF1 was lower with them in all 8 recordings. They reduced returns given to the wrong person from 15.7% to 10.3%. They had been added because they removed mix-ups in the development video.
 - **Many returns are still lost.** 34.8% of returning people are not tracked at all after the return, and 14.4% get a new identity.
 
 ### 5.2 Questions about people (CHIRLA)
@@ -108,7 +108,22 @@ The system sees the whole video before it decides. It cannot be used for live tr
 
 **No method is clearly better than guessing, and the memory does not beat the question alone.** Losing the person is not the main cause: the memory found the marked people again in 51 of the 64 questions, but the model then answered only 15 of those 51 correctly. People are small in these videos and the actions last a second or two. In the cases inspected, the notes often say "standing" or "sitting" where the label says "puts down an object". With four videos, a moderate effect in either direction could also have been missed. On the 33 development questions the memory had scored 48.5%, which did not carry over.
 
-### 5.4 Cost
+### 5.4 Follow-up: visual details only in doubtful cases
+
+The result in 5.1 led to a new rule. On the development videos, the answers about one person often differ by 0.3 to 0.4 between two pieces, on a scale from 0 to 1. Small differences are therefore noise, and above a similarity of about 0.86 no pair showed two people. The system now ignores the details when two pieces look at least 0.80 alike. Otherwise it ignores differences up to 0.2, unless a third piece that certainly shows somebody else looks as similar. The settings were chosen on the development videos and committed before one run on the test set.
+
+| Method | IDF1 | HOTA | Returns: same identity | Returns: wrong person | Questions, 3B model | Questions, program |
+|---|---|---|---|---|---|---|
+| Details always (5.1, 5.2) | 68.7 | 57.9 | 40.5% | 10.3% | 46.1% | 51.7% |
+| **Details in doubtful cases** | 70.4 | 58.8 | 44.0% | 11.9% | 47.2% | 52.4% |
+| No details | 72.2 | 59.6 | 45.0% | 15.7% | 45.4% | 52.8% |
+
+- **Better than before.** IDF1 rises by 1.7 points (interval 0.8 to 2.9), in 6 of the 8 recordings. The development videos had promised 3.5.
+- **Not better than no details on IDF1.** Leaving the details out still scores 1.8 points higher (interval −0.1 to 3.6). In return, the new rule gives fewer returning people somebody else's identity (3.8 points fewer, interval 0.2 to 6.2). It is kept for that reason, and because leaving details out mixed up 14 of 39 people in the development video; the new rule mixed up none.
+- **Questions do not change measurably** (3B model +1.1 points, interval −1.6 to 3.7, p = 0.61).
+- **This is not an independent test.** The idea came from the results on these same videos, so 70.4 is a less strict number than 68.7. A fresh dataset would be needed to confirm it.
+
+### 5.5 Cost
 
 - **Identities:** 55 minutes of computing for 331 minutes of CHIRLA video, about 6 times faster than real time (RTX 5060 Ti, 16 GB).
 - **Full memory** with descriptions, scene notes and summaries: about 16 minutes for a busy 30-minute video.
@@ -118,6 +133,7 @@ The system sees the whole video before it decides. It cannot be used for live tr
 
 - **Offline against online.** The system uses the whole video; the trackers decide frame by frame and, by default, forget a lost person after about a second. Part of the advantage comes from this. An offline tracker with joining would be a fairer opponent and was not tested.
 - **Detectors differ** (SAM 3.1 against YOLO11), and the BoT-SORT run with YOLO11n scores below the published result with the same detector (36.1 against 42.5 IDF1), so settings differ too.
+- **The test set was used twice.** The follow-up in 5.4 was prompted by the first test results.
 - **The questions suit the memory.** Presence, leaving and returning are exactly what it stores. They do not show that the system understands a video in general.
 - **Few independent samples.** Eight recordings and four MEVA videos; bootstrap intervals from so few groups are rough.
 - **Small models only.** Frame baselines with larger or hosted models might do better.
@@ -126,11 +142,11 @@ The system sees the whole video before it decides. It cannot be used for live tr
 
 ## 7. Conclusion
 
-Joining a person's separate appearances into one identity clearly improves long-term identity over an online tracker, and lets a 3B model answer more questions about leaving and returning than the same model with 32 frames. The gain is moderate, and it is lost when the question is about a brief action. The results suggest three next steps: let a program, not the language model, read times and counts from the memory; reconsider the visual details; and replace the way actions are recognised.
+Joining a person's separate appearances into one identity clearly improves long-term identity over an online tracker, and lets a 3B model answer more questions about leaving and returning than the same model with 32 frames. The gain is moderate, and it is lost when the question is about a brief action. Using visual details only in doubtful cases recovers about half of what they cost. Two steps remain: let a program, not the language model, read times and counts from the memory, and replace the way actions are recognised.
 
 ## Reproduce
 
-Code: `scripts/fetch_chirla.py`, `eval_chirla.py`, `eval_chirla_botsort.py`, `fetch_meva_test.py`, `make_questions.py`, `eval_questions.py`, `make_report.py`. Questions and label check: `data/benchmarks/people_questions_*.json`.
+Code: `scripts/fetch_chirla.py`, `eval_chirla.py`, `eval_chirla_botsort.py`, `fetch_meva_test.py`, `tune_details.py`, `make_questions.py`, `eval_questions.py`, `make_report.py`. Questions and label check: `data/benchmarks/people_questions_*.json`.
 
 ## References
 
