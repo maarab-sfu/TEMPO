@@ -1,0 +1,7 @@
+# Only the code goes into the image: no videos, models, results or personal files.
+*
+!requirements.txt
+!requirements-sam3.txt
+!src
+!scripts
+**/__pycache__

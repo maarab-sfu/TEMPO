@@ -517,6 +517,12 @@ class EndToEndTests(unittest.TestCase):
             self.assertTrue((Path(result["run_dir"]) / item["image"]).is_file())
         there = asking.ask_about_person(self.folder, "Is she there at 0:10?", she, self.models)
         self.assertEqual(there["answer"], "Yes, they were in view at 0:10.")
+        red = asking.ask(self.folder, "When is the man in red in view?", self.models)
+        low = red["facts"][0]
+        self.assertEqual(red["person"]["tracks"][0], self.memory["people"][1]["id"], low)
+        away = asking.ask(self.folder, "Is the man in red there at 0:05?", self.models)  # only she is in view then
+        self.assertEqual(away["person"]["identity"], red["person"]["identity"])
+        self.assertTrue(away["answer"].startswith("No, I did not see them at 0:05."), away["answer"])
 
     def test_vague_question_asks_which_person(self):
         result = asking.ask(self.folder, "What does this person do?", self.models)

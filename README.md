@@ -1,5 +1,7 @@
 # TEMPO — understand long videos: people, scenes and objects
 
+**[Try the recorded demo](https://maarab-sfu.github.io/projects/tempo/demo/)** · [Report](docs/report.pdf)
+
 Ask about a long video the way you would ask someone who watched it:
 
 > *What does the woman in the blue top and green trousers do in the first 5 minutes?*
@@ -64,6 +66,7 @@ python -m venv .venv
 .venv/Scripts/activate            # Linux: source .venv/bin/activate
 pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130
 pip install -r requirements.txt
+pip install --no-deps -r requirements-sam3.txt
 ```
 
 Models:
@@ -73,6 +76,21 @@ Models:
   Hugging Face on first use. All are public, so no login is needed and a stored (possibly expired) Hugging Face token is
   not sent. Once they are cached, `HF_HUB_OFFLINE=1` skips the Hub entirely (the CLI scripts do
   this by default).
+
+### Docker
+
+On Linux, or on Windows with Docker Desktop (WSL 2), with an NVIDIA driver and the
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+(Docker Desktop includes it):
+
+```bash
+# put sam3.1_multiplex.pt in models/ first, see above
+docker compose up --build      # then open http://localhost:8000
+```
+
+The other models (about 8 GB) download on first use and are kept in a volume, as are videos and their memories. The app has
+no login, so `compose.yaml` makes it reachable from this computer only. Every push builds the image and runs the
+tests in it ([workflow](.github/workflows/tests.yml)), with the CPU version of PyTorch because GitHub's machines have no GPU.
 
 ## Use it
 

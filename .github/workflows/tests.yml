@@ -1,0 +1,28 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image (CPU version of PyTorch)
+        run: docker build --build-arg TORCH_INDEX=https://download.pytorch.org/whl/cpu -t tempo .
+      - name: Run the unit tests in the image
+        run: docker run --rm --user root -v "$PWD:/repo" -w /repo tempo python -m unittest discover -s tests
+      - name: Start the app
+        run: |
+          docker run -d --name app -p 8000:8000 tempo
+          for i in $(seq 30); do curl -fs localhost:8000/health && break; sleep 2; done
+          curl -fs localhost:8000/health
+          curl -fs localhost:8000/ | grep -q "<title>TEMPO</title>"
+      - name: Show the log of the app
+        if: always()
+        run: docker logs app || true

@@ -1,0 +1,25 @@
+services:
+  tempo:
+    build: .
+    image: tempo
+    # Only this computer can reach the app: it has no login.
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - ./models:/app/models:ro                        # sam3.1_multiplex.pt, see README
+      - data:/app/data                                 # uploaded videos and their indexes
+      - outputs:/app/outputs                           # video memories and answers
+      - huggingface:/home/tempo/.cache/huggingface     # models downloaded on first use
+    shm_size: 2gb
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  data:
+  outputs:
+  huggingface:

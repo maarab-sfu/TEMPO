@@ -4,6 +4,7 @@
 #   pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130
 # then:
 #   pip install -r requirements.txt
+#   pip install --no-deps -r requirements-sam3.txt
 
 # Core
 numpy==2.5.4
@@ -22,8 +23,6 @@ sentencepiece==0.2.2
 faiss-cpu==1.15.1
 
 # Segmentation and tracking
-# SAM 3.1 (object history, scene tracking); the checkpoint models/sam3.1_multiplex.pt is downloaded separately
-muggled_sam @ git+https://github.com/heyoeyo/muggled_sam.git@a004ffc72bde75a8a4d64573e2add06e934f40a4
 # SAM 2.1 ("Object-aware mode" of the web app)
 SAM-2 @ git+https://github.com/facebookresearch/sam2.git@2b90b9f5ceec907a1c18123530e92e794ad901a4
 hydra-core==1.3.8

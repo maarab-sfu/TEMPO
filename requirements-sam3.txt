@@ -1,0 +1,3 @@
+# SAM 3.1 (people, object history, scene tracking); the checkpoint models/sam3.1_multiplex.pt is downloaded separately.
+# Install with --no-deps: the package asks for PyTorch below 2.14, but it works with the 2.14.1 used here.
+muggled_sam @ git+https://github.com/heyoeyo/muggled_sam.git@a004ffc72bde75a8a4d64573e2add06e934f40a4

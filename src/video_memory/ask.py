@@ -854,20 +854,24 @@ def which_person(memory, phrase, people, run_dir, limit=12):
 
 def answer_person(memory, info, question, phrase, window, models, run_dir, verify=True, last_person=None):
     """``last_person``: id of the person the conversation is about, for "he", "she" and "this guy"."""
+    asked = window
+    if "present" in presence_kinds(question, parse_time_range(question, memory.duration))[0]:
+        window = (0.0, memory.duration)  # "is the man in red there at 5:00?": look for him everywhere, he may not be
     if is_vague(phrase):
         people = people_in_view(memory, phrase, window)
         known = next((i for i, p in enumerate(memory.people) if p["id"] == last_person), None)
         if known is not None:
             others = [(0.0, i, {}) for i in people if memory.people[i]["identity"] != memory.people[known]["identity"]]
             ranked = [(1.0, known, {}), *others]
-            result = _story(memory, info, question, phrase, known, ranked, {i: s for s, i, _ in ranked}, {}, window,
+            result = _story(memory, info, question, phrase, known, ranked, {i: s for s, i, _ in ranked}, {}, asked,
                             models, run_dir)
             return {**result, "same_person": True}
         if len(people) > 1:
             return which_person(memory, phrase, people, run_dir)
         if people:
             ranked = [(1.0, people[0], {})]
-            return _story(memory, info, question, phrase, people[0], ranked, {people[0]: 1.0}, {}, window, models, run_dir)
+            return _story(memory, info, question, phrase, people[0], ranked, {people[0]: 1.0}, {}, asked, models,
+                          run_dir)
     clip = models.get("clip")
     ranked = score_people(memory, phrase, window, clip)
     if not ranked:
@@ -886,7 +890,7 @@ def answer_person(memory, info, question, phrase, window, models, run_dir, verif
         return {"status": "not_found", "candidates": candidates,
                 "answer": (f"I could not find a {phrase} between {text.clock(window[0])} and "
                            f"{text.clock(window[1])}. Try describing their clothing differently.")}
-    result = _story(memory, info, question, phrase, seed, ranked, scores, verified, window, models, run_dir)
+    result = _story(memory, info, question, phrase, seed, ranked, scores, verified, asked, models, run_dir)
     found = next(parts.get("details") for _, index, parts in ranked if index == seed) or {}
     missing = [name for name, value in found.items() if value < 0.2]
     if missing:
