@@ -127,3 +127,28 @@ Written on 2026-12-13, after the report and before the new rule was run on any t
 - 2026-12-13, result of that one run: IDF1 70.4, against 68.7 for `full` (difference 1.7, 95% interval 0.8 to 2.9) and 72.2
   for `no_details` (-1.8, -3.6 to 0.1). Returns with a wrong identity: 11.9%, 10.3% and 15.7%. Questions: 3B model 47.2%
   (46.1% before, p = 0.61), program 52.4% (51.7% before, p = 0.79). The rule is kept; nothing was tuned afterwards.
+
+## Test 3: short actions
+
+Written on 2026-12-13, before any recogniser was trained and before any of these test videos was downloaded.
+
+- Why: in test 2 no method was better than guessing on MEVA's actions. Half of the "picks up" and "puts down" labels last
+  less than 0.6 s, while the system looks once per second, and the development video had no question about them.
+- New part: a close-up of one person, 16 pictures over 2 s, is given to a video model that was taught MEVA's ten actions
+  (`src/video_memory/actions.py`, `scripts/train_actions.py`).
+- Learning: 150 five-minute clips of 5, 7, 9, 11 and 12 March 2018, without the cameras used for validation and test.
+  Validation: bus.G331 and school.G336 on 15 March. All choices are made there. The videos of test 2 are from 13 and 15
+  March and are not used for learning either.
+- Test videos: six cameras that were never used, school.G339, bus.G506, school.G424, hospital.G341, bus.G505 and
+  school.G328. From each, the 30-minute stretch on 13 or 15 March with the most labels of picking up, putting down,
+  sitting down and standing up (the earliest if equal).
+- bus.G506 shows the same room at the same time as the validation camera bus.G331, from another side. Results are also
+  given without it.
+- Questions, made by `scripts/make_questions.py` from the labels: four actions to choose from, at most 12 questions of one
+  action per video. `now`: the person is marked at the asked moment; this is the main measure, because it asks only
+  about the action. `what`: the person is marked at least 10 s away, as in test 2, so they must also be found again.
+- Methods: the question alone; the 3B model with 32 frames around the moment; the memory as it is today (`notes`); the
+  3B model with the close-up; the new recogniser on the system's own tracks, not on the labelled boxes.
+- Main comparison: the recogniser against `notes` on `now`, accuracy averaged over the actions so that frequent ones do not
+  dominate, 95% interval from a bootstrap over the cameras. It goes into the system only if that interval is above zero.
+- One run. Whatever comes out is reported.
