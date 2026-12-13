@@ -148,18 +148,30 @@ def train(args):
     count = np.maximum((data.answers == 1).sum(axis=0), 1)
     worth = np.clip(count.max() / count, 1, 10)
     drawn = np.where((data.answers == 1).any(axis=1), ((data.answers == 1) * worth).max(axis=1), 3.0)
-    sampler = torch.utils.data.WeightedRandomSampler(drawn, args.per_epoch, generator=torch.Generator().manual_seed(0))
     steps = args.per_epoch // args.batch
     new = [p for n, p in network.named_parameters() if p.requires_grad and n.startswith("head")]
     old = [p for n, p in network.named_parameters() if p.requires_grad and not n.startswith("head")]
     rates = [args.rate * 10, args.rate]
     optimizer = torch.optim.AdamW([{"params": new, "lr": rates[0]}, {"params": old, "lr": rates[1]}], weight_decay=0.05)
     schedule = torch.optim.lr_scheduler.OneCycleLR(optimizer, rates, total_steps=args.epochs * steps, pct_start=0.1)
-    best, begun = -1.0, time.perf_counter()
-    for epoch in range(1, args.epochs + 1):
+    # After a crash the same command goes on from the last finished round.
+    kept, first, best, final = RESULTS / f"{args.out.stem}.resume.pt", 1, -1.0, None
+    if kept.is_file():
+        state = torch.load(kept, map_location="cpu", weights_only=False)
+        for p, value in zip([*new, *old], state["learned"]):
+            p.data.copy_(value)
+        optimizer.load_state_dict(state["optimizer"])
+        schedule.load_state_dict(state["schedule"])
+        first, best, final = state["epoch"] + 1, state["best"], state["final"]
+        del state
+        print(f"going on from round {first}", flush=True)
+    begun = time.perf_counter()
+    for epoch in range(first, args.epochs + 1):
+        order = list(torch.utils.data.WeightedRandomSampler(drawn, steps * args.batch,
+                                                            generator=torch.Generator().manual_seed(epoch)))
         started, total = time.perf_counter(), 0.0
         network.train()
-        for step, (pictures, answers) in enumerate(batches(data, list(sampler)[:steps * args.batch], args.batch), start=1):
+        for step, (pictures, answers) in enumerate(batches(data, order, args.batch), start=1):
             answers = answers.cuda()
             with torch.autocast("cuda", torch.bfloat16):
                 guess = network(pictures.cuda(non_blocking=True))
@@ -173,7 +185,7 @@ def train(args):
             total += loss.item()
             if step % 10 == 0:
                 done = (epoch - 1 + step / steps) / args.epochs
-                left = (time.perf_counter() - begun) * (1 / done - 1) / 60
+                left = (time.perf_counter() - begun) * (1 - done) / (done - (first - 1) / args.epochs) / 60
                 (RESULTS / "progress.txt").write_text(f"{100 * done:.1f} {left:.0f} {epoch} {args.epochs}", encoding="utf-8")
         network.eval()
         result = check(predict(network, held), held.answers)
@@ -183,8 +195,13 @@ def train(args):
             best = result["mean"]["ap"]
             network.save(args.out)
             final = result
+        torch.save({"learned": [p.data.cpu() for p in (*new, *old)], "optimizer": optimizer.state_dict(),
+                    "schedule": schedule.state_dict(), "epoch": epoch, "best": best, "final": final},
+                   kept.with_suffix(".part"))
+        kept.with_suffix(".part").replace(kept)
     show(final)
     (RESULTS / f"val_{args.out.stem}.json").write_text(json.dumps(final, indent=1), encoding="utf-8")
+    kept.unlink()
 
 
 def qwen(batch=12, pictures=8):
