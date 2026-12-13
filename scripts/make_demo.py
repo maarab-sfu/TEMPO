@@ -32,9 +32,11 @@ QUESTIONS = [
      "q": "How long is the person in black with red and white striped track pants there?"},
     {"group": "Find somebody else", "kind": "person", "seek": 900, "new": True,
      "q": "Is the person in black with red and white striped track pants there at 15:00?"},
-    {"group": "Trace a bag", "kind": "object", "seek": 143, "q": "Who picked up the bag at 2:28?"},
+    {"group": "Trace a bag", "kind": "object", "seek": 143, "q": "Who picked up the bag at 2:28?",
+     "note": "The pickup is right. TEMPO then follows the person across the room, and by 3:08 its box no longer fits "
+             "them."},
     {"group": "Trace a bag", "kind": "object", "seek": 411, "q": "Who took the bag at 6:55?",
-     "note": "MEVA’s actors staged this scene."},
+     "note": "This is a scenario played by actors for the MEVA dataset."},
     {"group": "Trace a bag", "kind": "object", "seek": 1685, "q": "Who left this bag at 28:09? Is it still there?"},
     {"group": "See it fail", "kind": "person", "seek": 1417, "new": True,
      "q": "When does the man in the black t-shirt with sunglasses on his head first appear?",

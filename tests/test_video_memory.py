@@ -227,6 +227,11 @@ class ParsingTests(unittest.TestCase):
             self.assertEqual(asking.route(question), ("person", phrase), question)
         self.assertEqual(asking.route("are there any women in the video?")[0], "scene")
 
+    def test_a_cut_off_answer_ends_with_a_whole_sentence(self):
+        self.assertEqual(asking.whole_sentences("He sits. At 7:19, he gets up. At 12:2"), "He sits. At 7:19, he gets up.")
+        for whole in ("He sits.", "He sits", ""):
+            self.assertEqual(asking.whole_sentences(whole), whole)
+
     def test_what_needs_a_look(self):
         for question in ("what is in the kid's hands?", "what does he pick up?", "is the woman in blue talking to anyone?",
                          "where does the kid put the cars?", "is the kid wearing shoes?"):

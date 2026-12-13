@@ -803,11 +803,19 @@ def narrate_person(memory, info, question, phrase, seed, window, vlm, run_dir, m
                   + "\n\nAnswer the question in two to five sentences, in time order, like someone who watched the "
                     "video. Always say when they sit down, get up, come in or leave. Use only the timeline: do not "
                     "add places, objects or actions it does not mention. Losing sight of the person for a while does not mean they left.")
-        answer = text.clean(vlm.answer_text(prompt, max_new_tokens=240), 1500)
+        answer = whole_sentences(text.clean(vlm.answer_text(prompt, max_new_tokens=360), 2000))
     if not answer:
         answer = f"I found {label}. " + " ".join(facts)
     # The VLM's wording can blur when the person came and left; the tracked times are exact, so state them.
     return f"{answer}\n\n{ending}", [*facts, ending], evidence
+
+
+def whole_sentences(answer):
+    """Without the unfinished last sentence of a text that reached the length limit."""
+    if not answer or re.search(r"[.!?][\"'\u201d)]*$", answer):
+        return answer
+    ends = [m.end() for m in re.finditer(r"[.!?](?=\s)", answer)]
+    return answer[:ends[-1]] if ends else answer
 
 
 def _the(label):
