@@ -116,6 +116,53 @@ lacks something you asked for ("black cap"), the answer says so.
 
 ## Evaluation
 
+### Full experiment on public test data
+
+Report: [docs/report.md](docs/report.md) ([PDF](docs/report.pdf)). Rules, with every later change dated:
+[docs/evaluation_protocol.md](docs/evaluation_protocol.md).
+
+**Who is who**, official CHIRLA [[10]](#ref-10) test set (8 recordings, 56 videos), scored with TrackEval
+[[11]](#ref-11) [[12]](#ref-12) [[13]](#ref-13):
+
+| Method | IDF1 | HOTA | MOTA |
+|---|---|---|---|
+| This system | 68.7 | 57.9 | 59.3 |
+| without visual details | 72.2 | 59.6 | 59.7 |
+| without joining pieces | 44.6 | 44.5 | 54.2 |
+| BoT-SORT [[14]](#ref-14) with YOLO11x [[15]](#ref-15) | 48.7 | 55.6 | 81.2 |
+| BoT-SORT with YOLO11n, best published result [[10]](#ref-10) | 42.5 | – | 68.8 |
+
+This system sees the whole video before deciding, the trackers decide frame by frame, and the detectors differ.
+
+**Questions**, with answers computed from the labels: 269 on CHIRLA (who leaves, returns, how often, same person) and
+64 on MEVA [[8]](#ref-8) (short actions in 30-minute videos). The 7B model runs in 4 bits [[16]](#ref-16).
+
+| Method | CHIRLA (chance 31%) | MEVA (chance 26%) |
+|---|---|---|
+| Memory, read by Qwen2.5-VL-3B | 46.1% | 31.2% |
+| Memory, read by a program | 51.7% | – |
+| Qwen2.5-VL-3B, 32 frames retrieved by CLIP | 37.9% | 26.6% |
+| Qwen2.5-VL-3B, 32 even frames | 36.8% | 29.7% |
+| Qwen2.5-VL-7B, 32 even frames | 33.8% | 29.7% |
+| Question only | 34.6% | 32.8% |
+
+The memory helps with leaving and returning (9.3 points over even frames, 95% interval 1.1 to 19.4). It does not help
+with short actions, and the visual details cost identity accuracy on this data.
+
+```bash
+pip install ultralytics bitsandbytes git+https://github.com/JonathonLuiten/TrackEval.git
+python scripts/fetch_chirla.py                 # accept the CHIRLA terms on Hugging Face first; 9 GB
+python scripts/eval_chirla.py run
+python scripts/eval_chirla_botsort.py --detector yolo11n
+python scripts/eval_chirla_botsort.py --detector yolo11x
+python scripts/eval_chirla.py score
+python scripts/fetch_meva_test.py
+python scripts/eval_questions.py run --split test --methods blind uniform clip near notes lookup \
+    notes:no_details notes:no_joining notes:botsort_yolo11x uniform7b
+python scripts/eval_questions.py score --split test
+python scripts/make_report.py                  # figures and PDF; needs matplotlib, mistune and Chrome or Edge
+```
+
 ### Who is who
 
 39 people in the MEVA bus video below were labelled by hand (`data/benchmarks/identity_meva.json`). Every
@@ -230,7 +277,7 @@ small case sets are sanity checks, not benchmark scores.
 
 ## Limitations
 
-- **Who is who** relies on whole-body appearance and visible details, tuned on one video. When in doubt it
+- **Who is who** relies on whole-body appearance and visible details, tuned on little footage. On CHIRLA a third of returning people were not tracked after their return. When in doubt it
   splits: one person can appear as two or three entries. People seen only as a sliver can still be confused;
   somebody who changes clothes becomes a new person.
 - **Small people.** Qwen2.5-VL-3B sees people that are ~100 px tall; it sometimes gets gender or
@@ -268,3 +315,13 @@ Evaluation data:
 
 8. <a id="ref-8"></a>**MEVA.** Corona et al., *MEVA: A Large-Scale Multiview, Multimodal Video Dataset for Activity Detection*, WACV 2021. [arXiv:2012.00914](https://arxiv.org/abs/2012.00914), [data](https://mevadata.org)
 9. <a id="ref-9"></a>**Video-MME.** Fu et al., *Video-MME: The First-Ever Comprehensive Evaluation Benchmark of Multi-modal LLMs in Video Analysis*, CVPR 2025. [arXiv:2405.21075](https://arxiv.org/abs/2405.21075), [project](https://video-mme.github.io), [data](https://huggingface.co/datasets/lmms-lab/Video-MME)
+10. <a id="ref-10"></a>**CHIRLA.** Dominguez-Dager et al., *CHIRLA: Comprehensive High-resolution Identification and Re-identification for Large-scale Analysis*, 2025. [arXiv:2502.06681](https://arxiv.org/abs/2502.06681)
+11. <a id="ref-11"></a>**TrackEval.** Luiten and Hoffhues, 2020. [code](https://github.com/JonathonLuiten/TrackEval)
+12. <a id="ref-12"></a>**HOTA.** Luiten et al., *HOTA: A Higher Order Metric for Evaluating Multi-Object Tracking*, IJCV 2020. [arXiv:2009.07736](https://arxiv.org/abs/2009.07736)
+13. <a id="ref-13"></a>**IDF1.** Ristani et al., *Performance Measures and a Data Set for Multi-Target, Multi-Camera Tracking*, ECCV Workshops 2016. [arXiv:1609.01775](https://arxiv.org/abs/1609.01775)
+
+Compared methods:
+
+14. <a id="ref-14"></a>**BoT-SORT.** Aharon et al., *BoT-SORT: Robust Associations Multi-Pedestrian Tracking*, 2022. [arXiv:2206.14651](https://arxiv.org/abs/2206.14651)
+15. <a id="ref-15"></a>**YOLO11.** Jocher and Qiu, *Ultralytics YOLO11*, 2024. [code](https://github.com/ultralytics/ultralytics) (AGPL-3.0, used for the comparison only)
+16. <a id="ref-16"></a>**4-bit compression.** Dettmers et al., *QLoRA: Efficient Finetuning of Quantized LLMs*, 2023. [arXiv:2305.14314](https://arxiv.org/abs/2305.14314); Qwen2.5-VL-7B is from [[4]](#ref-4)

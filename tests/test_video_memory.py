@@ -21,7 +21,7 @@ from src.video_memory import looks as details
 from src.video_memory.build import MemoryConfig, Models, build_memory, load_memory
 from src.video_memory.identity import IdentityConfig, join, views_of
 from src.video_memory.looks import QUESTIONS
-from src.video_memory.people import link_people
+from src.video_memory.people import assign_identities, link_people, link_pieces, recognise_glimpses
 
 WIDTH, HEIGHT, FPS, SECONDS = 320, 240, 5, 80
 BLUE, GREEN, RED, BLACK = (200, 60, 20), (30, 140, 40), (30, 30, 210), (25, 25, 25)
@@ -380,7 +380,7 @@ class LinkTests(unittest.TestCase):
     """Synthetic detections: (x, fingerprint axis) per person and second."""
 
     @staticmethod
-    def _link(seconds):
+    def _scan(seconds):
         samples, vectors = [], {}
         for index, row in enumerate(seconds):
             people = []
@@ -388,7 +388,27 @@ class LinkTests(unittest.TestCase):
                 vectors[index, len(people)] = np.eye(4, dtype=np.float32)[axis]
                 people.append(SimpleNamespace(box=(x, 0, x + 40, 100), score=0.9))
             samples.append(SimpleNamespace(index=index, t=float(index), people=people))
-        return link_people(SimpleNamespace(samples=samples), vectors)
+        return SimpleNamespace(samples=samples), vectors
+
+    def _link(self, seconds):
+        return link_people(*self._scan(seconds))
+
+    def _glimpses(self, seconds):
+        """(tracks, glimpses recognised as somebody in them)"""
+        tracks, glimpses = link_pieces(*self._scan(seconds))
+        assign_identities(tracks, (1000, 400))
+        return tracks, recognise_glimpses(tracks, glimpses, (1000, 400))
+
+    def test_a_glimpse_of_a_known_person_is_kept(self):
+        tracks, kept = self._glimpses([[(100, 0), (500, 1)]] * 10 + [[]] * 10 + [[(800, 1)]])
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(kept[0].identity, next(t.identity for t in tracks if t.first.box[0] == 500))
+
+    def test_a_glimpse_of_a_stranger_is_dropped(self):
+        self.assertEqual(self._glimpses([[(100, 0)]] * 10 + [[]] * 10 + [[(800, 2)]])[1], [])
+
+    def test_a_glimpse_is_not_somebody_seen_elsewhere_at_that_moment(self):
+        self.assertEqual(self._glimpses([[(100, 0)]] * 10 + [[(100, 0), (800, 0)]] + [[(100, 0)]] * 5)[1], [])
 
     def test_people_who_cross_are_not_swapped(self):
         tracks = self._link([[(30 * t, 0), (270 - 30 * t, 1)] for t in range(10)])
@@ -458,6 +478,19 @@ class EndToEndTests(unittest.TestCase):
         self.assertTrue(any("comes in from the left" in fact for fact in result["facts"]), result["facts"])
         for item in result["evidence"]:
             self.assertTrue((Path(result["run_dir"]) / item["image"]).is_file())
+
+    def test_a_glimpse_does_not_decide_who_is_meant(self):
+        def person(identity, description, count, **more):
+            return {"identity": identity, "description": description, "first_seen": 0.0, "last_seen": float(count),
+                    "observations": count, "colors": [[], []], "looks": None, **more}
+
+        people = [person(1, "a man in a black jacket", 40), person(2, "a woman in a red coat", 40),
+                  person(1, "a woman in a red coat", 1, glimpse=True)]
+        memory = SimpleNamespace(people=people, people_clip=np.zeros((0, 4)))
+        ranked = asking.score_people(memory, "woman in a red coat", (0.0, 60.0))
+        self.assertEqual([r[1] for r in ranked], [1, 0])
+        alone = SimpleNamespace(people=people[2:], people_clip=np.zeros((0, 4)))
+        self.assertEqual(len(asking.score_people(alone, "woman in a red coat", (0.0, 60.0))), 1)
 
     def test_person_fragments_are_grouped(self):
         result = asking.ask(self.folder, "What does the woman in the blue top do?", self.models)

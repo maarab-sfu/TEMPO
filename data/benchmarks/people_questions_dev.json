@@ -1,0 +1,5573 @@
+[
+ {
+  "id": "seq_004_camera_1_leave_0",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_004_camera_1_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_1_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 0:17. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "0:52",
+   "0:27",
+   "4:07",
+   "0:40"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 513,
+    "t": 17.07,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       78.0,
+       501.0,
+       293.0,
+       713.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 1
+ },
+ {
+  "id": "seq_004_camera_1_leave_1",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_004_camera_1_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_1_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 1:32. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "3:48",
+   "1:46",
+   "2:50",
+   "4:04"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 2784,
+    "t": 92.77,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       328.0,
+       19.0,
+       491.0,
+       527.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_004_camera_1_return_0",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_004_camera_1_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_1_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 3:52 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "4:43",
+   "They do not come back",
+   "4:09",
+   "4:33"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 6984,
+    "t": 232.77,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       334.0,
+       193.0,
+       563.0,
+       713.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 4
+ },
+ {
+  "id": "seq_004_camera_1_return_1",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_004_camera_1_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_1_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 2:39 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "3:36",
+   "3:50",
+   "4:36",
+   "They do not come back"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 4797,
+    "t": 159.87,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       432.0,
+       434.0,
+       660.0,
+       712.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 2
+ },
+ {
+  "id": "seq_004_camera_1_visits_0",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_004_camera_1_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_1_2023-06-08-12-29-08.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "4 to 6 times",
+   "7 times or more",
+   "2 or 3 times",
+   "once"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 6741,
+    "t": 224.67,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       342.0,
+       26.0,
+       475.0,
+       503.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_004_camera_1_visits_1",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_004_camera_1_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_1_2023-06-08-12-29-08.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "once",
+   "2 or 3 times",
+   "7 times or more",
+   "4 to 6 times"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 404,
+    "t": 13.43,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       85.0,
+       491.0,
+       295.0,
+       713.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 1
+ },
+ {
+  "id": "seq_004_camera_1_same_0",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_004_camera_1_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_1_2023-06-08-12-29-08.avi",
+  "question": "One person is marked at 2:39 and one at 3:51. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 4786,
+    "t": 159.5,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       430.0,
+       100.0,
+       586.0,
+       586.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 6949,
+    "t": 231.6,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       334.0,
+       132.0,
+       570.0,
+       711.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 4
+ },
+ {
+  "id": "seq_004_camera_1_same_1",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_004_camera_1_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_1_2023-06-08-12-29-08.avi",
+  "question": "One person is marked at 2:39 and one at 4:45. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 4800,
+    "t": 159.97,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       397.0,
+       365.0,
+       640.0,
+       713.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 8567,
+    "t": 285.53,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       95.0,
+       239.0,
+       369.0,
+       707.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 2
+ },
+ {
+  "id": "seq_004_camera_2_leave_0",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_004_camera_2_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_2_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 3:31. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "4:37",
+   "4:07",
+   "3:47",
+   "4:26"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 6342,
+    "t": 211.37,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       210.0,
+       107.0,
+       271.0,
+       320.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 2
+ },
+ {
+  "id": "seq_004_camera_2_leave_1",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_004_camera_2_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_2_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 0:13. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "0:30",
+   "3:44",
+   "2:37",
+   "0:42"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 403,
+    "t": 13.4,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       288.0,
+       551.0,
+       500.0,
+       718.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 5
+ },
+ {
+  "id": "seq_004_camera_2_return_0",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_004_camera_2_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_2_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 3:27 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "They do not come back",
+   "4:15",
+   "3:32",
+   "3:44"
+  ],
+  "answer": 3,
+  "marks": [
+   {
+    "frame": 6212,
+    "t": 207.03,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       217.0,
+       113.0,
+       285.0,
+       344.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_004_camera_2_return_1",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_004_camera_2_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_2_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 1:41 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "2:05",
+   "1:42",
+   "They do not come back",
+   "2:25"
+  ],
+  "answer": 3,
+  "marks": [
+   {
+    "frame": 3058,
+    "t": 101.9,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       208.0,
+       116.0,
+       236.0,
+       274.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 4
+ },
+ {
+  "id": "seq_004_camera_2_visits_0",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_004_camera_2_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_2_2023-06-08-12-29-08.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "4 to 6 times",
+   "2 or 3 times",
+   "7 times or more",
+   "once"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 1512,
+    "t": 50.37,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       47.0,
+       228.0,
+       172.0,
+       612.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 1
+ },
+ {
+  "id": "seq_004_camera_2_visits_1",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_004_camera_2_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_2_2023-06-08-12-29-08.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "once",
+   "4 to 6 times",
+   "2 or 3 times",
+   "7 times or more"
+  ],
+  "answer": 3,
+  "marks": [
+   {
+    "frame": 7283,
+    "t": 242.73,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       70.0,
+       187.0,
+       265.0,
+       511.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 2
+ },
+ {
+  "id": "seq_004_camera_2_same_0",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_004_camera_2_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_2_2023-06-08-12-29-08.avi",
+  "question": "One person is marked at 0:58 and one at 1:39. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 1742,
+    "t": 58.03,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       121.0,
+       266.0,
+       256.0,
+       705.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 2996,
+    "t": 99.83,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       196.0,
+       147.0,
+       278.0,
+       439.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 3
+ },
+ {
+  "id": "seq_004_camera_2_same_1",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_004_camera_2_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_2_2023-06-08-12-29-08.avi",
+  "question": "One person is marked at 2:38 and one at 3:57. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 4755,
+    "t": 158.47,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       123.0,
+       140.0,
+       217.0,
+       464.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 7136,
+    "t": 237.83,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       78.0,
+       258.0,
+       230.0,
+       663.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 6
+ },
+ {
+  "id": "seq_004_camera_3_leave_0",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_004_camera_3_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_3_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 0:12. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "0:45",
+   "4:38",
+   "0:28",
+   "3:24"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 363,
+    "t": 12.07,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       792.0,
+       236.0,
+       896.0,
+       374.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_004_camera_3_leave_1",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_004_camera_3_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_3_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 0:00. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "0:16",
+   "2:41",
+   "0:27",
+   "0:45"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 13,
+    "t": 0.4,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       217.0,
+       219.0,
+       312.0,
+       433.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 6
+ },
+ {
+  "id": "seq_004_camera_3_return_0",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_004_camera_3_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_3_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 4:00 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "4:29",
+   "4:44",
+   "They do not come back",
+   "4:17"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 7204,
+    "t": 240.1,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       640.0,
+       135.0,
+       751.0,
+       539.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 2
+ },
+ {
+  "id": "seq_004_camera_3_return_1",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_004_camera_3_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_3_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 1:16 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "4:39",
+   "2:30",
+   "1:35",
+   "They do not come back"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 2298,
+    "t": 76.57,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       993.0,
+       204.0,
+       1080.0,
+       538.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 3
+ },
+ {
+  "id": "seq_004_camera_3_visits_0",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_004_camera_3_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_3_2023-06-08-12-29-08.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "once",
+   "4 to 6 times",
+   "2 or 3 times",
+   "7 times or more"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 3700,
+    "t": 123.3,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       225.0,
+       293.0,
+       371.0,
+       505.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 5
+ },
+ {
+  "id": "seq_004_camera_3_visits_1",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_004_camera_3_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_3_2023-06-08-12-29-08.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "7 times or more",
+   "2 or 3 times",
+   "4 to 6 times",
+   "once"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 8286,
+    "t": 276.17,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       1024.0,
+       381.0,
+       1080.0,
+       529.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 6
+ },
+ {
+  "id": "seq_004_camera_3_same_0",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_004_camera_3_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_3_2023-06-08-12-29-08.avi",
+  "question": "One person is marked at 2:48 and one at 4:38. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 5058,
+    "t": 168.57,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       1005.0,
+       298.0,
+       1080.0,
+       607.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 8355,
+    "t": 278.47,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       1030.0,
+       397.0,
+       1080.0,
+       711.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 6
+ },
+ {
+  "id": "seq_004_camera_3_same_1",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_004_camera_3_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 286.0,
+  "path": "data/datasets/chirla/videos/seq_004/camera_3_2023-06-08-12-29-08.avi",
+  "question": "One person is marked at 2:18 and one at 2:48. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 4168,
+    "t": 138.9,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       437.0,
+       141.0,
+       552.0,
+       519.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 5056,
+    "t": 168.5,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       502.0,
+       188.0,
+       637.0,
+       616.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_004_camera_4_leave_0",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_004_camera_4_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 285.6,
+  "path": "data/datasets/chirla/videos/seq_004/camera_4_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 0:20. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "0:55",
+   "0:42",
+   "1:10",
+   "0:30"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 614,
+    "t": 20.43,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       412.0,
+       366.0,
+       622.0,
+       643.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 8
+ },
+ {
+  "id": "seq_004_camera_4_leave_1",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_004_camera_4_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 285.6,
+  "path": "data/datasets/chirla/videos/seq_004/camera_4_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 3:00. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "3:44",
+   "3:33",
+   "3:15",
+   "4:07"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 5418,
+    "t": 180.57,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       757.0,
+       124.0,
+       867.0,
+       613.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 6
+ },
+ {
+  "id": "seq_004_camera_4_return_0",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_004_camera_4_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 285.6,
+  "path": "data/datasets/chirla/videos/seq_004/camera_4_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 3:33 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "They do not come back",
+   "3:37",
+   "3:55",
+   "4:44"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 6397,
+    "t": 213.2,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       871.0,
+       145.0,
+       954.0,
+       554.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_004_camera_4_return_1",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_004_camera_4_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 285.6,
+  "path": "data/datasets/chirla/videos/seq_004/camera_4_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 1:52 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "2:14",
+   "They do not come back",
+   "2:04",
+   "1:53"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 3371,
+    "t": 112.33,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       809.0,
+       136.0,
+       927.0,
+       517.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_004_camera_4_visits_0",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_004_camera_4_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 285.6,
+  "path": "data/datasets/chirla/videos/seq_004/camera_4_2023-06-08-12-29-08.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "once",
+   "4 to 6 times",
+   "2 or 3 times",
+   "7 times or more"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 6816,
+    "t": 227.17,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       783.0,
+       170.0,
+       818.0,
+       509.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 8
+ },
+ {
+  "id": "seq_004_camera_4_visits_1",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_004_camera_4_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 285.6,
+  "path": "data/datasets/chirla/videos/seq_004/camera_4_2023-06-08-12-29-08.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "2 or 3 times",
+   "7 times or more",
+   "4 to 6 times",
+   "once"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 2196,
+    "t": 73.17,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       911.0,
+       133.0,
+       972.0,
+       535.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 3
+ },
+ {
+  "id": "seq_004_camera_4_same_0",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_004_camera_4_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 285.6,
+  "path": "data/datasets/chirla/videos/seq_004/camera_4_2023-06-08-12-29-08.avi",
+  "question": "One person is marked at 2:45 and one at 3:52. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 4972,
+    "t": 165.7,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       861.0,
+       318.0,
+       1027.0,
+       713.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 6989,
+    "t": 232.93,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       793.0,
+       151.0,
+       910.0,
+       614.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 3
+ },
+ {
+  "id": "seq_004_camera_4_same_1",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_004_camera_4_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 285.6,
+  "path": "data/datasets/chirla/videos/seq_004/camera_4_2023-06-08-12-29-08.avi",
+  "question": "One person is marked at 2:46 and one at 3:02. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 5008,
+    "t": 166.9,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       677.0,
+       207.0,
+       852.0,
+       713.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 5472,
+    "t": 182.37,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       838.0,
+       130.0,
+       923.0,
+       518.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 3
+ },
+ {
+  "id": "seq_004_camera_5_leave_0",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_004_camera_5_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 284.4,
+  "path": "data/datasets/chirla/videos/seq_004/camera_5_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 1:43. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "4:32",
+   "3:19",
+   "2:06",
+   "1:56"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 3095,
+    "t": 103.13,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       603.0,
+       160.0,
+       702.0,
+       355.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_004_camera_5_leave_1",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_004_camera_5_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 284.4,
+  "path": "data/datasets/chirla/videos/seq_004/camera_5_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 1:08. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "1:19",
+   "2:38",
+   "1:43",
+   "1:33"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 2050,
+    "t": 68.3,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       559.0,
+       71.0,
+       622.0,
+       260.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 8
+ },
+ {
+  "id": "seq_004_camera_5_return_0",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_004_camera_5_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 284.4,
+  "path": "data/datasets/chirla/videos/seq_004/camera_5_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 1:33 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "3:49",
+   "3:29",
+   "They do not come back",
+   "2:47"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 2799,
+    "t": 93.27,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       523.0,
+       39.0,
+       560.0,
+       124.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 5
+ },
+ {
+  "id": "seq_004_camera_5_return_1",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_004_camera_5_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 284.4,
+  "path": "data/datasets/chirla/videos/seq_004/camera_5_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 0:28 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "0:43",
+   "They do not come back",
+   "2:17",
+   "1:41"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 852,
+    "t": 28.37,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       871.0,
+       540.0,
+       1060.0,
+       720.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 6
+ },
+ {
+  "id": "seq_004_camera_5_visits_0",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_004_camera_5_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 284.4,
+  "path": "data/datasets/chirla/videos/seq_004/camera_5_2023-06-08-12-29-08.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "4 to 6 times",
+   "2 or 3 times",
+   "once",
+   "7 times or more"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 2960,
+    "t": 98.63,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       549.0,
+       71.0,
+       610.0,
+       225.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 5
+ },
+ {
+  "id": "seq_004_camera_5_visits_1",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_004_camera_5_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 284.4,
+  "path": "data/datasets/chirla/videos/seq_004/camera_5_2023-06-08-12-29-08.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "7 times or more",
+   "2 or 3 times",
+   "once",
+   "4 to 6 times"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 5097,
+    "t": 169.87,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       601.0,
+       125.0,
+       695.0,
+       460.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_004_camera_5_same_0",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_004_camera_5_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 284.4,
+  "path": "data/datasets/chirla/videos/seq_004/camera_5_2023-06-08-12-29-08.avi",
+  "question": "One person is marked at 0:23 and one at 1:38. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 719,
+    "t": 23.93,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       599.0,
+       92.0,
+       712.0,
+       446.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 2944,
+    "t": 98.1,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       532.0,
+       58.0,
+       606.0,
+       293.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 5
+ },
+ {
+  "id": "seq_004_camera_5_same_1",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_004_camera_5_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 284.4,
+  "path": "data/datasets/chirla/videos/seq_004/camera_5_2023-06-08-12-29-08.avi",
+  "question": "One person is marked at 2:25 and one at 3:49. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 4359,
+    "t": 145.27,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       580.0,
+       457.0,
+       733.0,
+       715.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 6883,
+    "t": 229.4,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       568.0,
+       119.0,
+       653.0,
+       414.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_004_camera_6_leave_0",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_004_camera_6_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 284.8,
+  "path": "data/datasets/chirla/videos/seq_004/camera_6_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 0:32. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "1:06",
+   "2:16",
+   "1:51",
+   "0:43"
+  ],
+  "answer": 3,
+  "marks": [
+   {
+    "frame": 973,
+    "t": 32.4,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       190.0,
+       427.0,
+       425.0,
+       715.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 6
+ },
+ {
+  "id": "seq_004_camera_6_leave_1",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_004_camera_6_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 284.8,
+  "path": "data/datasets/chirla/videos/seq_004/camera_6_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 1:53. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "2:05",
+   "2:28",
+   "4:25",
+   "2:18"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 3399,
+    "t": 113.27,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       500.0,
+       208.0,
+       627.0,
+       623.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 8
+ },
+ {
+  "id": "seq_004_camera_6_return_0",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_004_camera_6_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 284.8,
+  "path": "data/datasets/chirla/videos/seq_004/camera_6_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 0:34 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "They do not come back",
+   "0:44",
+   "2:13",
+   "0:55"
+  ],
+  "answer": 3,
+  "marks": [
+   {
+    "frame": 1030,
+    "t": 34.3,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       517.0,
+       222.0,
+       688.0,
+       715.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 5
+ },
+ {
+  "id": "seq_004_camera_6_return_1",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_004_camera_6_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 284.8,
+  "path": "data/datasets/chirla/videos/seq_004/camera_6_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 1:16 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "2:15",
+   "1:37",
+   "2:32",
+   "They do not come back"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 2287,
+    "t": 76.2,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       301.0,
+       499.0,
+       527.0,
+       717.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_004_camera_6_visits_0",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_004_camera_6_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 284.8,
+  "path": "data/datasets/chirla/videos/seq_004/camera_6_2023-06-08-12-29-08.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "4 to 6 times",
+   "once",
+   "2 or 3 times",
+   "7 times or more"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 7925,
+    "t": 264.13,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       505.0,
+       186.0,
+       621.0,
+       564.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 8
+ },
+ {
+  "id": "seq_004_camera_6_visits_1",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_004_camera_6_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 284.8,
+  "path": "data/datasets/chirla/videos/seq_004/camera_6_2023-06-08-12-29-08.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "2 or 3 times",
+   "once",
+   "7 times or more",
+   "4 to 6 times"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 2079,
+    "t": 69.27,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       436.0,
+       246.0,
+       589.0,
+       716.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 1
+ },
+ {
+  "id": "seq_004_camera_6_same_0",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_004_camera_6_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 284.8,
+  "path": "data/datasets/chirla/videos/seq_004/camera_6_2023-06-08-12-29-08.avi",
+  "question": "One person is marked at 1:59 and one at 2:28. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 3572,
+    "t": 119.03,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       597.0,
+       121.0,
+       650.0,
+       360.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 4454,
+    "t": 148.43,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       491.0,
+       195.0,
+       591.0,
+       577.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 8
+ },
+ {
+  "id": "seq_004_camera_6_same_1",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_004_camera_6_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 284.8,
+  "path": "data/datasets/chirla/videos/seq_004/camera_6_2023-06-08-12-29-08.avi",
+  "question": "One person is marked at 1:01 and one at 2:03. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 1837,
+    "t": 61.2,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       536.0,
+       100.0,
+       600.0,
+       357.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 3694,
+    "t": 123.1,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       508.0,
+       166.0,
+       606.0,
+       494.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 5
+ },
+ {
+  "id": "seq_004_camera_7_leave_0",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_004_camera_7_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 285.6,
+  "path": "data/datasets/chirla/videos/seq_004/camera_7_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 0:43. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "2:28",
+   "1:05",
+   "1:16",
+   "0:55"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 1301,
+    "t": 43.33,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       527.0,
+       67.0,
+       556.0,
+       231.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 5
+ },
+ {
+  "id": "seq_004_camera_7_leave_1",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_004_camera_7_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 285.6,
+  "path": "data/datasets/chirla/videos/seq_004/camera_7_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 2:10. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "2:20",
+   "2:30",
+   "4:23",
+   "2:49"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 3906,
+    "t": 130.17,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       592.0,
+       110.0,
+       674.0,
+       399.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 8
+ },
+ {
+  "id": "seq_004_camera_7_return_0",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_004_camera_7_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 285.6,
+  "path": "data/datasets/chirla/videos/seq_004/camera_7_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 1:35 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "2:07",
+   "They do not come back",
+   "2:39",
+   "4:20"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 2852,
+    "t": 95.03,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       934.0,
+       422.0,
+       1080.0,
+       714.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 1
+ },
+ {
+  "id": "seq_004_camera_7_return_1",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_004_camera_7_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 285.6,
+  "path": "data/datasets/chirla/videos/seq_004/camera_7_2023-06-08-12-29-08.avi",
+  "question": "The marked person is in view at 1:54 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "4:20",
+   "They do not come back",
+   "4:33",
+   "4:45"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 3421,
+    "t": 114.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       202.0,
+       315.0,
+       417.0,
+       713.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 6
+ },
+ {
+  "id": "seq_004_camera_7_visits_0",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_004_camera_7_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 285.6,
+  "path": "data/datasets/chirla/videos/seq_004/camera_7_2023-06-08-12-29-08.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "4 to 6 times",
+   "7 times or more",
+   "once",
+   "2 or 3 times"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 3550,
+    "t": 118.3,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       605.0,
+       121.0,
+       696.0,
+       405.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 4
+ },
+ {
+  "id": "seq_004_camera_7_visits_1",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_004_camera_7_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 285.6,
+  "path": "data/datasets/chirla/videos/seq_004/camera_7_2023-06-08-12-29-08.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "2 or 3 times",
+   "4 to 6 times",
+   "7 times or more",
+   "once"
+  ],
+  "answer": 3,
+  "marks": [
+   {
+    "frame": 4237,
+    "t": 141.2,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       613.0,
+       112.0,
+       689.0,
+       257.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 3
+ },
+ {
+  "id": "seq_004_camera_7_same_0",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_004_camera_7_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 285.6,
+  "path": "data/datasets/chirla/videos/seq_004/camera_7_2023-06-08-12-29-08.avi",
+  "question": "One person is marked at 2:08 and one at 4:35. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 3864,
+    "t": 128.77,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       538.0,
+       89.0,
+       592.0,
+       265.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 8257,
+    "t": 275.2,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       615.0,
+       216.0,
+       728.0,
+       570.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 8
+ },
+ {
+  "id": "seq_004_camera_7_same_1",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_004_camera_7_2023-06-08-12-29-08",
+  "group": "seq_004",
+  "duration": 285.6,
+  "path": "data/datasets/chirla/videos/seq_004/camera_7_2023-06-08-12-29-08.avi",
+  "question": "One person is marked at 1:14 and one at 2:17. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 2222,
+    "t": 74.03,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       526.0,
+       79.0,
+       593.0,
+       249.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 4119,
+    "t": 137.27,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       600.0,
+       84.0,
+       698.0,
+       384.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 1
+ },
+ {
+  "id": "seq_026_camera_1_leave_0",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_026_camera_1_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_1_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 0:04. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "0:34",
+   "0:54",
+   "0:24",
+   "0:14"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 124,
+    "t": 4.1,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       461.0,
+       277.0,
+       553.0,
+       545.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 14
+ },
+ {
+  "id": "seq_026_camera_1_leave_1",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_026_camera_1_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_1_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 3:12. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "3:55",
+   "3:43",
+   "3:33",
+   "3:23"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 5781,
+    "t": 192.67,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       385.0,
+       36.0,
+       443.0,
+       219.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 2
+ },
+ {
+  "id": "seq_026_camera_1_return_0",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_026_camera_1_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_1_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 1:41 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "2:17",
+   "2:04",
+   "They do not come back",
+   "3:09"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 3056,
+    "t": 101.83,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       372.0,
+       39.0,
+       394.0,
+       172.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 2
+ },
+ {
+  "id": "seq_026_camera_1_return_1",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_026_camera_1_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_1_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 1:21 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "2:17",
+   "2:00",
+   "They do not come back",
+   "1:46"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 2456,
+    "t": 81.83,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       318.0,
+       51.0,
+       388.0,
+       292.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 3
+ },
+ {
+  "id": "seq_026_camera_1_visits_0",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_026_camera_1_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_1_2023-12-05-12-12-13.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "2 or 3 times",
+   "7 times or more",
+   "once",
+   "4 to 6 times"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 2468,
+    "t": 82.23,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       12.0,
+       613.0,
+       150.0,
+       719.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 1
+ },
+ {
+  "id": "seq_026_camera_1_visits_1",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_026_camera_1_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_1_2023-12-05-12-12-13.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "once",
+   "2 or 3 times",
+   "7 times or more",
+   "4 to 6 times"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 2722,
+    "t": 90.7,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       391.0,
+       37.0,
+       443.0,
+       178.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 10
+ },
+ {
+  "id": "seq_026_camera_1_same_0",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_026_camera_1_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_1_2023-12-05-12-12-13.avi",
+  "question": "One person is marked at 1:56 and one at 3:18. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 3499,
+    "t": 116.6,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       281.0,
+       258.0,
+       464.0,
+       714.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 5950,
+    "t": 198.3,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       381.0,
+       64.0,
+       460.0,
+       348.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 11
+ },
+ {
+  "id": "seq_026_camera_1_same_1",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_026_camera_1_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_1_2023-12-05-12-12-13.avi",
+  "question": "One person is marked at 2:27 and one at 4:09. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 4411,
+    "t": 147.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       268.0,
+       332.0,
+       442.0,
+       714.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 7490,
+    "t": 249.63,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       364.0,
+       38.0,
+       417.0,
+       256.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_026_camera_2_leave_0",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_026_camera_2_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_2_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 3:14. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "3:55",
+   "4:10",
+   "3:44",
+   "3:25"
+  ],
+  "answer": 3,
+  "marks": [
+   {
+    "frame": 5841,
+    "t": 194.67,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       30.0,
+       201.0,
+       170.0,
+       500.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 11
+ },
+ {
+  "id": "seq_026_camera_2_leave_1",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_026_camera_2_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_2_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 3:09. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "4:13",
+   "3:21",
+   "3:36",
+   "3:55"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 5697,
+    "t": 189.87,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       171.0,
+       162.0,
+       302.0,
+       504.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_026_camera_2_return_0",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_026_camera_2_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_2_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 3:18 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "3:58",
+   "3:46",
+   "4:15",
+   "They do not come back"
+  ],
+  "answer": 3,
+  "marks": [
+   {
+    "frame": 5950,
+    "t": 198.3,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       1.0,
+       384.0,
+       161.0,
+       714.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 11
+ },
+ {
+  "id": "seq_026_camera_2_return_1",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_026_camera_2_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_2_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 0:35 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "0:51",
+   "They do not come back",
+   "1:28",
+   "3:08"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 1074,
+    "t": 35.77,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       263.0,
+       55.0,
+       333.0,
+       282.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 10
+ },
+ {
+  "id": "seq_026_camera_2_visits_0",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_026_camera_2_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_2_2023-12-05-12-12-13.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "once",
+   "2 or 3 times",
+   "7 times or more",
+   "4 to 6 times"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 1146,
+    "t": 38.17,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       673.0,
+       96.0,
+       844.0,
+       525.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 5
+ },
+ {
+  "id": "seq_026_camera_2_visits_1",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_026_camera_2_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_2_2023-12-05-12-12-13.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "4 to 6 times",
+   "7 times or more",
+   "once",
+   "2 or 3 times"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 1314,
+    "t": 43.77,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       581.0,
+       181.0,
+       712.0,
+       579.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 6
+ },
+ {
+  "id": "seq_026_camera_2_same_0",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_026_camera_2_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_2_2023-12-05-12-12-13.avi",
+  "question": "One person is marked at 3:12 and one at 3:46. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 5761,
+    "t": 192.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       223.0,
+       116.0,
+       333.0,
+       420.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 6804,
+    "t": 226.77,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       429.0,
+       223.0,
+       575.0,
+       514.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 2
+ },
+ {
+  "id": "seq_026_camera_2_same_1",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_026_camera_2_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_2_2023-12-05-12-12-13.avi",
+  "question": "One person is marked at 1:02 and one at 2:00. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 1863,
+    "t": 62.07,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       274.0,
+       54.0,
+       344.0,
+       300.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 3620,
+    "t": 120.63,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       277.0,
+       76.0,
+       347.0,
+       374.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 10
+ },
+ {
+  "id": "seq_026_camera_3_leave_0",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_026_camera_3_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_3_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 2:32. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "3:05",
+   "2:53",
+   "3:23",
+   "3:40"
+  ],
+  "answer": 3,
+  "marks": [
+   {
+    "frame": 4581,
+    "t": 152.67,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       376.0,
+       409.0,
+       601.0,
+       711.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 5
+ },
+ {
+  "id": "seq_026_camera_3_leave_1",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_026_camera_3_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_3_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 1:22. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "3:59",
+   "2:00",
+   "1:33",
+   "1:49"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 2486,
+    "t": 82.83,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       403.0,
+       451.0,
+       668.0,
+       714.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 5
+ },
+ {
+  "id": "seq_026_camera_3_return_0",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_026_camera_3_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_3_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 2:56 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "3:13",
+   "3:46",
+   "3:28",
+   "They do not come back"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 5281,
+    "t": 176.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       723.0,
+       193.0,
+       851.0,
+       628.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 9
+ },
+ {
+  "id": "seq_026_camera_3_return_1",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_026_camera_3_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_3_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 3:30 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "3:36",
+   "3:46",
+   "They do not come back",
+   "4:00"
+  ],
+  "answer": 3,
+  "marks": [
+   {
+    "frame": 6306,
+    "t": 210.17,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       892.0,
+       247.0,
+       1040.0,
+       574.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_026_camera_3_visits_0",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_026_camera_3_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_3_2023-12-05-12-12-13.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "once",
+   "2 or 3 times",
+   "7 times or more",
+   "4 to 6 times"
+  ],
+  "answer": 3,
+  "marks": [
+   {
+    "frame": 4127,
+    "t": 137.53,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       828.0,
+       220.0,
+       977.0,
+       623.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_026_camera_3_visits_1",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_026_camera_3_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_3_2023-12-05-12-12-13.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "7 times or more",
+   "2 or 3 times",
+   "once",
+   "4 to 6 times"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 1063,
+    "t": 35.4,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       704.0,
+       201.0,
+       770.0,
+       303.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 3
+ },
+ {
+  "id": "seq_026_camera_3_same_0",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_026_camera_3_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_3_2023-12-05-12-12-13.avi",
+  "question": "One person is marked at 2:09 and one at 3:17. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 3883,
+    "t": 129.4,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       769.0,
+       238.0,
+       949.0,
+       664.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 5922,
+    "t": 197.37,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       526.0,
+       184.0,
+       683.0,
+       570.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 11
+ },
+ {
+  "id": "seq_026_camera_3_same_1",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_026_camera_3_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.5,
+  "path": "data/datasets/chirla/videos/seq_026/camera_3_2023-12-05-12-12-13.avi",
+  "question": "One person is marked at 0:00 and one at 2:05. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 21,
+    "t": 0.67,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       244.0,
+       316.0,
+       301.0,
+       414.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 3780,
+    "t": 125.97,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       911.0,
+       295.0,
+       1080.0,
+       708.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 10
+ },
+ {
+  "id": "seq_026_camera_4_leave_0",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_026_camera_4_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.4,
+  "path": "data/datasets/chirla/videos/seq_026/camera_4_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 1:17. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "2:16",
+   "1:41",
+   "2:41",
+   "1:27"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 2328,
+    "t": 77.57,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       782.0,
+       119.0,
+       850.0,
+       516.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 2
+ },
+ {
+  "id": "seq_026_camera_4_leave_1",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_026_camera_4_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.4,
+  "path": "data/datasets/chirla/videos/seq_026/camera_4_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 3:11. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "3:35",
+   "3:23",
+   "4:09",
+   "3:54"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 5750,
+    "t": 191.63,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       479.0,
+       164.0,
+       730.0,
+       711.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 10
+ },
+ {
+  "id": "seq_026_camera_4_return_0",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_026_camera_4_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.4,
+  "path": "data/datasets/chirla/videos/seq_026/camera_4_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 3:09 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "3:31",
+   "4:16",
+   "They do not come back",
+   "4:05"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 5692,
+    "t": 189.7,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       782.0,
+       114.0,
+       811.0,
+       470.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 3
+ },
+ {
+  "id": "seq_026_camera_4_return_1",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_026_camera_4_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.4,
+  "path": "data/datasets/chirla/videos/seq_026/camera_4_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 0:56 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "2:35",
+   "They do not come back",
+   "3:31",
+   "1:37"
+  ],
+  "answer": 3,
+  "marks": [
+   {
+    "frame": 1697,
+    "t": 56.53,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       825.0,
+       121.0,
+       935.0,
+       573.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 3
+ },
+ {
+  "id": "seq_026_camera_4_visits_0",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_026_camera_4_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.4,
+  "path": "data/datasets/chirla/videos/seq_026/camera_4_2023-12-05-12-12-13.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "2 or 3 times",
+   "4 to 6 times",
+   "7 times or more",
+   "once"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 7425,
+    "t": 247.47,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       522.0,
+       265.0,
+       749.0,
+       714.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_026_camera_4_visits_1",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_026_camera_4_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.4,
+  "path": "data/datasets/chirla/videos/seq_026/camera_4_2023-12-05-12-12-13.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "4 to 6 times",
+   "2 or 3 times",
+   "7 times or more",
+   "once"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 2826,
+    "t": 94.17,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       545.0,
+       180.0,
+       780.0,
+       712.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 14
+ },
+ {
+  "id": "seq_026_camera_4_same_0",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_026_camera_4_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.4,
+  "path": "data/datasets/chirla/videos/seq_026/camera_4_2023-12-05-12-12-13.avi",
+  "question": "One person is marked at 2:37 and one at 3:09. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 4723,
+    "t": 157.4,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       860.0,
+       115.0,
+       918.0,
+       270.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 5691,
+    "t": 189.67,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       780.0,
+       114.0,
+       808.0,
+       470.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 3
+ },
+ {
+  "id": "seq_026_camera_4_same_1",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_026_camera_4_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.4,
+  "path": "data/datasets/chirla/videos/seq_026/camera_4_2023-12-05-12-12-13.avi",
+  "question": "One person is marked at 3:42 and one at 4:17. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 6673,
+    "t": 222.4,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       784.0,
+       95.0,
+       929.0,
+       495.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 7736,
+    "t": 257.83,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       539.0,
+       313.0,
+       749.0,
+       712.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 10
+ },
+ {
+  "id": "seq_026_camera_5_leave_0",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_026_camera_5_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.4,
+  "path": "data/datasets/chirla/videos/seq_026/camera_5_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 1:00. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "2:18",
+   "1:32",
+   "3:10",
+   "1:15"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 1802,
+    "t": 60.03,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       516.0,
+       63.0,
+       550.0,
+       183.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 2
+ },
+ {
+  "id": "seq_026_camera_5_leave_1",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_026_camera_5_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.4,
+  "path": "data/datasets/chirla/videos/seq_026/camera_5_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 2:08. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "3:10",
+   "2:18",
+   "2:36",
+   "3:45"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 3858,
+    "t": 128.57,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       608.0,
+       166.0,
+       736.0,
+       555.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 9
+ },
+ {
+  "id": "seq_026_camera_5_return_0",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_026_camera_5_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.4,
+  "path": "data/datasets/chirla/videos/seq_026/camera_5_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 0:55 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "1:34",
+   "1:15",
+   "They do not come back",
+   "1:01"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 1672,
+    "t": 55.7,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       525.0,
+       137.0,
+       598.0,
+       444.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 3
+ },
+ {
+  "id": "seq_026_camera_5_return_1",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_026_camera_5_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.4,
+  "path": "data/datasets/chirla/videos/seq_026/camera_5_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 2:19 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "They do not come back",
+   "2:30",
+   "3:22",
+   "2:56"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 4185,
+    "t": 139.47,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       743.0,
+       254.0,
+       903.0,
+       715.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 10
+ },
+ {
+  "id": "seq_026_camera_5_visits_0",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_026_camera_5_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.4,
+  "path": "data/datasets/chirla/videos/seq_026/camera_5_2023-12-05-12-12-13.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "once",
+   "2 or 3 times",
+   "7 times or more",
+   "4 to 6 times"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 3043,
+    "t": 101.4,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       571.0,
+       228.0,
+       734.0,
+       693.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_026_camera_5_visits_1",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_026_camera_5_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.4,
+  "path": "data/datasets/chirla/videos/seq_026/camera_5_2023-12-05-12-12-13.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "4 to 6 times",
+   "2 or 3 times",
+   "once",
+   "7 times or more"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 2340,
+    "t": 77.97,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       588.0,
+       216.0,
+       681.0,
+       648.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 3
+ },
+ {
+  "id": "seq_026_camera_5_same_0",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_026_camera_5_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.4,
+  "path": "data/datasets/chirla/videos/seq_026/camera_5_2023-12-05-12-12-13.avi",
+  "question": "One person is marked at 0:43 and one at 3:08. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 1308,
+    "t": 43.57,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       513.0,
+       77.0,
+       562.0,
+       239.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 5645,
+    "t": 188.13,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       577.0,
+       155.0,
+       670.0,
+       503.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 2
+ },
+ {
+  "id": "seq_026_camera_5_same_1",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_026_camera_5_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.4,
+  "path": "data/datasets/chirla/videos/seq_026/camera_5_2023-12-05-12-12-13.avi",
+  "question": "One person is marked at 2:34 and one at 3:37. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 4625,
+    "t": 154.13,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       559.0,
+       94.0,
+       626.0,
+       309.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 6525,
+    "t": 217.47,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       709.0,
+       453.0,
+       936.0,
+       715.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 9
+ },
+ {
+  "id": "seq_026_camera_6_leave_0",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_026_camera_6_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 257.8,
+  "path": "data/datasets/chirla/videos/seq_026/camera_6_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 0:20. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "0:45",
+   "0:31",
+   "3:32",
+   "2:14"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 628,
+    "t": 20.9,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       442.0,
+       192.0,
+       597.0,
+       643.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 10
+ },
+ {
+  "id": "seq_026_camera_6_leave_1",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_026_camera_6_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 257.8,
+  "path": "data/datasets/chirla/videos/seq_026/camera_6_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 1:02. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "1:57",
+   "3:26",
+   "1:13",
+   "2:32"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 1861,
+    "t": 62.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       223.0,
+       596.0,
+       435.0,
+       716.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 3
+ },
+ {
+  "id": "seq_026_camera_6_return_0",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_026_camera_6_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 257.8,
+  "path": "data/datasets/chirla/videos/seq_026/camera_6_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 2:12 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "3:29",
+   "They do not come back",
+   "4:13",
+   "2:25"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 3978,
+    "t": 132.57,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       468.0,
+       243.0,
+       596.0,
+       697.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 2
+ },
+ {
+  "id": "seq_026_camera_6_return_1",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_026_camera_6_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 257.8,
+  "path": "data/datasets/chirla/videos/seq_026/camera_6_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 1:39 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "2:25",
+   "3:59",
+   "2:11",
+   "They do not come back"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 2996,
+    "t": 99.83,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       578.0,
+       216.0,
+       702.0,
+       649.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 10
+ },
+ {
+  "id": "seq_026_camera_6_visits_0",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_026_camera_6_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 257.8,
+  "path": "data/datasets/chirla/videos/seq_026/camera_6_2023-12-05-12-12-13.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "7 times or more",
+   "2 or 3 times",
+   "4 to 6 times",
+   "once"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 2018,
+    "t": 67.23,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       592.0,
+       135.0,
+       643.0,
+       312.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 3
+ },
+ {
+  "id": "seq_026_camera_6_visits_1",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_026_camera_6_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 257.8,
+  "path": "data/datasets/chirla/videos/seq_026/camera_6_2023-12-05-12-12-13.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "7 times or more",
+   "2 or 3 times",
+   "once",
+   "4 to 6 times"
+  ],
+  "answer": 3,
+  "marks": [
+   {
+    "frame": 7459,
+    "t": 248.6,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       523.0,
+       169.0,
+       683.0,
+       583.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 10
+ },
+ {
+  "id": "seq_026_camera_6_same_0",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_026_camera_6_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 257.8,
+  "path": "data/datasets/chirla/videos/seq_026/camera_6_2023-12-05-12-12-13.avi",
+  "question": "One person is marked at 0:29 and one at 1:40. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 884,
+    "t": 29.43,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       503.0,
+       240.0,
+       672.0,
+       716.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 3009,
+    "t": 100.27,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       564.0,
+       175.0,
+       687.0,
+       579.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 10
+ },
+ {
+  "id": "seq_026_camera_6_same_1",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_026_camera_6_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 257.8,
+  "path": "data/datasets/chirla/videos/seq_026/camera_6_2023-12-05-12-12-13.avi",
+  "question": "One person is marked at 1:06 and one at 2:16. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 2001,
+    "t": 66.67,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       593.0,
+       189.0,
+       693.0,
+       561.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 4105,
+    "t": 136.8,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       559.0,
+       211.0,
+       682.0,
+       615.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 9
+ },
+ {
+  "id": "seq_026_camera_7_leave_0",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_026_camera_7_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.0,
+  "path": "data/datasets/chirla/videos/seq_026/camera_7_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 1:50. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "4:08",
+   "2:10",
+   "2:26",
+   "3:53"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 3329,
+    "t": 110.93,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       522.0,
+       210.0,
+       655.0,
+       618.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 7
+ },
+ {
+  "id": "seq_026_camera_7_leave_1",
+  "dataset": "chirla",
+  "kind": "leave",
+  "video": "seq_026_camera_7_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.0,
+  "path": "data/datasets/chirla/videos/seq_026/camera_7_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 1:44. When after that do they first go out of view for more than 5 seconds?",
+  "options": [
+   "4:08",
+   "2:10",
+   "1:54",
+   "2:29"
+  ],
+  "answer": 2,
+  "marks": [
+   {
+    "frame": 3127,
+    "t": 104.2,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       524.0,
+       64.0,
+       542.0,
+       166.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 14
+ },
+ {
+  "id": "seq_026_camera_7_return_0",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_026_camera_7_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.0,
+  "path": "data/datasets/chirla/videos/seq_026/camera_7_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 2:24 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "4:02",
+   "3:32",
+   "3:20",
+   "They do not come back"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 4334,
+    "t": 144.43,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       583.0,
+       101.0,
+       654.0,
+       362.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 11
+ },
+ {
+  "id": "seq_026_camera_7_return_1",
+  "dataset": "chirla",
+  "kind": "return",
+  "video": "seq_026_camera_7_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.0,
+  "path": "data/datasets/chirla/videos/seq_026/camera_7_2023-12-05-12-12-13.avi",
+  "question": "The marked person is in view at 1:33 and later goes out of view for more than 5 seconds. When do they first come back into view after that?",
+  "options": [
+   "3:50",
+   "4:02",
+   "They do not come back",
+   "3:32"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 2812,
+    "t": 93.7,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       640.0,
+       110.0,
+       717.0,
+       401.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 9
+ },
+ {
+  "id": "seq_026_camera_7_visits_0",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_026_camera_7_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.0,
+  "path": "data/datasets/chirla/videos/seq_026/camera_7_2023-12-05-12-12-13.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "2 or 3 times",
+   "once",
+   "7 times or more",
+   "4 to 6 times"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 3681,
+    "t": 122.67,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       587.0,
+       93.0,
+       649.0,
+       350.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 2
+ },
+ {
+  "id": "seq_026_camera_7_visits_1",
+  "dataset": "chirla",
+  "kind": "visits",
+  "video": "seq_026_camera_7_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.0,
+  "path": "data/datasets/chirla/videos/seq_026/camera_7_2023-12-05-12-12-13.avi",
+  "question": "How many separate times is the marked person in view during the whole video? Count a new time only when they were away for more than 5 seconds.",
+  "options": [
+   "once",
+   "4 to 6 times",
+   "2 or 3 times",
+   "7 times or more"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 3156,
+    "t": 105.17,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       597.0,
+       81.0,
+       672.0,
+       360.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 14
+ },
+ {
+  "id": "seq_026_camera_7_same_0",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_026_camera_7_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.0,
+  "path": "data/datasets/chirla/videos/seq_026/camera_7_2023-12-05-12-12-13.avi",
+  "question": "One person is marked at 1:10 and one at 4:11. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 0,
+  "marks": [
+   {
+    "frame": 2128,
+    "t": 70.9,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       533.0,
+       90.0,
+       648.0,
+       350.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 7555,
+    "t": 251.8,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       682.0,
+       108.0,
+       757.0,
+       395.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 9
+ },
+ {
+  "id": "seq_026_camera_7_same_1",
+  "dataset": "chirla",
+  "kind": "same",
+  "video": "seq_026_camera_7_2023-12-05-12-12-13",
+  "group": "seq_026",
+  "duration": 258.0,
+  "path": "data/datasets/chirla/videos/seq_026/camera_7_2023-12-05-12-12-13.avi",
+  "question": "One person is marked at 1:12 and one at 2:00. Is it the same person?",
+  "options": [
+   "Yes",
+   "No"
+  ],
+  "answer": 1,
+  "marks": [
+   {
+    "frame": 2163,
+    "t": 72.07,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       557.0,
+       97.0,
+       676.0,
+       370.0
+      ]
+     }
+    ]
+   },
+   {
+    "frame": 3613,
+    "t": 120.4,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       624.0,
+       227.0,
+       768.0,
+       712.0
+      ]
+     }
+    ]
+   }
+  ],
+  "person": 9
+ },
+ {
+  "id": "bus.G331_what_0",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 1:26. What does this person do at about 1:48?",
+  "options": [
+   "uses a phone in the hand",
+   "sits down",
+   "talks on a phone",
+   "reads a document"
+  ],
+  "answer": 0,
+  "person": "0:27",
+  "window": [
+   98.5,
+   118.6
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 86.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       642.7,
+       38.7,
+       718.0,
+       228.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_1",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 5:03. What does this person do at about 5:34?",
+  "options": [
+   "comes in through a door",
+   "reads a document",
+   "sits down",
+   "talks on a phone"
+  ],
+  "answer": 2,
+  "person": "1:7",
+  "window": [
+   334.13,
+   335.77
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 303.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       696.7,
+       54.7,
+       755.3,
+       196.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_2",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 5:19. What does this person do at about 5:35?",
+  "options": [
+   "uses a phone in the hand",
+   "puts down an object",
+   "sits down",
+   "picks up an object"
+  ],
+  "answer": 2,
+  "person": "1:8",
+  "window": [
+   334.33,
+   335.77
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 319.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       733.3,
+       88.0,
+       805.3,
+       290.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_3",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 6:56. What does this person do at about 7:09?",
+  "options": [
+   "stands up",
+   "reads a document",
+   "comes in through a door",
+   "sits down"
+  ],
+  "answer": 0,
+  "person": "1:47",
+  "window": [
+   428.57,
+   429.5
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 416.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       496.0,
+       150.0,
+       600.0,
+       286.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_4",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 10:27. What does this person do at about 10:07?",
+  "options": [
+   "reads a document",
+   "uses a phone in the hand",
+   "puts down an object",
+   "sits down"
+  ],
+  "answer": 1,
+  "person": "2:58",
+  "window": [
+   605.83,
+   609.0
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 627.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       624.7,
+       108.7,
+       708.0,
+       250.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_5",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 12:01. What does this person do at about 11:41?",
+  "options": [
+   "goes out through a door",
+   "reads a document",
+   "uses a phone in the hand",
+   "sits down"
+  ],
+  "answer": 2,
+  "person": "2:62",
+  "window": [
+   695.83,
+   706.33
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 721.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       629.3,
+       110.0,
+       708.7,
+       248.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_6",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 17:17. What does this person do at about 17:37?",
+  "options": [
+   "uses a phone in the hand",
+   "reads a document",
+   "sits down",
+   "talks on a phone"
+  ],
+  "answer": 1,
+  "person": "3:79",
+  "window": [
+   1055.2,
+   1060.47
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1037.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       635.3,
+       106.0,
+       706.7,
+       248.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_7",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 15:26. What does this person do at about 15:12?",
+  "options": [
+   "reads a document",
+   "uses a phone in the hand",
+   "sits down",
+   "puts down an object"
+  ],
+  "answer": 2,
+  "person": "3:73",
+  "window": [
+   912.0,
+   913.2
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 926.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       581.3,
+       103.3,
+       656.7,
+       242.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_8",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 17:02. What does this person do at about 16:47?",
+  "options": [
+   "uses a phone in the hand",
+   "sits down",
+   "puts down an object",
+   "talks on a phone"
+  ],
+  "answer": 1,
+  "person": "3:57",
+  "window": [
+   1006.67,
+   1008.37
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1022.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       596.0,
+       107.3,
+       665.3,
+       245.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_9",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 17:14. What does this person do at about 17:27?",
+  "options": [
+   "talks on a phone",
+   "sits down",
+   "uses a phone in the hand",
+   "reads a document"
+  ],
+  "answer": 1,
+  "person": "3:68",
+  "window": [
+   1046.67,
+   1047.9
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1034.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       670.7,
+       80.0,
+       752.0,
+       266.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_10",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 15:25. What does this person do at about 15:37?",
+  "options": [
+   "picks up an object",
+   "puts down an object",
+   "sits down",
+   "stands up"
+  ],
+  "answer": 3,
+  "person": "3:73",
+  "window": [
+   936.53,
+   937.83
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 925.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       580.7,
+       103.3,
+       655.3,
+       243.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_11",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 16:50. What does this person do at about 17:12?",
+  "options": [
+   "comes in through a door",
+   "stands up",
+   "talks on a phone",
+   "picks up an object"
+  ],
+  "answer": 1,
+  "person": "3:57",
+  "window": [
+   1031.53,
+   1032.5
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1010.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       596.7,
+       105.3,
+       666.0,
+       244.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_12",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 15:55. What does this person do at about 16:22?",
+  "options": [
+   "comes in through a door",
+   "puts down an object",
+   "uses a phone in the hand",
+   "stands up"
+  ],
+  "answer": 3,
+  "person": "3:77",
+  "window": [
+   981.67,
+   982.63
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 955.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       625.3,
+       104.7,
+       704.7,
+       244.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_13",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 16:17. What does this person do at about 15:29?",
+  "options": [
+   "picks up an object",
+   "talks to another person",
+   "talks on a phone",
+   "puts down an object"
+  ],
+  "answer": 1,
+  "person": "3:73",
+  "window": [
+   910.7,
+   948.9
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 977.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       498.7,
+       82.7,
+       572.0,
+       250.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_14",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 15:33. What does this person do at about 16:07?",
+  "options": [
+   "goes out through a door",
+   "sits down",
+   "talks to another person",
+   "reads a document"
+  ],
+  "answer": 2,
+  "person": "3:73",
+  "window": [
+   952.5,
+   982.73
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 933.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       570.7,
+       102.0,
+       651.3,
+       242.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_15",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 15:24. What does this person do at about 15:50?",
+  "options": [
+   "puts down an object",
+   "talks on a phone",
+   "reads a document",
+   "uses a phone in the hand"
+  ],
+  "answer": 3,
+  "person": "3:73",
+  "window": [
+   945.83,
+   955.17
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 924.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       581.3,
+       105.3,
+       654.0,
+       243.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_16",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 17:25. What does this person do at about 17:53?",
+  "options": [
+   "goes out through a door",
+   "sits down",
+   "uses a phone in the hand",
+   "talks on a phone"
+  ],
+  "answer": 2,
+  "person": "3:68",
+  "window": [
+   1072.57,
+   1074.9
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1045.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       566.7,
+       76.7,
+       640.0,
+       249.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_17",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 17:44. What does this person do at about 17:59?",
+  "options": [
+   "puts down an object",
+   "reads a document",
+   "uses a phone in the hand",
+   "stands up"
+  ],
+  "answer": 2,
+  "person": "3:68",
+  "window": [
+   1078.53,
+   1080.57
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1064.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       596.7,
+       105.3,
+       668.7,
+       243.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_18",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 18:33. What does this person do at about 18:20?",
+  "options": [
+   "stands up",
+   "uses a phone in the hand",
+   "comes in through a door",
+   "talks on a phone"
+  ],
+  "answer": 1,
+  "person": "3:70",
+  "window": [
+   1098.27,
+   1102.57
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1113.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       594.0,
+       104.0,
+       671.3,
+       236.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_19",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 23:24. What does this person do at about 23:10?",
+  "options": [
+   "picks up an object",
+   "sits down",
+   "stands up",
+   "comes in through a door"
+  ],
+  "answer": 2,
+  "person": "4:104",
+  "window": [
+   1389.77,
+   1390.93
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1404.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       301.3,
+       112.0,
+       388.0,
+       299.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_20",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 24:41. What does this person do at about 24:17?",
+  "options": [
+   "goes out through a door",
+   "uses a phone in the hand",
+   "talks on a phone",
+   "picks up an object"
+  ],
+  "answer": 1,
+  "person": "4:148",
+  "window": [
+   1445.83,
+   1469.13
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1481.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       599.3,
+       105.3,
+       670.7,
+       242.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_21",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 24:20. What does this person do at about 24:34?",
+  "options": [
+   "stands up",
+   "uses a phone in the hand",
+   "goes out through a door",
+   "comes in through a door"
+  ],
+  "answer": 1,
+  "person": "4:148",
+  "window": [
+   1471.5,
+   1476.6
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1460.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       596.0,
+       107.3,
+       670.0,
+       234.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_22",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 24:47. What does this person do at about 24:01?",
+  "options": [
+   "uses a phone in the hand",
+   "goes out through a door",
+   "reads a document",
+   "talks on a phone"
+  ],
+  "answer": 0,
+  "person": "4:149",
+  "window": [
+   1435.27,
+   1447.6
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1487.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       636.0,
+       111.3,
+       706.0,
+       248.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_23",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 24:02. What does this person do at about 24:41?",
+  "options": [
+   "picks up an object",
+   "reads a document",
+   "uses a phone in the hand",
+   "sits down"
+  ],
+  "answer": 2,
+  "person": "4:149",
+  "window": [
+   1479.37,
+   1484.53
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1442.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       631.3,
+       112.0,
+       708.0,
+       250.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_24",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 25:26. What does this person do at about 25:53?",
+  "options": [
+   "sits down",
+   "stands up",
+   "talks on a phone",
+   "comes in through a door"
+  ],
+  "answer": 1,
+  "person": "5:99",
+  "window": [
+   1552.7,
+   1553.67
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1526.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       599.3,
+       104.0,
+       676.7,
+       237.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_25",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 25:22. What does this person do at about 25:54?",
+  "options": [
+   "reads a document",
+   "talks on a phone",
+   "stands up",
+   "picks up an object"
+  ],
+  "answer": 2,
+  "person": "5:93",
+  "window": [
+   1553.57,
+   1554.5
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1522.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       630.7,
+       109.3,
+       707.3,
+       248.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_26",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 26:06. What does this person do at about 25:14?",
+  "options": [
+   "uses a phone in the hand",
+   "comes in through a door",
+   "puts down an object",
+   "talks on a phone"
+  ],
+  "answer": 0,
+  "person": "5:99",
+  "window": [
+   1507.63,
+   1520.87
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1566.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       667.3,
+       49.3,
+       728.0,
+       202.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_27",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 25:05. What does this person do at about 25:32?",
+  "options": [
+   "picks up an object",
+   "comes in through a door",
+   "talks on a phone",
+   "uses a phone in the hand"
+  ],
+  "answer": 3,
+  "person": "5:93",
+  "window": [
+   1525.67,
+   1538.57
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1505.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       632.0,
+       111.3,
+       708.7,
+       250.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_28",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 25:55. What does this person do at about 26:07?",
+  "options": [
+   "comes in through a door",
+   "uses a phone in the hand",
+   "sits down",
+   "talks on a phone"
+  ],
+  "answer": 1,
+  "person": "5:122",
+  "window": [
+   1566.8,
+   1568.7
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1555.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       922.0,
+       154.7,
+       1008.0,
+       315.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_29",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 26:01. What does this person do at about 26:24?",
+  "options": [
+   "reads a document",
+   "sits down",
+   "uses a phone in the hand",
+   "comes in through a door"
+  ],
+  "answer": 2,
+  "person": "5:122",
+  "window": [
+   1576.27,
+   1593.47
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1561.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       923.3,
+       156.0,
+       1009.3,
+       316.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_30",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 26:06. What does this person do at about 26:46?",
+  "options": [
+   "uses a phone in the hand",
+   "comes in through a door",
+   "goes out through a door",
+   "stands up"
+  ],
+  "answer": 0,
+  "person": "5:122",
+  "window": [
+   1600.17,
+   1612.47
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1566.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       922.7,
+       154.0,
+       1008.7,
+       314.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_31",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 25:53. What does this person do at about 27:01?",
+  "options": [
+   "sits down",
+   "reads a document",
+   "uses a phone in the hand",
+   "puts down an object"
+  ],
+  "answer": 2,
+  "person": "5:122",
+  "window": [
+   1614.7,
+   1628.33
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1553.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       921.3,
+       154.7,
+       1007.3,
+       315.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G331_what_32",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G331",
+  "group": "bus.G331",
+  "duration": 1801.6,
+  "path": "data/datasets/meva_demo/meva_bus.G331.30min.mp4",
+  "question": "One person is marked at 26:09. What does this person do at about 27:27?",
+  "options": [
+   "uses a phone in the hand",
+   "puts down an object",
+   "talks on a phone",
+   "comes in through a door"
+  ],
+  "answer": 0,
+  "person": "5:122",
+  "window": [
+   1631.27,
+   1662.93
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1569.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       922.0,
+       154.7,
+       1012.0,
+       318.7
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]

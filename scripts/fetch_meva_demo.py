@@ -1,12 +1,12 @@
 """Build the 30-minute MEVA benchmark video and its ground truth.
 
-Downloads six consecutive 5-minute clips of one MEVA camera (2018-03-15, 14:50-15:20)
+Downloads six consecutive 5-minute clips of one MEVA camera (by default 2018-03-15, 14:50-15:20)
 from the public MEVA bucket, joins them into one 1280x720 video, and extracts the
 object hand-over activities (put down, pick up, steal, abandon) with the boxes of the
 objects and of the people involved from the MEVA annotation repository.
 
   python scripts/fetch_meva_demo.py                  # bus.G331 (two bag thefts, one abandoned bag)
-  python scripts/fetch_meva_demo.py --camera school.G421
+  python scripts/fetch_meva_demo.py --camera bus.G508 --start 15:30 --out data/datasets/meva_test
 
 Needs git, ffmpeg and ffprobe on PATH and about 1 GB of disk. MEVA is released by
 Kitware/IARPA under CC BY 4.0: https://mevadata.org
@@ -24,10 +24,9 @@ import sys
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-BUCKET = "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-15"
+BUCKET = "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13"
 ANNOTATIONS = "https://gitlab.kitware.com/meva/meva-data-repo.git"
-SLOTS = ["14-50-00.14-55-00", "14-55-00.15-00-00", "15-00-00.15-05-00",
-         "15-05-00.15-10-00", "15-10-00.15-15-00", "15-15-00.15-20-00"]
+DATE, START = "2018-03-15", "14:50"
 HANDOVERS = {"person_puts_down_object", "person_picks_up_object", "person_steals_object",
              "person_abandons_package", "person_carries_heavy_object"}
 OUTPUT_SIZE = (1280, 720)
@@ -38,13 +37,17 @@ ACT_NAME = re.compile(r"'act2': \{'([a-z_]+)'")
 ACTOR = re.compile(r"\{'id1': (\d+), 'timespan': \[\{'tsr0': \[(\d+), (\d+)\]")
 
 
-def clip_names(camera):
-    return [f"2018-03-15.{slot}.{camera}" for slot in SLOTS]
+def clip_names(camera, date=DATE, start=START, count=6):
+    """Names of ``count`` consecutive 5-minute clips."""
+    hour, minute, second = map(int, (start + ":00").split(":")[:3])
+    first = hour * 60 + minute
+    times = [f"{m // 60:02d}-{m % 60:02d}-{second:02d}" for m in range(first, first + 5 * count + 1, 5)]
+    return [f"{date}.{a}.{b}.{camera}" for a, b in zip(times, times[1:])]
 
 
 def clip_url(name):
-    end_hour = name.split(".")[2].split("-")[0]  # the bucket folder is the clip's end hour
-    return f"{BUCKET}/{end_hour}/{name}.r13.avi"
+    date, _, end = name.split(".")[:3]
+    return f"{BUCKET}/{date}/{end.split('-')[0]}/{name}.r13.avi"  # the folder is the clip's end hour
 
 
 def download(url, path):
@@ -59,12 +62,13 @@ def download(url, path):
 
 
 def fetch_annotations(repo, names):
-    if not (repo / ".git").is_dir():
+    known = (repo / ".git").is_dir()
+    if not known:
         subprocess.run(["git", "clone", "--filter=blob:none", "--no-checkout", "--depth", "1", ANNOTATIONS, str(repo)],
                        check=True)
     patterns = [f"/annotation/DIVA-phase-2/MEVA/**/{name}.{kind}.yml"
                 for name in names for kind in ("geom", "types", "activities")]
-    subprocess.run(["git", "-C", str(repo), "sparse-checkout", "set", "--no-cone", *patterns], check=True)
+    subprocess.run(["git", "-C", str(repo), "sparse-checkout", *(["add"] if known else ["set", "--no-cone"]), *patterns], check=True)
     subprocess.run(["git", "-C", str(repo), "checkout", "HEAD"], check=True, capture_output=True)
 
 
@@ -180,6 +184,8 @@ def people_truth(camera, folder, clip_rows, every_seconds=1.0, fps=30.0):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--camera", default="bus.G331")
+    parser.add_argument("--date", default=DATE)
+    parser.add_argument("--start", default=START, help="start of the first clip as in its file name, such as 15:30 or 15:55:03")
     parser.add_argument("--out", type=Path, default=ROOT / "data" / "datasets" / "meva_demo")
     parser.add_argument("--force", action="store_true", help="Rebuild even if the video and ground truth exist.")
     args = parser.parse_args(argv)
@@ -192,7 +198,7 @@ def main(argv=None):
     repo = args.out / "meva-data-repo"
     if video.is_file() and truth_path.is_file() and not args.force:
         if not people_path.is_file():
-            fetch_annotations(repo, clip_names(args.camera))
+            fetch_annotations(repo, clip_names(args.camera, args.date, args.start))
             clip_rows = json.loads(truth_path.read_text(encoding="utf-8"))["clips"]
             people_path.write_text(json.dumps(people_truth(args.camera, repo, clip_rows)), encoding="utf-8")
             print(f"person tracks: {people_path}")
@@ -200,7 +206,7 @@ def main(argv=None):
         return 0
     clips_dir = args.out / "clips"
     clips_dir.mkdir(parents=True, exist_ok=True)
-    names = clip_names(args.camera)
+    names = clip_names(args.camera, args.date, args.start)
     clips = []
     for name in names:
         path = clips_dir / f"{name}.r13.avi"

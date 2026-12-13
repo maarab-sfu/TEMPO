@@ -8,7 +8,7 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 from src.object_history.geometry import border_side, box_center, box_iou
-from src.video_memory.identity import IdentityConfig, join, unit, view_quality, views_of
+from src.video_memory.identity import IdentityConfig, join, recognise, unit, view_quality, views_of
 
 
 @dataclass
@@ -24,7 +24,7 @@ class LinkConfig:
     size_ratio: float = 1.43        # ... keeps about the same size,
     walk_similarity: float = 0.76   # ... looks like before,
     walk_margin: float = 0.12       # ... and clearly more so than anybody else nearby
-    min_sightings: int = 3          # shorter tracks are dropped as detector noise
+    min_sightings: int = 3          # shorter tracks are glimpses, kept only if they clearly show a known person
     stop_seconds: float = 5.0       # standing still this long counts as a stop
     stop_motion: float = 0.35       # "still" = feet move less than this many heights
 
@@ -120,7 +120,12 @@ def _continue(active, found, config):
 
 
 def link_people(scan, vectors, config=None, progress=None):
-    """Follow each person from sample to sample, and stop at every doubt.
+    """The tracks of ``link_pieces`` without the glimpses."""
+    return link_pieces(scan, vectors, config, progress)[0]
+
+
+def link_pieces(scan, vectors, config=None, progress=None):
+    """Follow each person from sample to sample, and stop at every doubt. Returns (tracks, glimpses).
 
     ``vectors`` maps (sample index, detection index) to a re-identification fingerprint. People who
     cross, hide or turn away end a track; ``assign_identities`` puts the pieces back together.
@@ -139,10 +144,21 @@ def link_people(scan, vectors, config=None, progress=None):
         active += fresh
         if progress and number % 50 == 0:
             progress("people", 0.4, f"Linking people: {sample.t:.0f}s")
-    tracks = sorted((t for t in tracks if len(t.observations) >= config.min_sightings), key=lambda t: t.first.t)
-    for number, track in enumerate(tracks, start=1):
+    tracks.sort(key=lambda t: t.first.t)
+    glimpses = [t for t in tracks if len(t.observations) < config.min_sightings]
+    tracks = [t for t in tracks if len(t.observations) >= config.min_sightings]
+    for number, track in enumerate(tracks + glimpses, start=1):
         track.id = track.identity = number
-    return tracks
+    return tracks, glimpses
+
+
+def _piece(track, size, config, looks=None):
+    """A track as ``identity.join`` wants it."""
+    rows = track.observations
+    quality = view_quality([o.box for o in rows], size) * np.array([o.score for o in rows])
+    return {"views": views_of(np.stack([o.vector for o in rows]), quality, config),
+            "boxes": {o.position: o.box for o in rows},
+            "span": (track.first.t, track.last.t, track.last.box), "first_box": track.first.box, "looks": looks}
 
 
 def assign_identities(tracks, size, config=None, looks=None):
@@ -151,17 +167,25 @@ def assign_identities(tracks, size, config=None, looks=None):
     ``looks`` maps a track id to its answers to ``looks.QUESTIONS``.
     """
     config = config or IdentityConfig()
-    pieces = []
-    for track in tracks:
-        rows = track.observations
-        quality = view_quality([o.box for o in rows], size) * np.array([o.score for o in rows])
-        pieces.append({"views": views_of(np.stack([o.vector for o in rows]), quality, config),
-                       "boxes": {o.position: o.box for o in rows},
-                       "span": (track.first.t, track.last.t, track.last.box), "first_box": track.first.box,
-                       "looks": (looks or {}).get(track.id)})
+    pieces = [_piece(track, size, config, (looks or {}).get(track.id)) for track in tracks]
     numbers = {}
     for track, group in zip(tracks, join(pieces, config)):  # tracks are sorted by first appearance
         track.identity = numbers.setdefault(group, len(numbers) + 1)
+
+
+def recognise_glimpses(tracks, glimpses, size, config=None):
+    """The glimpses that clearly show somebody in ``tracks``, with that person's identity."""
+    config = config or IdentityConfig()
+    if not tracks or not glimpses:
+        return []
+    found = recognise([_piece(t, size, config) for t in tracks], [t.identity for t in tracks],
+                      [_piece(g, size, config) for g in glimpses], config)
+    kept = []
+    for glimpse, identity in zip(glimpses, found):
+        if identity is not None:
+            glimpse.identity = identity
+            kept.append(glimpse)
+    return kept
 
 
 # -- what a track does ---------------------------------------------------------------

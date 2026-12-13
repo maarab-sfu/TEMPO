@@ -329,6 +329,8 @@ def score_people(memory, phrase, window, clip=None):
     attributes = attribute_words(phrase)
     gender = question_gender(phrase)
     candidates = [i for i, p in enumerate(memory.people) if p["first_seen"] <= end and p["last_seen"] >= start]
+    # A glimpse shows too little to choose somebody by; it only adds to the story of a person found otherwise.
+    candidates = [i for i in candidates if not memory.people[i].get("glimpse")] or candidates
     if not candidates:
         return []
     clip_scores = {}

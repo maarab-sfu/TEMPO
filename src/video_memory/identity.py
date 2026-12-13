@@ -29,6 +29,8 @@ class IdentityConfig:
     max_views: int = 12            # views kept per piece
     same_box: float = 0.8          # a box this much inside a simultaneous one is the same person detected twice
     max_conflicts: int = 1         # simultaneous sightings tolerated (detector noise)
+    glimpse_similarity: float = 0.7  # a glimpse belongs to a known person it looks this much like ...
+    glimpse_margin: float = 0.05     # ... and this much more than anybody else who was not elsewhere
 
 
 def unit(vector):
@@ -142,3 +144,28 @@ def join(pieces, config):
         for index in rows:
             groups[index] = number
     return groups
+
+
+def recognise(pieces, groups, glimpses, config):
+    """Whom each glimpse (a piece too short to stand alone) shows: a group number, or None in doubt."""
+    views, boxes = {}, {}
+    for piece, group in zip(pieces, groups):
+        views.setdefault(group, []).append(piece["views"])
+        boxes.setdefault(group, {}).update(piece["boxes"])
+    views = {group: np.concatenate(rows) for group, rows in views.items()}
+    sure = []
+    for index, glimpse in enumerate(glimpses):
+        scores = {group: float((glimpse["views"] @ known.T).max()) for group, known in views.items()
+                  if not _conflicts(glimpse["boxes"], boxes[group], config.same_box)}
+        ranked = sorted(scores, key=scores.get, reverse=True)
+        if not ranked or scores[ranked[0]] < config.glimpse_similarity:
+            continue
+        if len(ranked) > 1 and scores[ranked[0]] - scores[ranked[1]] < config.glimpse_margin:
+            continue
+        sure.append((scores[ranked[0]], index, ranked[0]))
+    out = [None] * len(glimpses)
+    for _, index, group in sorted(sure, reverse=True):  # the clearest first: two glimpses may want one moment
+        if not _conflicts(glimpses[index]["boxes"], boxes[group], config.same_box):
+            boxes[group].update(glimpses[index]["boxes"])
+            out[index] = group
+    return out

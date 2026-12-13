@@ -28,10 +28,10 @@ from src.video_memory import colors as colours
 from src.video_memory import describe as text
 from src.video_memory import looks as details
 from src.video_memory.identity import IdentityConfig
-from src.video_memory.people import (LinkConfig, assign_identities, best_observation, link_people, stretches,
-                                     summarize)
+from src.video_memory.people import (LinkConfig, assign_identities, best_observation, link_pieces,
+                                     recognise_glimpses, stretches, summarize)
 
-MEMORY_VERSION = 4  # 2: tracks carry an identity; 4: telling details keep similar people apart
+MEMORY_VERSION = 5  # 2: tracks carry an identity; 4: telling details; 5: glimpses of known people are kept
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CACHE = ROOT / "outputs" / "video_memory"
 
@@ -260,16 +260,19 @@ def _people_stage(scan, info, folder, config, key, models, progress):
         return cached["people"]
     progress("people", 0.0, "Linking people into tracks")
     vectors = _fingerprints(scan, info, folder, config, models, progress)
-    tracks = link_people(scan, vectors, config.link, progress)
+    tracks, glimpses = link_pieces(scan, vectors, config.link, progress)
     looks = _looks(scan, info, folder, config, tracks, models, progress)
     assign_identities(tracks, scan.size, config.identity, looks)
+    glimpses = recognise_glimpses(tracks, glimpses, scan.size, config.identity)
+    tracks += glimpses
+    short = {t.id for t in glimpses}
     crops = folder / "people"
     if crops.is_dir():
         shutil.rmtree(crops)  # views of an earlier numbering
     crops.mkdir(exist_ok=True)
     people, wanted = [], {}
     for track in tracks:
-        summary = {**summarize(track, scan.size, config.link), "looks": looks.get(track.id)}
+        summary = {**summarize(track, scan.size, config.link), "looks": looks.get(track.id), "glimpse": track.id in short}
         best = best_observation(track, scan.size, 1)
         spread = best_observation(track, scan.size, config.views) if len(track.observations) > 1 else [best]
         views = [best] + [o for o in spread if o is not best][: config.views - 1]
