@@ -50,7 +50,7 @@ def main():
     frames, indices, seed_pos, fps, w, h=decode_window(
         video, float(seed['timestamp']),a.before,a.after,a.sample_fps,a.max_side)
     box=scale_to_frame(seed['box'],w,h,frames[seed_pos].shape[1],frames[seed_pos].shape[0])
-    with tempfile.TemporaryDirectory(prefix='videomind_m52_') as tmp:
+    with tempfile.TemporaryDirectory(prefix='tempo_m52_') as tmp:
         fwd=propagate(frames,seed_pos,box,a.model,a.device,Path(tmp),False)
         bwd=propagate(frames,seed_pos,box,a.model,a.device,Path(tmp),True)
     masks={**bwd,**fwd}

@@ -1,6 +1,6 @@
 # Remembering Who Is Who: Identity Memory for Questions About People in Long Video
 
-Mohammad-Amin Arab · December 2026
+Mohammad Amin Arab · December 2026
 
 **Abstract.** Small vision-language models see a few dozen frames of a long video and cannot say who came back, or when. This report tests a system that first watches the whole video, follows every person, joins their separate appearances, and stores the result as a memory that a 3-billion-parameter model reads. Everything runs on one consumer GPU. On the CHIRLA test set (8 recordings, 56 videos) it reaches 68.7 IDF1, against 48.7 for the strongest BoT-SORT run here and 42.5 for the best published result; the trackers work online and with other detectors, so this is a comparison of systems, not of linking methods alone. On 269 questions about people in the same videos, the 3B model answers 46.1% correctly with the memory and 36.8% with 32 frames (difference 9.3 points, 95% interval 1.1 to 19.4; chance 31.4%). A program that reads the same memory reaches 51.7%. On 64 questions about actions in 30-minute surveillance videos the memory gives no gain. The results support identity memory for questions of presence and return, and show that recognising small actions remains unsolved here.
 

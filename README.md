@@ -1,4 +1,4 @@
-# TEMPO / VideoMind — understand long videos: people, scenes and objects
+# TEMPO — understand long videos: people, scenes and objects
 
 Ask about a long video the way you would ask someone who watched it:
 
@@ -35,7 +35,7 @@ The question's **time range** ("first 5 minutes", "between 2:00 and 4:30", "afte
 
 | Route | Example | How it is answered |
 |---|---|---|
-| person | "What does the guy in the grey hoodie do?" | 1. Score every person in the time range by measured clothing colours, words in their description and CLIP. 2. Check the 12 best twice, on views from up to three of their tracks: SAM 3.1 must detect the phrase *on that person* (not a neighbour), and Qwen must answer "yes" to "Is this a ⟨description⟩?" (probability from its logits). 3. Tell the story of all their tracks: for each phase (standing, sitting, walking), how the person moved (from the track geometry) plus a Qwen caption of a crop around them. Qwen also checks "Is this person sitting down?" every few seconds, and every second around a change, which times when they sit down and get up; Qwen writes a short answer from that timeline only, followed by the exact first and last sighting. Other people are offered in case the wrong one was picked. A question that fits many people ("what does this guy do?") is answered with "Which person do you mean?" and photos to click; "he" and "she" mean the person talked about before, if there is one. Questions with "when" or "timestamps" get the timeline itself instead of Qwen's retelling. |
+| person | "What does the guy in the grey hoodie do?" | 1. Score every person in the time range by measured clothing colours, words in their description and CLIP. 2. Check the 12 best twice, on views from up to three of their tracks: SAM 3.1 must detect the phrase *on that person* (not a neighbour), and Qwen must answer "yes" to "Is this a ⟨description⟩?" (probability from its logits). 3. Tell the story of all their tracks: for each phase (standing, sitting, walking), how the person moved (from the track geometry) plus a Qwen caption of a crop around them. Qwen also checks "Is this person sitting down?" every few seconds, and every second around a change, which times when they sit down and get up; Qwen writes a short answer from that timeline only, followed by the exact first and last sighting. Other people are offered in case the wrong one was picked. A question that fits many people ("what does this guy do?") is answered with "Which person do you mean?" and photos to click; "he" and "she" mean the person talked about before, if there is one. Questions with "when" or "timestamps" get the timeline itself instead of Qwen's retelling. Questions about being in view (when somebody comes, leaves or returns, how often, how long, "is he there at 12:30?") are answered by a program from the tracked times (`presence.py`), not by Qwen. |
 | scene | "What happens in the last 3 minutes?" | Summaries and captions of the window; for specific questions, CLIP-retrieved frames plus nearby notes go to Qwen. |
 | object | "Who took the bag?" | The object-history pipeline below. |
 
@@ -113,6 +113,10 @@ Questions about something visible ("what is in the kid's hands?", "is she wearin
 looking for it: up to 48 moments of that person are ranked by how clearly they show the answer, and the best
 ones are read together. Questions about coming, going and staying use the tracked timeline. If the best match
 lacks something you asked for ("black cap"), the answer says so.
+
+"When does he leave?", "does she come back?" and "how many times is he in view?" get an exact sentence first, then one
+line per visit. It says "left" only if the person was seen at the edge of the picture or one step from it, and otherwise "I lost
+sight of them". A short gap after which the person is in the same place counts as hidden, not as leaving.
 
 ## Evaluation
 

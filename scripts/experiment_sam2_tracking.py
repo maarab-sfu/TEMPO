@@ -1,6 +1,6 @@
 """Experimental SAM 2.1 object propagation seeded from M4.5 detections.
 
-No changes to VideoMind production indexing, retrieval, or answering.
+No changes to TEMPO production indexing, retrieval, or answering.
 """
 from __future__ import annotations
 
@@ -175,7 +175,7 @@ def main():
     print(f"Seed: {args.track_id}, t={seed['timestamp']}s, box={box}", flush=True)
     print(f"Frames: {len(frames)}, sample_fps={args.sample_fps}", flush=True)
 
-    with tempfile.TemporaryDirectory(prefix="videomind_sam2_") as temp:
+    with tempfile.TemporaryDirectory(prefix="tempo_sam2_") as temp:
         workdir = Path(temp)
         forward = propagate(frames, seed_pos, box, args.model, args.device, workdir, False)
         backward = propagate(frames, seed_pos, box, args.model, args.device, workdir, True)

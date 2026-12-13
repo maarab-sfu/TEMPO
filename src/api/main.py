@@ -25,7 +25,7 @@ from src.media.video_converter import convert_for_browser
 
 
 app = FastAPI(
-    title="VideoMind API",
+    title="TEMPO API",
     description="Multimodal Video Retrieval and Question Answering",
     version="0.1.0",
 )
@@ -83,7 +83,7 @@ def get_pipeline():
 def health():
     return {
         "status": "ok",
-        "service": "VideoMind",
+        "service": "TEMPO",
         "version": "0.1.0",
     }
 

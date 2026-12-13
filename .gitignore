@@ -51,7 +51,7 @@ data/downloads/
 # Local videos
 data/raw/
 
-# VideoMind application indexes
+# TEMPO application indexes
 data/indexes/
 data/uploads/
 data/playback/

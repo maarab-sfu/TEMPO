@@ -502,7 +502,21 @@ class EndToEndTests(unittest.TestCase):
         first, _, back = self.memory["people"]
         self.assertEqual(first["identity"], back["identity"])
         result = asking.ask_about_person(self.folder, "When does she come and leave?", back["id"], self.models)
-        self.assertTrue(result["facts"][-1].startswith("First seen at 0:03. Last seen at 1:14"), result["facts"])
+        self.assertTrue(result["answer"].startswith("They came in from the left edge of the picture at 0:03."),
+                        result["answer"])
+        self.assertEqual(len(result["facts"]), 2)
+
+    def test_presence_is_read_from_the_times_without_the_model(self):
+        calls = self.vlm.calls
+        she = self.memory["people"][0]["id"]
+        result = asking.ask_about_person(self.folder, "Does she come back?", she, self.models)
+        self.assertTrue(result["answer"].startswith("Yes. They left at the right edge of the picture at"), result["answer"])
+        self.assertEqual(self.vlm.calls, calls)
+        self.assertTrue(result["evidence"])
+        for item in result["evidence"]:
+            self.assertTrue((Path(result["run_dir"]) / item["image"]).is_file())
+        there = asking.ask_about_person(self.folder, "Is she there at 0:10?", she, self.models)
+        self.assertEqual(there["answer"], "Yes, they were in view at 0:10.")
 
     def test_vague_question_asks_which_person(self):
         result = asking.ask(self.folder, "What does this person do?", self.models)

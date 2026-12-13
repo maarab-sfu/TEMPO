@@ -23,6 +23,7 @@ from src.object_history.scan import PERSON_WORDS, is_person_phrase
 from src.video_memory import colors as colours
 from src.video_memory import describe as text
 from src.video_memory import looks as details
+from src.video_memory import presence
 from src.video_memory.people import stretches
 
 UNITS = {"h": 3600, "hr": 3600, "hrs": 3600, "hour": 3600, "hours": 3600, "m": 60, "min": 60, "mins": 60,
@@ -163,7 +164,9 @@ def person_phrase(question):
         if asks and word.endswith("ing") and word != "wearing":
             break
         after.append(word)
-    while after and after[-1] in {"and", "a", "an", "the", "with", "in", "wearing"}:
+    # "is the man in view?", "was she seen again?": whether they are there, not what they look like
+    while after and after[-1] in {"and", "a", "an", "the", "with", "in", "wearing", "view", "sight", "seen", "again", "visible",
+                                  "present", "still", "back", "ever"}:
         after.pop()
     return " ".join(before + [words[index]] + after)
 
@@ -894,11 +897,48 @@ def answer_person(memory, info, question, phrase, window, models, run_dir, verif
     return result
 
 
+def presence_kinds(question, found=None):
+    """What the question asks about being in view, see presence.time_question; ``found`` is its time range."""
+    rest = question.replace(found[2], " ") if found else question
+    phrase = person_phrase(rest)
+    if phrase:
+        words = r"\W+".join(map(re.escape, re.findall(r"[a-z-]+", phrase)))
+        rest = re.sub(rf"\b{words}\b", " ", rest, count=1, flags=re.I)
+    return presence.time_question(rest, PERSON_WORDS), bool(presence.YES_NO.match(rest.lower()))
+
+
+def tell_presence(memory, info, question, kinds, yes_no, seed, found, window, run_dir, limit=8):
+    """When this person is in view, comes, leaves or returns: read from the tracked times, without a language model."""
+    size = tuple(memory.data["size"])
+    visible = stretches([memory.people[i] for i in pieces_of(memory, seed)], size)  # the whole video: what came before?
+    moment = re.match(rf"(?:at|around|near|about) {MOMENT}$", found[2].strip().lower()) if found else None
+    at = min(_moment(_span(moment, 0)), memory.duration) if moment and "present" in kinds else None
+    answer, facts, times = presence.answer(kinds, visible, memory.duration, window, yes_no, at, size[0])
+    if len(times) > limit:
+        times = [times[i] for i in np.linspace(0, len(times) - 1, limit).round().astype(int)]
+    rows = {row[0]: row for stretch in visible for row in stretch["track"]}
+    images = dict(videos.iter_frames(info, sorted({info.frame_at(t) for t in times}), size))
+    evidence = []
+    for number, t in enumerate(times, start=1):
+        image, box = images.get(info.frame_at(t)), rows[t][1:5]
+        if image is not None:
+            name, width = f"moment_{number:02d}.jpg", min(960, size[0])
+            videos.write_jpeg(run_dir / name, videos.resize(text.boxed(image, box),
+                                                            (width, round(width * size[1] / size[0]))), 85)
+            evidence.append({"t": round(t, 2), "time": text.clock(t), "person": memory.people[seed]["id"],
+                             "box": [round(v, 1) for v in box], "image": name, "caption": ""})
+    return answer, facts, evidence
+
+
 def _story(memory, info, question, phrase, seed, ranked, scores, verified, window, models, run_dir):
     answer, facts, evidence = None, [], []
-    if needs_a_look(question, phrase):
+    found = parse_time_range(question, memory.duration)
+    kinds, yes_no = presence_kinds(question, found)
+    if kinds:
+        answer, facts, evidence = tell_presence(memory, info, question, kinds, yes_no, seed, found, window, run_dir)
+    elif needs_a_look(question, phrase):
         answer, evidence = look_for_answer(memory, info, question, seed, window, models.get("vlm"), run_dir)
-    if not answer or TELL_ALL.search(question):
+    if not answer or (not kinds and TELL_ALL.search(question)):
         story, facts, moments = narrate_person(memory, info, question, phrase, seed, window, models.get("vlm"), run_dir)
         answer = f"{answer}\n\n{story}" if answer else story
         evidence = sorted([*evidence, *moments], key=lambda e: e["t"])
