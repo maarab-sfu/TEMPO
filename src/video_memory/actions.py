@@ -5,12 +5,22 @@ seen at 8 pictures per second, cut out large enough to see their hands.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import cv2
 import numpy as np
 
+from src.object_history import video as videos
+
+# In this order in the network. The words are those of the answers.
+ACTIONS = ("sits down", "stands up", "uses a phone in the hand", "talks on a phone", "talks to another person",
+           "reads a document", "puts down an object", "picks up an object", "comes in through a door",
+           "goes out through a door")
+WEIGHTS = Path(__file__).resolve().parents[2] / "models" / "actions.safetensors"
 FRAMES = 16      # pictures in a close-up
 SECONDS = 2.0    # ... spread over this long
 SIDE = 256       # pixels
+WIDTH = 1280     # the video is brought to this width first, as in training
 ROOM = 1.5       # the square is this much larger than the person: things they reach for must be inside
 
 
@@ -30,6 +40,46 @@ def cut(image, square, side=SIDE):
     scale = side / size
     return cv2.warpAffine(image, np.float32([[scale, 0, -x * scale], [0, scale, -y * scale]]), (side, side),
                           flags=cv2.INTER_LINEAR)
+
+
+def closeups(info, moments):
+    """The close-ups around some moments: uint8 [moment, frame, 3, side, side].
+
+    ``moments``: [(time, rows)], rows being [time, x1, y1, x2, y2] of the person near that time, in video pixels.
+    """
+    size = videos.processing_size(info, WIDTH)
+    scale = size[0] / info.width
+    out = np.zeros((len(moments), FRAMES, SIDE, SIDE, 3), np.uint8)
+    wanted = {}
+    for number, (t, rows) in enumerate(moments):
+        near = [r[1:5] for r in rows if abs(r[0] - t) <= SECONDS / 2] or [min(rows, key=lambda r: abs(r[0] - t))[1:5]]
+        square = window(np.asarray(near, dtype=float) * scale)
+        for k, moment in enumerate(np.linspace(t - SECONDS / 2, t + SECONDS / 2, FRAMES, endpoint=False)):
+            wanted.setdefault(info.frame_at(moment), []).append((number, k, square))
+    for frame, image in videos.iter_frames(info, sorted(wanted), size):
+        for number, k, square in wanted[frame]:
+            out[number, k] = cut(image, square)[..., ::-1]
+    return out.transpose(0, 1, 4, 2, 3)
+
+
+class ActionRecogniser:
+    """How sure the network is of each of ``ACTIONS`` around a moment."""
+
+    def __init__(self, weights=WEIGHTS):
+        if not Path(weights).is_file():
+            raise FileNotFoundError(f"{weights} is missing: train it with scripts/train_actions.py.")
+        self.network = Network(len(ACTIONS), weights=weights).cuda().eval()
+
+    def __call__(self, info, moments, batch=8):
+        """[moment, action] -> 0..1. ``moments`` as in ``closeups``."""
+        import torch
+
+        out = [np.zeros((0, len(ACTIONS)))]
+        for start in range(0, len(moments), batch):
+            pictures = torch.from_numpy(closeups(info, moments[start:start + batch]).copy()).cuda()
+            with torch.inference_mode(), torch.autocast("cuda", torch.bfloat16):
+                out.append(self.network(pictures).float().sigmoid().cpu().numpy())
+        return np.concatenate(out)
 
 
 # -- the network ---------------------------------------------------------------------------

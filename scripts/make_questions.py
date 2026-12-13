@@ -1,6 +1,7 @@
 """Questions about marked people, with answers computed from public labels. No model is involved.
 
     python scripts/make_questions.py                  # test questions -> data/benchmarks/people_questions_test.json
+    python scripts/make_questions.py --split actions  # short actions (test 3); actions_dev for checking
     python scripts/make_questions.py --split dev      # for checking the scripts: CHIRLA's training sequences, MEVA bus.G331
 
 CHIRLA (people keep their number through the whole video), one person marked by a box at one moment:
@@ -10,6 +11,7 @@ CHIRLA (people keep their number through the whole video), one person marked by 
     same    are the people marked in two images one?   yes or no
 MEVA (every activity has its own person number; numbers whose boxes coincide are joined into one person):
     who     which of the people marked at another moment puts an object down or picks it up?   2 to 4 people
+    now     what does the marked person do at this moment (test 3 only)?                      4 actions
     what    what does the person marked at another moment do at this time?                     4 actions
 Rules: docs/evaluation_protocol.md.
 """
@@ -31,7 +33,11 @@ from eval_chirla import AWAY, DATA as CHIRLA, FPS, names, overlaps, read_truth  
 BENCH = ROOT / "data" / "benchmarks"
 MEVA = {"test": [(ROOT / "data/datasets/meva_test", c) for c in
                  ("school.G638", "school.G330", "hospital.G436", "school.G336", "bus.G508")],
-        "dev": [(ROOT / "data/datasets/meva_demo", "bus.G331")]}
+        "dev": [(ROOT / "data/datasets/meva_demo", "bus.G331")],
+        "actions": [(ROOT / "data/datasets/meva_action_test", c) for c in
+                    ("bus.G506", "hospital.G341", "school.G424", "school.G328", "bus.G505", "school.G339")],
+        "actions_dev": [(ROOT / "data/datasets/meva_demo", "bus.G331")]}
+PER_ACTION = 12    # test 3: questions about one action per video
 PER_VIDEO = 2      # CHIRLA questions of each kind per video
 MIN_HEIGHT = 80    # pixels, so that the marked person can be recognised
 APART = 10.0       # seconds between two time options
@@ -259,8 +265,16 @@ def joined(samples):
     return {i: root(i) for i in list(parent)}
 
 
+def spread(acts, rng, most):
+    """At most ``most`` labels of each action, drawn at random."""
+    kinds = defaultdict(list)
+    for act in acts:
+        kinds[act[0]].append(act)
+    return sorted((a for rows in kinds.values() for a in rng.sample(rows, min(most, len(rows)))), key=lambda a: a[1])
+
+
 def meva_questions(split, rng):
-    out = []
+    out, short = [], split.startswith("actions")
     for folder, camera in MEVA[split]:
         truth = json.loads((folder / f"gt_{camera}.json").read_text(encoding="utf-8"))
         samples = json.loads((folder / f"gt_people_{camera}.json").read_text(encoding="utf-8"))["samples"]
@@ -292,14 +306,37 @@ def meva_questions(split, rng):
             others = [b[t] for p, b in boxes.items() if p != person and t in b]
             return not others or overlaps(_array([mine]), _array(others)).max() < 0.5
 
-        for name, start, end, person in acts:
+        def wrong_actions(person, start, end):
+            near = {a[0] for a in acts if a[3] == person and a[1] <= end + 15 and a[2] >= start - 15}
+            return rng.sample([v for k, v in ACTIONS.items() if k not in near], 3)
+
+        if short:
+            def moment(act):
+                """The labelled second nearest to the middle of the action, if the person can be marked then."""
+                middle = (act[1] + act[2]) / 2
+                t = min(boxes[act[3]], key=lambda t: abs(t - middle))
+                return t if abs(t - middle) <= 0.5 and big(boxes[act[3]][t]) and alone(act[3], t) else None
+
+            for act in spread([a for a in acts if moment(a) is not None], rng, PER_ACTION):
+                name, start, end, person = act
+                t = moment(act)
+                options, answer = shuffled(rng, ACTIONS[name], wrong_actions(person, start, end))
+                add("now", f"One person is marked at {clock(t)}. What does this person do at that moment?", options,
+                    answer, t, [{"label": "", "box": boxes[person][t]}], person, (start, end))
+
+        def earlier(act):
+            """Seconds at which the person can be marked, well away from the action; before it if possible."""
+            _, start, end, person = act
             usable = [t for t, b in boxes[person].items() if big(b) and alone(person, t)
                       and (t <= start - EARLIER or t >= end + EARLIER)]
-            before = [t for t in usable if t < start] or usable  # rather before than after
+            return [t for t in usable if t < start] or usable
+
+        for name, start, end, person in spread([a for a in acts if earlier(a)], rng, PER_ACTION) if short else acts:
+            before = earlier((name, start, end, person))
             if not before:
                 continue
             middle = (start + end) / 2
-            if name in HANDOVER:
+            if name in HANDOVER and not short:
                 busy = {a[3] for a in acts if a[0] == name and a[1] <= end + EARLIER and a[2] >= start - EARLIER}
                 choices = []
                 for t in before:
@@ -314,9 +351,7 @@ def meva_questions(split, rng):
                     add("who", f"{len(group)} people are marked at {clock(t)}. Which of them {HANDOVER[name]} at about "
                                f"{clock(middle)}?", [f"Person {k}" for k in labels], group.index(person), t,
                         [{"label": k, "box": boxes[p][t]} for k, p in zip(labels, group)], person, (start, end))
-            near = {a[0] for a in acts if a[3] == person and a[1] <= end + 15 and a[2] >= start - 15}
-            wrong = rng.sample([v for k, v in ACTIONS.items() if k not in near], 3)
-            options, answer = shuffled(rng, ACTIONS[name], wrong)
+            options, answer = shuffled(rng, ACTIONS[name], wrong_actions(person, start, end))
             t = rng.choice(before)
             add("what", f"One person is marked at {clock(t)}. What does this person do at about {clock(middle)}?", options,
                 answer, t, [{"label": "", "box": boxes[person][t]}], person, (start, end))
@@ -330,10 +365,11 @@ def _array(rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--split", choices=("dev", "test"), default="test")
+    parser.add_argument("--split", choices=("dev", "test", "actions", "actions_dev"), default="test")
     args = parser.parse_args()
     rng = random.Random(0)
-    questions = chirla_questions("train" if args.split == "dev" else "test", rng) + meva_questions(args.split, rng)
+    people = [] if args.split.startswith("actions") else chirla_questions("train" if args.split == "dev" else "test", rng)
+    questions = people + meva_questions(args.split, rng)
     target = BENCH / f"people_questions_{args.split}.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(questions, indent=1), encoding="utf-8")
@@ -343,7 +379,7 @@ def main():
         print(f"{kind:7} {len(rows):4} questions, {len({q['video'] for q in rows}):3} videos, chance {100 * chance:.0f}%, "
               f"answers at place {dict(sorted(Counter(q['answer'] for q in rows).items()))}")
     print("MEVA per video:", dict(Counter((q["video"], q["kind"]) for q in questions if q["dataset"] == "meva")))
-    print("MEVA right actions:", dict(Counter(q["options"][q["answer"]] for q in questions if q["kind"] == "what")))
+    print("MEVA right actions:", dict(Counter(q["options"][q["answer"]] for q in questions if q["kind"] in ("what", "now"))))
 
 
 if __name__ == "__main__":

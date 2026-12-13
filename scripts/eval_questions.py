@@ -13,6 +13,9 @@ Methods that use who-is-who, from the tracks of scripts/eval_chirla.py or the me
     notes      the same 3B model reads when the marked person was in view, or looks at them at the asked time
     lookup     a program reads the answer from the same notes (CHIRLA only)
     notes:X, lookup:X   the same with the tracks of method X, for example lookup:botsort_yolo11n
+Methods for short actions (questions ``now`` and ``what``):
+    closeup    the 3B model looks at a close-up of the marked person at the asked moment
+    actions    the recogniser of src/video_memory/actions.py looks at the same close-ups
 Every method picks one option by the probability of its letter, so no answer has to be interpreted.
 """
 from __future__ import annotations
@@ -246,6 +249,8 @@ def meva_parts(question, memory, models):
     found = [person_at(memory, mark["t"], p["box"]) for p in mark["people"]]
     identities = [None if i is None else memory.people[i]["identity"] for i in found]
     parts, scan = [], memory.scan()
+    if question["kind"] == "now":  # asked about this moment: say so, the window below is wider
+        parts.append(f"The question is about {clock(mark['t'])}.")
     if len(found) == 1 and found[0] is not None:
         span = f"between {asking.text.clock(low)} and {asking.text.clock(high)}"
         story = asking.ask_about_person(memory, f"What does this person do {span}?", memory.people[found[0]]["id"],
@@ -263,6 +268,48 @@ def meva_parts(question, memory, models):
         if here:
             parts.append((f"{clock(sample.t)}, the same marks:", draw_people(read_frame(question["path"], sample.t), here)))
     return parts or ["The marked people were not found again at that time."]
+
+
+def asked_moment(question):
+    """The second the question names; "at about 1:48" is the middle of that second."""
+    if question["kind"] == "now":
+        return question["marks"][0]["t"]
+    return int(sum(question["window"]) / 2) + 0.5
+
+
+def marked_rows(question, memory):
+    """Where the system saw the marked person around the asked moment: [time, x1, y1, x2, y2] in video pixels."""
+    mark, t = question["marks"][0], asked_moment(question)
+    box, rows = mark["people"][0]["box"], []
+    index = person_at(memory, mark["t"], box)
+    if index is not None:
+        identity = memory.people[index]["identity"]
+        rows = sorted(r[:5] for p in memory.people if p["identity"] == identity for r in p["track"] if abs(r[0] - t) <= 3)
+    return rows or ([[t, *box]] if question["kind"] == "now" else [])
+
+
+def closeup_parts(question, memory):
+    from src.object_history import video as videos
+    from src.video_memory import actions
+
+    rows = marked_rows(question, memory)
+    if not rows:
+        return ["The marked person was not found again at that time."]
+    pictures = actions.closeups(videos.probe(ROOT / question["path"]), [(asked_moment(question), rows)])[0]
+    return [("Close-up of the marked person (in the middle) at the asked time, 4 pictures per second:" if k == 0 else "",
+             Image.fromarray(p.transpose(1, 2, 0))) for k, p in enumerate(pictures[::2])]
+
+
+def recognise(question, memory, network):
+    """Probabilities of the options, from three overlapping close-ups."""
+    from src.object_history import video as videos
+    from src.video_memory import actions
+
+    rows, t = marked_rows(question, memory), asked_moment(question)
+    if not rows:
+        return [1 / len(question["options"])] * len(question["options"])
+    found = network(videos.probe(ROOT / question["path"]), [(t + d, rows) for d in (-0.5, 0.0, 0.5)]).mean(axis=0)
+    return [float(found[actions.ACTIONS.index(o)]) for o in question["options"]]
 
 
 # -- running -------------------------------------------------------------------------------
@@ -285,7 +332,7 @@ def run(questions, methods, target):
     from src.video_memory import ask as asking
     from src.video_memory.build import Models, build_memory
 
-    models, large, video, name, memory, tracks = Models(), None, None, None, None, {}
+    models, large, video, name, memory, tracks, network = Models(), None, None, None, None, {}, None
     done = {}
     if target.is_file():
         done = {(r["id"], r["method"]): r for r in map(json.loads, target.read_text(encoding="utf-8").splitlines())}
@@ -297,7 +344,8 @@ def run(questions, methods, target):
             base, _, source = method.partition(":")
             chirla = question["dataset"] == "chirla"
             if (question["id"], method) in done or (base == "near" and chirla) \
-                    or ((base == "lookup" or source) and not chirla):
+                    or ((base == "lookup" or (source and base != "actions")) and not chirla) \
+                    or (base in ("closeup", "actions") and chirla):
                 continue
             started, probabilities, notes = time.perf_counter(), None, None
             if base in ("notes", "lookup") and chirla:
@@ -311,12 +359,19 @@ def run(questions, methods, target):
                 elif base == "notes" and chirla:
                     notes = chirla_notes(question, tracks[source])
                     parts = [notes]
-                elif base == "notes":
+                elif base in ("notes", "closeup", "actions"):
                     if memory is None:
                         memory = asking.open_memory(build_memory(ROOT / question["path"], OUT / "memory", models=models,
                                                                  progress=lambda *a: None))
                         started = time.perf_counter()
-                    parts = marked(question) + meva_parts(question, memory, models)
+                    if base == "actions":
+                        from src.video_memory.actions import ActionRecogniser, WEIGHTS
+
+                        network = network or ActionRecogniser(Path(source) if source else WEIGHTS)
+                        parts, probabilities = [], recognise(question, memory, network)
+                    else:
+                        found = meva_parts(question, memory, models) if base == "notes" else closeup_parts(question, memory)
+                        parts = marked(question) + found
                     notes = "\n".join(p if isinstance(p, str) else f"[image] {p[0]}" for p in parts)
                 else:
                     video = video or Video(question)
@@ -332,7 +387,7 @@ def run(questions, methods, target):
                     parts = [*marked(question), "Frames of the video, in order, each with its time:", *video.frames(picks)]
                 if base.endswith("7b"):
                     large = large or load_7b()
-                probabilities = choose(large if base.endswith("7b") else models.get("vlm"), question, parts)
+                probabilities = probabilities or choose(large if base.endswith("7b") else models.get("vlm"), question, parts)
                 answer = int(np.argmax(probabilities))
             row = {"id": question["id"], "method": method, "dataset": question["dataset"], "kind": question["kind"],
                    "group": question["group"], "truth": question["answer"], "answer": answer,
@@ -393,10 +448,57 @@ def score(questions, target, main_method="notes"):
     return out
 
 
+def by_action(correct, actions):
+    """Accuracy averaged over the actions, so that frequent ones do not dominate."""
+    return 100 * float(np.mean([correct[actions == a].mean() for a in np.unique(actions)]))
+
+
+def action_interval(values, actions, cameras, draws=5000):
+    """`by_action` of the values, with a 95% interval from drawing whole cameras."""
+    generator, names = np.random.default_rng(0), np.unique(cameras)
+    places = {c: np.flatnonzero(cameras == c) for c in names}
+    drawn = []
+    for _ in range(draws):
+        rows = np.concatenate([places[c] for c in generator.choice(names, len(names))])
+        drawn.append(by_action(values[rows], actions[rows]))
+    return [by_action(values, actions), *(float(v) for v in np.percentile(drawn, [2.5, 97.5]))]
+
+
+def score_actions(questions, target, new="actions", old="notes", same_room="bus.G506"):
+    """Test 3 of docs/evaluation_protocol.md: every kind of question, with and without the camera in the known room."""
+    rows = defaultdict(dict)
+    for line in target.read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        rows[row["method"]][row["id"]] = row
+    out = {}
+    for kind in ("now", "what"):
+        for name, left_out in (("all cameras", None), (f"without {same_room}", same_room)):
+            mine = [q for q in questions if q["kind"] == kind and q["group"] != left_out]
+            cameras = np.array([q["group"] for q in mine])
+            actions = np.array([q["options"][q["answer"]] for q in mine])
+            right = {m: np.array([float(r[q["id"]]["answer"] == q["answer"]) for q in mine])
+                     for m, r in rows.items() if mine and all(q["id"] in r for q in mine)}
+            part = out[f"{kind}, {name}"] = {"n": len(mine), "cameras": len(set(cameras)), "methods": {}}
+            print(f"\n{kind}, {name}: {len(mine)} questions, {len(set(cameras))} cameras")
+            for method, correct in right.items():
+                mean, low, high = action_interval(correct, actions, cameras)
+                row = part["methods"][method] = {
+                    "by_action": mean, "low": low, "high": high, "plain": 100 * float(correct.mean()),
+                    "actions": {str(a): [100 * float(correct[actions == a].mean()), int((actions == a).sum())]
+                                for a in np.unique(actions)},
+                    "cameras": {str(c): 100 * float(correct[cameras == c].mean()) for c in np.unique(cameras)}}
+                print(f"  {method:12}{mean:5.1f}  [{low:.1f}, {high:.1f}]  plain {row['plain']:.1f}  "
+                      + "  ".join(f"{a} {v[0]:.0f}" for a, v in row["actions"].items()))
+            if new in right and old in right:
+                gain = part["gain"] = action_interval(right[new] - right[old], actions, cameras)
+                print(f"  {new} minus {old}: {gain[0]:+.1f}  [{gain[1]:+.1f}, {gain[2]:+.1f}]")
+    return out
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("action", choices=("run", "score"))
-    parser.add_argument("--split", choices=("dev", "test"), required=True)
+    parser.add_argument("--split", choices=("dev", "test", "actions", "actions_dev"), required=True)
     parser.add_argument("--methods", nargs="+", default=["blind", "uniform", "clip", "near", "notes", "lookup"])
     parser.add_argument("--dataset", choices=("chirla", "meva"))
     args = parser.parse_args()
@@ -406,7 +508,7 @@ def main():
     if args.action == "run":
         run(questions, args.methods, target)
     else:
-        results = score(questions, target)
+        results = (score_actions if args.split.startswith("actions") else score)(questions, target)
         (OUT / f"scores_{args.split}.json").write_text(json.dumps(results, indent=1), encoding="utf-8")
 
 

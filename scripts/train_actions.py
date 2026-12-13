@@ -38,25 +38,31 @@ class Closeups(torch.utils.data.Dataset):
     """(pictures as uint8 [frames, 3, side, side], answers) of one split."""
 
     def __init__(self, split, change=False):
-        self.files, self.items, self.change, self.open = sorted((DATA / split).glob("*.npz")), [], change, {}
-        self.answers = []
-        for number, path in enumerate(self.files):
-            with np.load(path) as stored:
-                self.items += [(number, i) for i in range(len(stored["answers"]))]
-                self.answers.append(stored["answers"])
-        self.answers = np.concatenate(self.answers)
+        # One file for all pictures, read from disk as needed: the loading processes must not each hold a copy.
+        self.path, self.change, self.data = DATA / f"{split}.bin", change, None
+        sizes, answers = [], []
+        fresh = not self.path.is_file()
+        with open(self.path.with_suffix(".part") if fresh else os.devnull, "wb") as out:
+            for path in sorted((DATA / split).glob("*.npz")):
+                with np.load(path) as stored:
+                    sizes.append(stored["sizes"])
+                    answers.append(stored["answers"])
+                    if fresh:
+                        out.write(stored["data"].tobytes())
+        if fresh:
+            self.path.with_suffix(".part").replace(self.path)
+        self.ends, self.answers = np.concatenate([[0], np.cumsum(np.concatenate(sizes).astype(np.int64))]), np.concatenate(answers)
+        if self.path.stat().st_size != self.ends[-1]:
+            raise RuntimeError(f"{self.path} does not fit the close-ups in {DATA / split}: delete it.")
 
     def __len__(self):
-        return len(self.items)
+        return len(self.answers)
 
     def pictures(self, index):
-        number, i = self.items[index]
-        if number not in self.open:
-            with np.load(self.files[number]) as stored:
-                self.open[number] = stored["data"], np.concatenate([[0], np.cumsum(stored["sizes"])])
-        data, ends = self.open[number]
-        return np.stack([cv2.imdecode(data[ends[k]:ends[k + 1]], cv2.IMREAD_COLOR)
-                         for k in range(i * FRAMES, (i + 1) * FRAMES)])[..., ::-1]
+        if self.data is None:
+            self.data = np.memmap(self.path, np.uint8, "r")
+        return np.stack([cv2.imdecode(np.array(self.data[self.ends[k]:self.ends[k + 1]]), cv2.IMREAD_COLOR)
+                         for k in range(index * FRAMES, (index + 1) * FRAMES)])[..., ::-1]
 
     def __getitem__(self, index):
         pictures = self.pictures(index)
@@ -67,7 +73,7 @@ class Closeups(torch.utils.data.Dataset):
             x, y = random.randint(0, SIDE - size), random.randint(0, SIDE - size)
             low, gain = random.uniform(-20, 20), random.uniform(0.8, 1.2)
             pictures = np.stack([cv2.resize(p, (SIDE, SIDE)) for p in pictures[:, y:y + size, x:x + size]])
-            pictures = np.clip(pictures * gain + low, 0, 255).astype(np.uint8)
+            pictures = np.clip(np.arange(256) * gain + low, 0, 255).astype(np.uint8)[pictures]
         return torch.from_numpy(pictures.transpose(0, 3, 1, 2).copy()), torch.from_numpy(self.answers[index])
 
 
@@ -118,6 +124,7 @@ def predict(network, data, batch=16):
 
 
 def train(args):
+    RESULTS.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(0)
     random.seed(0)
     data, held = Closeups("train", change=True), Closeups("val")
@@ -136,11 +143,11 @@ def train(args):
     rates = [args.rate * 10, args.rate]
     optimizer = torch.optim.AdamW([{"params": new, "lr": rates[0]}, {"params": old, "lr": rates[1]}], weight_decay=0.05)
     schedule = torch.optim.lr_scheduler.OneCycleLR(optimizer, rates, total_steps=args.epochs * len(loader), pct_start=0.1)
-    best = -1.0
+    best, begun = -1.0, time.perf_counter()
     for epoch in range(1, args.epochs + 1):
         started, total = time.perf_counter(), 0.0
         network.train()
-        for pictures, answers in loader:
+        for step, (pictures, answers) in enumerate(loader, start=1):
             answers = answers.cuda()
             with torch.autocast("cuda", torch.bfloat16):
                 guess = network(pictures.cuda(non_blocking=True))
@@ -152,6 +159,10 @@ def train(args):
             optimizer.step()
             schedule.step()
             total += loss.item()
+            if step % 10 == 0:
+                done = (epoch - 1 + step / len(loader)) / args.epochs
+                left = (time.perf_counter() - begun) * (1 / done - 1) / 60
+                (RESULTS / "progress.txt").write_text(f"{100 * done:.1f} {left:.0f} {epoch} {args.epochs}", encoding="utf-8")
         network.eval()
         result = check(predict(network, held), held.answers)
         print(f"epoch {epoch}: loss {total / len(loader):.3f}, choice {result['mean']['choice']:.1f}, "
@@ -161,7 +172,6 @@ def train(args):
             network.save(args.out)
             final = result
     show(final)
-    RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / f"val_{args.out.stem}.json").write_text(json.dumps(final, indent=1), encoding="utf-8")
 
 
