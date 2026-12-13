@@ -91,6 +91,7 @@ docker compose up --build      # then open http://localhost:8000
 The other models (about 8 GB) download on first use and are kept in a volume, as are videos and their memories. The app has
 no login, so `compose.yaml` makes it reachable from this computer only. Every push builds the image and runs the
 tests in it ([workflow](.github/workflows/tests.yml)), with the CPU version of PyTorch because GitHub's machines have no GPU.
+The GPU version was tested by hand on Windows 11 with Docker Desktop and an RTX 5060 Ti: upload, video memory and two questions.
 
 ## Use it
 

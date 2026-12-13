@@ -2,8 +2,9 @@
 FROM python:3.12-slim
 
 # ffmpeg converts uploads for the browser; git fetches the two packages that are not on PyPI
+# gcc: on a Linux GPU, PyTorch compiles small pieces of code while it runs (Triton); tests without a GPU do not notice
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ffmpeg git libgl1 libglib2.0-0 \
+    && apt-get install -y --no-install-recommends ffmpeg gcc git libc6-dev libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
