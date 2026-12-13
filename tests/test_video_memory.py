@@ -328,10 +328,34 @@ class IdentityTests(unittest.TestCase):
     def test_same_clothes_but_different_details_are_two_people(self):
         cap, headphones = self._looks(brim=0.8), self._looks(headphones=0.8, sleeved=0.7)
         pair = [self._piece(0, 0, 20, looks=cap), self._piece(0, 900, 20, seed=1, looks=headphones)]
-        self.config = IdentityConfig(join_similarity=0.85)  # the toy fingerprints are near-identical
+        self.config = IdentityConfig(join_similarity=0.85, sure_similarity=2, clear_look=0)  # toy fingerprints are near-identical
         self.assertEqual(len(set(join(pair, self.config))), 2)
         pair[1]["looks"] = self._looks(brim=0.7)
         self.assertEqual(len(set(join(pair, self.config))), 1)
+
+    @staticmethod
+    def _view(x, alike):
+        """A view with the given similarity to the first axis, the rest on axis ``x``."""
+        view = np.zeros((1, 8), dtype=np.float32)
+        view[0, 0], view[0, x] = alike, np.sqrt(1 - alike ** 2)
+        return view
+
+    def test_details_do_not_matter_when_the_look_is_certain(self):
+        cap, headphones = self._looks(brim=0.9), self._looks(headphones=0.9, sleeved=0.9)
+        before, after = self._piece(0, 0, 20, looks=cap), self._piece(0, 900, 20, looks=headphones)
+        before["views"], after["views"] = self._view(1, 1.0), self._view(1, 0.9)
+        self.assertEqual(len(set(join([before, after], IdentityConfig()))), 1)
+        after["views"] = self._view(1, 0.78)
+        self.assertEqual(len(set(join([before, after], IdentityConfig()))), 2)
+
+    def test_small_differences_matter_only_with_a_rival(self):
+        before = self._piece(0, 0, 20, looks=self._looks())
+        after = self._piece(0, 900, 20, looks=self._looks(brim=0.3, headphones=0.3, beard=0.3))
+        # Somebody else, there at the same time as the second piece, looks like the first one too.
+        rival = self._piece(0, 900, 20, x=600, looks=self._looks(brim=0.9, headphones=0.9, beard=0.9))
+        before["views"], after["views"], rival["views"] = self._view(1, 1.0), self._view(1, 0.7), self._view(2, 0.69)
+        self.assertEqual(len(set(join([before, after], IdentityConfig()))), 1)
+        self.assertEqual(len(set(join([before, after, rival], IdentityConfig()))), 3)
 
     def test_same_seat_a_moment_later_needs_less_proof(self):
         config = IdentityConfig(unknown_look=0.0)

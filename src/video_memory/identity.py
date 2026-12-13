@@ -2,7 +2,9 @@
 
 Three kinds of evidence, as a person would use them:
     * the overall look       re-identification fingerprints (``reid``)
-    * telling details        sleeves, headgear, hair, man or woman (``looks``)
+    * telling details        sleeves, headgear, hair, man or woman (``looks``), in doubtful cases: the
+                             answers about one person also vary, so small differences only count when
+                             somebody else looks just as similar, and none do when the look is certain
     * time and place         nobody is in two places at once; somebody who vanishes from a seat
                              and is seen on it a moment later is probably the same person
 When in doubt two pieces stay apart: a person in two parts is easier to live with than two people
@@ -22,6 +24,9 @@ class IdentityConfig:
     join_similarity: float = 0.68  # join people who look at least this alike, after ...
     look_weight: float = 0.3       # ... subtracting this much of the difference in details ...
     unknown_look: float = 0.08     # ... or this, when the details could not be seen ...
+    sure_similarity: float = 0.80  # ... unless they look at least this alike anyway (2: never sure enough) ...
+    clear_look: float = 0.2        # ... and this much difference is noise in the answers and costs nothing ...
+    rival: float = 0.06            # ... except when somebody else looks as alike, give or take this much ...
     same_place: float = 0.08       # ... and adding this if one carries on where the other stopped:
     same_place_gap: float = 10.0   # within this many seconds ...
     same_place_iou: float = 0.3    # ... and with this much overlap
@@ -111,9 +116,19 @@ def join(pieces, config):
     members = {i: [i] for i in range(count)}
     unknown = config.unknown_look if known.any() else 0.0
 
+    def rivals(i):
+        """For each j: does somebody who is certainly not j look as much like i, or the other way round?"""
+        other = (blocked > config.max_conflicts) & alive
+        mine = np.where(other, similar[i], -1.0).max(axis=1)
+        theirs = np.where(other[i], similar, -1.0).max(axis=1)
+        return np.maximum(mine, theirs) >= similar[i] - config.rival
+
     def row(i):
-        penalty = np.where(known & known[i], config.look_weight * difference(looks, looks[i]), unknown)
-        values = similar[i] - penalty + config.same_place * place[i]
+        noise = np.where(rivals(i), 0.0, config.clear_look)
+        differ = np.clip(difference(looks, looks[i]) - noise, 0.0, None)
+        penalty = np.where(known & known[i], config.look_weight * differ, unknown)
+        values = similar[i] + config.same_place * place[i]
+        values = np.where(values >= config.sure_similarity, values, values - penalty)
         values = np.where((blocked[i] > config.max_conflicts) | ~alive, -1.0, values)
         values[i] = -1.0
         return values

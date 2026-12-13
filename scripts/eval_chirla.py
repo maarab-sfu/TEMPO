@@ -29,7 +29,10 @@ from scipy.optimize import linear_sum_assignment  # noqa: E402
 DATA = ROOT / "data" / "datasets" / "chirla"
 OUT = ROOT / "outputs" / "chirla"
 TRAIN = {"seq_004", "seq_026"}
-VARIANTS = ("full", "no_glimpses", "no_details", "no_joining")  # no_glimpses: the system before 2026-12-12
+# full: the system tested in the report. doubtful: the system since 2026-12-13, details only in doubtful cases.
+# no_glimpses: the system before 2026-12-12.
+VARIANTS = ("full", "no_glimpses", "no_details", "no_joining", "doubtful")
+ALWAYS = {"sure_similarity": 2.0, "clear_look": 0.0}  # visual details count in every comparison, as in the report
 MAX_GAP = 2.1        # seconds; the system looks once per second, boxes in between are interpolated
 AWAY = 5.0           # seconds out of view that make a comeback a "return"
 FPS = 30
@@ -87,6 +90,7 @@ def run(chosen):
     from src.object_history import video as videos
     from src.object_history.scan import run_scan
     from src.video_memory import build
+    from src.video_memory.identity import IdentityConfig
     from src.video_memory.people import assign_identities, link_pieces, recognise_glimpses
 
     models, config = build.Models(), build.MemoryConfig()
@@ -111,13 +115,14 @@ def run(chosen):
         scale = (info.width / scan.size[0], info.height / scan.size[1])
         frame_of = {s.index: s.frame for s in scan.samples}
         for variant, target in targets.items():
+            rules = config.identity if variant == "doubtful" else IdentityConfig(**ALWAYS)
             if variant == "no_joining":
                 for track in tracks:
                     track.identity = track.id
             elif tracks:
-                assign_identities(tracks, scan.size, config.identity, None if variant == "no_details" else looks)
-            extra = (recognise_glimpses(tracks, glimpses, scan.size, config.identity)
-                     if variant in ("full", "no_details") else [])
+                assign_identities(tracks, scan.size, rules, None if variant == "no_details" else looks)
+            extra = (recognise_glimpses(tracks, glimpses, scan.size, rules)
+                     if variant in ("full", "no_details", "doubtful") else [])
             write_mot(target, mot_rows(tracks + extra, frame_of, scale))
         seconds = time.perf_counter() - started
         print(f"[{number}/{len(chosen)}] {sequence} {name}: {info.duration:.0f} s of video in {seconds:.0f} s, "

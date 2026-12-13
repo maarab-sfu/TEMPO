@@ -103,3 +103,24 @@ video better than the same model shown sampled or retrieved frames?
 - 2026-12-13, after the question test: no method and no question was changed. The report adds three analyses that were not
   planned: accuracy split by whether the marked person was found, how often each method answers "No" to "same person",
   and intervals for the lookup program. They explain results and are not tests.
+
+## Follow-up: visual details only in doubtful cases
+
+Written on 2026-12-13, after the report and before the new rule was run on any test video.
+
+- **This is not an independent test.** The idea comes from the test result that details lower IDF1, and the test videos
+  have been used once. Only the settings are free of the test set. The results above stay the main ones.
+- New rule in `src/video_memory/identity.py`. Details are ignored when two pieces look at least 0.80 alike without them.
+  Otherwise a difference of up to 0.2 is ignored as noise, unless somebody who is certainly another person looks as
+  alike, give or take 0.06; then all of it counts.
+- Chosen with `scripts/tune_details.py` on development videos only: the CHIRLA training sequences and the bus video. The
+  rule for choosing was fixed before the first score: the highest IDF1 with nobody mixed up on the bus video and at most
+  5% of returns given to the wrong person. Three rounds were tried: sure and clear; those with other weights; and those
+  with the rival rule. The third was added after seeing that the first two mixed people up.
+- Development results, old rule against new (boxes compared twice a second): IDF1 68.4 to 71.9, wrong returns 2.5% to
+  2.7%, people mixed up on the bus 0 of 39 both times. Settings with a higher IDF1 (up to 72.7) mixed up 7 to 11 people
+  there. On the bus, 9 of 10 described people are found both times. Practice questions: 3B model 48.2% both times,
+  program 50.0% to 52.7%.
+- One run on the test set, as method `doubtful`: IDF1 against `full` and `no_details` with the same bootstrap, and the 269
+  CHIRLA questions with the 3B model and the program. The MEVA questions are not repeated. Whatever comes out is reported,
+  and nothing is tuned afterwards.
