@@ -11,6 +11,8 @@ action among three others that do not happen then), averaged over the actions so
 from __future__ import annotations
 
 import argparse
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -38,7 +40,7 @@ class Closeups(torch.utils.data.Dataset):
     """(pictures as uint8 [frames, 3, side, side], answers) of one split."""
 
     def __init__(self, split, change=False):
-        # One file for all pictures, read from disk as needed: the loading processes must not each hold a copy.
+        # One file for all pictures, read from disk as needed: it does not fit in memory.
         self.path, self.change, self.data = DATA / f"{split}.bin", change, None
         sizes, answers = [], []
         fresh = not self.path.is_file()
@@ -117,10 +119,21 @@ def show(result):
         print(f"{name:28}{row['n']:6}{row['choice']:8.1f}{row['ap']:7.1f}", flush=True)
 
 
+def batches(data, order, size, ahead=4):
+    """Batches of the close-ups in ``order``, prepared by threads: on Windows every loading process costs gigabytes."""
+    groups = deque(order[k:k + size] for k in range(0, len(order), size))
+    with ThreadPoolExecutor(8) as pool:
+        waiting = deque()
+        while groups or waiting:
+            while groups and len(waiting) < ahead:
+                waiting.append([pool.submit(data.__getitem__, int(i)) for i in groups.popleft()])
+            items = [job.result() for job in waiting.popleft()]
+            yield torch.stack([x for x, _ in items]), torch.stack([y for _, y in items])
+
+
 def predict(network, data, batch=16):
-    loader = torch.utils.data.DataLoader(data, batch_size=batch, num_workers=4)
     with torch.inference_mode(), torch.autocast("cuda", torch.bfloat16):
-        return torch.cat([network(x.cuda()).float().sigmoid().cpu() for x, _ in loader]).numpy()
+        return torch.cat([network(x.cuda()).float().sigmoid().cpu() for x, _ in batches(data, range(len(data)), batch)]).numpy()
 
 
 def train(args):
@@ -136,18 +149,17 @@ def train(args):
     worth = np.clip(count.max() / count, 1, 10)
     drawn = np.where((data.answers == 1).any(axis=1), ((data.answers == 1) * worth).max(axis=1), 3.0)
     sampler = torch.utils.data.WeightedRandomSampler(drawn, args.per_epoch, generator=torch.Generator().manual_seed(0))
-    loader = torch.utils.data.DataLoader(data, batch_size=args.batch, sampler=sampler, num_workers=6, drop_last=True,
-                                         persistent_workers=True)
+    steps = args.per_epoch // args.batch
     new = [p for n, p in network.named_parameters() if p.requires_grad and n.startswith("head")]
     old = [p for n, p in network.named_parameters() if p.requires_grad and not n.startswith("head")]
     rates = [args.rate * 10, args.rate]
     optimizer = torch.optim.AdamW([{"params": new, "lr": rates[0]}, {"params": old, "lr": rates[1]}], weight_decay=0.05)
-    schedule = torch.optim.lr_scheduler.OneCycleLR(optimizer, rates, total_steps=args.epochs * len(loader), pct_start=0.1)
+    schedule = torch.optim.lr_scheduler.OneCycleLR(optimizer, rates, total_steps=args.epochs * steps, pct_start=0.1)
     best, begun = -1.0, time.perf_counter()
     for epoch in range(1, args.epochs + 1):
         started, total = time.perf_counter(), 0.0
         network.train()
-        for step, (pictures, answers) in enumerate(loader, start=1):
+        for step, (pictures, answers) in enumerate(batches(data, list(sampler)[:steps * args.batch], args.batch), start=1):
             answers = answers.cuda()
             with torch.autocast("cuda", torch.bfloat16):
                 guess = network(pictures.cuda(non_blocking=True))
@@ -160,12 +172,12 @@ def train(args):
             schedule.step()
             total += loss.item()
             if step % 10 == 0:
-                done = (epoch - 1 + step / len(loader)) / args.epochs
+                done = (epoch - 1 + step / steps) / args.epochs
                 left = (time.perf_counter() - begun) * (1 / done - 1) / 60
                 (RESULTS / "progress.txt").write_text(f"{100 * done:.1f} {left:.0f} {epoch} {args.epochs}", encoding="utf-8")
         network.eval()
         result = check(predict(network, held), held.answers)
-        print(f"epoch {epoch}: loss {total / len(loader):.3f}, choice {result['mean']['choice']:.1f}, "
+        print(f"epoch {epoch}: loss {total / steps:.3f}, choice {result['mean']['choice']:.1f}, "
               f"AP {result['mean']['ap']:.1f}, {time.perf_counter() - started:.0f} s", flush=True)
         if result["mean"]["ap"] > best:
             best = result["mean"]["ap"]
