@@ -1,5 +1,5 @@
 {"video":"MEVA bus station camera (30 min)",
-"about":"Who is who, labelled by hand from photo sheets of short unbroken pieces of track. Each piece is a list of sightings [t, x1, y1, x2, y2] at 1280x720; pieces over 30 s are listed every 5 s. People who could not be told apart by eye are left out.",
+"about":"Who is who, labelled by the AI assistant (not by a person) from photo sheets of short unbroken pieces of track. Each piece is a list of sightings [t, x1, y1, x2, y2] at 1280x720; pieces over 30 s are listed every 5 s. People who could not be told apart by eye are left out.",
 "people":{"balding_backpack_man":[
 [[15.0,645,155,755,436],[16.0,610,147,720,436],[17.0,588,137,695,408],[18.0,558,126,660,391],[19.0,550,122,655,368],[20.0,532,110,628,349],[21.0,538,105,632,332],[22.0,515,111,615,342]],
 [[27.0,250,138,352,363],[28.0,241,144,332,374],[29.0,254,143,332,374],[30.0,259,143,330,374],[31.0,246,141,330,374],[32.0,250,143,330,374]],

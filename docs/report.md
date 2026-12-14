@@ -123,7 +123,7 @@ The result in 5.1 led to a new rule. On the development videos, the answers abou
 | No details | 72.2 | 59.6 | 45.0% | 15.7% | 45.4% | 52.8% |
 
 - **Better than before.** IDF1 rises by 1.7 points (interval 0.8 to 2.9), in 6 of the 8 recordings. The development videos had promised 3.5.
-- **Not better than no details on IDF1.** Leaving the details out still scores 1.8 points higher (interval −0.1 to 3.6). In return, the new rule gives fewer returning people somebody else's identity (3.8 points fewer, interval 0.2 to 6.2). It is kept for that reason, and because leaving details out mixed up 14 of 39 people in the development video; the new rule mixed up none.
+- **Not better than no details on IDF1.** Leaving the details out still scores 1.8 points higher (interval −0.1 to 3.6). In return, the new rule gives fewer returning people somebody else's identity (3.8 points fewer, interval 0.2 to 6.2). It is kept for that reason, and because leaving details out mixed up 14 of 39 people in the development video; the new rule mixed up none. (Those 39 people were labelled by the AI assistant, not by a person.)
 - **Questions do not change measurably** (3B model +1.1 points, interval −1.6 to 3.7, p = 0.61).
 - **This is not an independent test.** The idea came from the results on these same videos, so 70.4 is a less strict number than 68.7. A fresh dataset would be needed to confirm it.
 
