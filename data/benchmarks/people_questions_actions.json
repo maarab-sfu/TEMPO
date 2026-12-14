@@ -1,0 +1,3746 @@
+[
+ {
+  "id": "bus.G506_now_0",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 2:48. What does this person do at that moment?",
+  "options": [
+   "stands up",
+   "talks on a phone",
+   "goes out through a door",
+   "puts down an object"
+  ],
+  "answer": 1,
+  "person": "0:111",
+  "window": [
+   35.43,
+   299.97
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 168.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       244.0,
+       238.0,
+       313.3,
+       366.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_1",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 0:49. What does this person do at that moment?",
+  "options": [
+   "uses a phone in the hand",
+   "comes in through a door",
+   "sits down",
+   "puts down an object"
+  ],
+  "answer": 2,
+  "person": "0:111",
+  "window": [
+   48.7,
+   49.67
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 49.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       246.0,
+       229.3,
+       314.7,
+       355.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_2",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 2:35. What does this person do at that moment?",
+  "options": [
+   "stands up",
+   "uses a phone in the hand",
+   "sits down",
+   "comes in through a door"
+  ],
+  "answer": 2,
+  "person": "0:72",
+  "window": [
+   154.7,
+   155.53
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 155.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       958.0,
+       131.3,
+       1006.7,
+       239.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_3",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 3:38. What does this person do at that moment?",
+  "options": [
+   "stands up",
+   "uses a phone in the hand",
+   "comes in through a door",
+   "picks up an object"
+  ],
+  "answer": 1,
+  "person": "0:106",
+  "window": [
+   212.07,
+   223.13
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 218.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       962.7,
+       124.7,
+       1032.7,
+       286.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_4",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 3:46. What does this person do at that moment?",
+  "options": [
+   "uses a phone in the hand",
+   "reads a document",
+   "talks to another person",
+   "picks up an object"
+  ],
+  "answer": 0,
+  "person": "0:107",
+  "window": [
+   224.8,
+   226.8
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 226.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       533.3,
+       202.7,
+       617.3,
+       442.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_5",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 4:50. What does this person do at that moment?",
+  "options": [
+   "talks on a phone",
+   "uses a phone in the hand",
+   "puts down an object",
+   "stands up"
+  ],
+  "answer": 3,
+  "person": "0:99",
+  "window": [
+   289.83,
+   290.5
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 290.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       954.0,
+       144.0,
+       1000.0,
+       242.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_6",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 4:54. What does this person do at that moment?",
+  "options": [
+   "talks on a phone",
+   "sits down",
+   "puts down an object",
+   "goes out through a door"
+  ],
+  "answer": 2,
+  "person": "0:119",
+  "window": [
+   293.57,
+   294.23
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 294.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       293.3,
+       219.3,
+       367.3,
+       352.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_7",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 4:55. What does this person do at that moment?",
+  "options": [
+   "puts down an object",
+   "talks on a phone",
+   "sits down",
+   "comes in through a door"
+  ],
+  "answer": 2,
+  "person": "0:121",
+  "window": [
+   294.33,
+   295.6
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 295.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       300.0,
+       240.0,
+       365.3,
+       352.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_8",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 4:57. What does this person do at that moment?",
+  "options": [
+   "talks on a phone",
+   "talks to another person",
+   "sits down",
+   "uses a phone in the hand"
+  ],
+  "answer": 3,
+  "person": "0:108",
+  "window": [
+   294.77,
+   298.33
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 297.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       832.0,
+       137.3,
+       907.3,
+       303.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_9",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 4:59. What does this person do at that moment?",
+  "options": [
+   "uses a phone in the hand",
+   "goes out through a door",
+   "talks to another person",
+   "sits down"
+  ],
+  "answer": 3,
+  "person": "0:109",
+  "window": [
+   299.0,
+   299.97
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 299.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       875.3,
+       137.3,
+       944.7,
+       302.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_10",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 5:00. What does this person do at that moment?",
+  "options": [
+   "goes out through a door",
+   "puts down an object",
+   "sits down",
+   "stands up"
+  ],
+  "answer": 2,
+  "person": "1:11",
+  "window": [
+   300.0,
+   301.0
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 300.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       888.7,
+       180.0,
+       950.7,
+       294.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_11",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 5:44. What does this person do at that moment?",
+  "options": [
+   "comes in through a door",
+   "puts down an object",
+   "talks to another person",
+   "talks on a phone"
+  ],
+  "answer": 3,
+  "person": "1:1",
+  "window": [
+   300.0,
+   387.6
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 344.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       248.7,
+       241.3,
+       312.7,
+       358.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_12",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 5:05. What does this person do at that moment?",
+  "options": [
+   "comes in through a door",
+   "stands up",
+   "uses a phone in the hand",
+   "puts down an object"
+  ],
+  "answer": 2,
+  "person": "1:11",
+  "window": [
+   300.7,
+   310.13
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 305.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       881.3,
+       176.0,
+       945.3,
+       294.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_13",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 8:00. What does this person do at that moment?",
+  "options": [
+   "stands up",
+   "talks to another person",
+   "reads a document",
+   "uses a phone in the hand"
+  ],
+  "answer": 2,
+  "person": "1:9",
+  "window": [
+   360.73,
+   600.0
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 480.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       299.3,
+       235.3,
+       368.0,
+       353.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_14",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 6:12. What does this person do at that moment?",
+  "options": [
+   "sits down",
+   "goes out through a door",
+   "comes in through a door",
+   "uses a phone in the hand"
+  ],
+  "answer": 3,
+  "person": "1:14",
+  "window": [
+   370.4,
+   372.93
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 372.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       880.0,
+       174.7,
+       943.3,
+       296.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_15",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 6:19. What does this person do at that moment?",
+  "options": [
+   "talks to another person",
+   "talks on a phone",
+   "reads a document",
+   "uses a phone in the hand"
+  ],
+  "answer": 1,
+  "person": "1:15",
+  "window": [
+   376.63,
+   381.4
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 379.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       881.3,
+       171.3,
+       944.7,
+       296.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_16",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 6:38. What does this person do at that moment?",
+  "options": [
+   "sits down",
+   "picks up an object",
+   "uses a phone in the hand",
+   "talks to another person"
+  ],
+  "answer": 2,
+  "person": "1:16",
+  "window": [
+   381.8,
+   414.97
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 398.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       882.0,
+       174.0,
+       945.3,
+       298.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_17",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 7:00. What does this person do at that moment?",
+  "options": [
+   "goes out through a door",
+   "uses a phone in the hand",
+   "reads a document",
+   "sits down"
+  ],
+  "answer": 1,
+  "person": "1:17",
+  "window": [
+   417.1,
+   422.77
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 420.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       881.3,
+       174.7,
+       944.7,
+       297.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_18",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 8:07. What does this person do at that moment?",
+  "options": [
+   "stands up",
+   "sits down",
+   "reads a document",
+   "picks up an object"
+  ],
+  "answer": 0,
+  "person": "1:22",
+  "window": [
+   486.07,
+   487.33
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 487.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       894.7,
+       147.3,
+       954.7,
+       296.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_19",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 8:23. What does this person do at that moment?",
+  "options": [
+   "puts down an object",
+   "comes in through a door",
+   "talks on a phone",
+   "picks up an object"
+  ],
+  "answer": 2,
+  "person": "1:3",
+  "window": [
+   491.17,
+   514.0
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 503.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       248.7,
+       244.7,
+       312.7,
+       358.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_20",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 11:54. What does this person do at that moment?",
+  "options": [
+   "talks on a phone",
+   "comes in through a door",
+   "stands up",
+   "uses a phone in the hand"
+  ],
+  "answer": 3,
+  "person": "2:82",
+  "window": [
+   600.03,
+   827.17
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 714.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       247.3,
+       249.3,
+       315.3,
+       360.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_21",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 11:48. What does this person do at that moment?",
+  "options": [
+   "reads a document",
+   "talks on a phone",
+   "uses a phone in the hand",
+   "picks up an object"
+  ],
+  "answer": 0,
+  "person": "2:1",
+  "window": [
+   600.03,
+   816.57
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 708.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       296.0,
+       234.7,
+       375.3,
+       354.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_22",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 10:55. What does this person do at that moment?",
+  "options": [
+   "sits down",
+   "goes out through a door",
+   "puts down an object",
+   "talks on a phone"
+  ],
+  "answer": 0,
+  "person": "2:9",
+  "window": [
+   654.17,
+   655.57
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 655.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       956.0,
+       151.3,
+       1004.7,
+       240.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_23",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 12:55. What does this person do at that moment?",
+  "options": [
+   "comes in through a door",
+   "talks to another person",
+   "sits down",
+   "stands up"
+  ],
+  "answer": 0,
+  "person": "2:7",
+  "window": [
+   774.0,
+   775.13
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 775.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       592.0,
+       160.0,
+       668.7,
+       320.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_24",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 13:06. What does this person do at that moment?",
+  "options": [
+   "stands up",
+   "talks to another person",
+   "talks on a phone",
+   "uses a phone in the hand"
+  ],
+  "answer": 0,
+  "person": "2:79",
+  "window": [
+   785.67,
+   786.43
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 786.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       950.7,
+       132.7,
+       997.3,
+       240.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_25",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 13:57. What does this person do at that moment?",
+  "options": [
+   "sits down",
+   "reads a document",
+   "picks up an object",
+   "comes in through a door"
+  ],
+  "answer": 1,
+  "person": "2:80",
+  "window": [
+   825.67,
+   847.47
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 837.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       298.0,
+       234.7,
+       377.3,
+       354.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_26",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 14:35. What does this person do at that moment?",
+  "options": [
+   "talks on a phone",
+   "uses a phone in the hand",
+   "sits down",
+   "comes in through a door"
+  ],
+  "answer": 1,
+  "person": "2:84",
+  "window": [
+   850.3,
+   900.03
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 875.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       249.3,
+       248.7,
+       317.3,
+       360.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_27",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 14:36. What does this person do at that moment?",
+  "options": [
+   "goes out through a door",
+   "comes in through a door",
+   "talks to another person",
+   "reads a document"
+  ],
+  "answer": 3,
+  "person": "2:81",
+  "window": [
+   851.63,
+   900.03
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 876.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       296.7,
+       234.0,
+       376.0,
+       354.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_28",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 15:51. What does this person do at that moment?",
+  "options": [
+   "talks to another person",
+   "puts down an object",
+   "reads a document",
+   "picks up an object"
+  ],
+  "answer": 2,
+  "person": "3:61",
+  "window": [
+   900.07,
+   1001.1
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 951.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       298.7,
+       236.0,
+       366.7,
+       350.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_29",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 16:47. What does this person do at that moment?",
+  "options": [
+   "talks to another person",
+   "puts down an object",
+   "reads a document",
+   "stands up"
+  ],
+  "answer": 3,
+  "person": "3:37",
+  "window": [
+   1006.63,
+   1008.3
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1007.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       304.0,
+       230.7,
+       367.3,
+       354.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_30",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 16:48. What does this person do at that moment?",
+  "options": [
+   "talks to another person",
+   "picks up an object",
+   "sits down",
+   "puts down an object"
+  ],
+  "answer": 1,
+  "person": "3:37",
+  "window": [
+   1007.27,
+   1008.2
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1008.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       322.7,
+       204.0,
+       386.7,
+       354.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_31",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 16:54. What does this person do at that moment?",
+  "options": [
+   "talks on a phone",
+   "reads a document",
+   "sits down",
+   "goes out through a door"
+  ],
+  "answer": 3,
+  "person": "3:25",
+  "window": [
+   1011.97,
+   1015.47
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1014.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       562.7,
+       168.7,
+       635.3,
+       322.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_32",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 17:14. What does this person do at that moment?",
+  "options": [
+   "sits down",
+   "uses a phone in the hand",
+   "reads a document",
+   "talks to another person"
+  ],
+  "answer": 0,
+  "person": "3:56",
+  "window": [
+   1033.5,
+   1034.63
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1034.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       950.7,
+       130.7,
+       990.7,
+       238.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_33",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 18:20. What does this person do at that moment?",
+  "options": [
+   "uses a phone in the hand",
+   "comes in through a door",
+   "stands up",
+   "talks on a phone"
+  ],
+  "answer": 1,
+  "person": "3:27",
+  "window": [
+   1099.2,
+   1101.23
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1100.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       570.0,
+       162.0,
+       645.3,
+       311.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_34",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 18:24. What does this person do at that moment?",
+  "options": [
+   "talks on a phone",
+   "talks to another person",
+   "stands up",
+   "puts down an object"
+  ],
+  "answer": 3,
+  "person": "3:41",
+  "window": [
+   1103.03,
+   1104.0
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1104.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       332.7,
+       206.7,
+       411.3,
+       345.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_35",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 18:25. What does this person do at that moment?",
+  "options": [
+   "picks up an object",
+   "uses a phone in the hand",
+   "sits down",
+   "stands up"
+  ],
+  "answer": 2,
+  "person": "3:41",
+  "window": [
+   1103.87,
+   1105.93
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1105.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       330.0,
+       233.3,
+       414.0,
+       345.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_36",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 18:33. What does this person do at that moment?",
+  "options": [
+   "uses a phone in the hand",
+   "sits down",
+   "picks up an object",
+   "stands up"
+  ],
+  "answer": 0,
+  "person": "3:44",
+  "window": [
+   1110.43,
+   1115.93
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1113.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       344.7,
+       224.0,
+       416.0,
+       348.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_37",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 18:35. What does this person do at that moment?",
+  "options": [
+   "puts down an object",
+   "picks up an object",
+   "reads a document",
+   "sits down"
+  ],
+  "answer": 0,
+  "person": "3:44",
+  "window": [
+   1114.5,
+   1115.03
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1115.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       344.0,
+       228.0,
+       412.0,
+       346.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_38",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 18:36. What does this person do at that moment?",
+  "options": [
+   "puts down an object",
+   "goes out through a door",
+   "stands up",
+   "picks up an object"
+  ],
+  "answer": 2,
+  "person": "3:43",
+  "window": [
+   1115.27,
+   1116.2
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1116.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       343.3,
+       200.7,
+       406.0,
+       344.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_39",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 18:42. What does this person do at that moment?",
+  "options": [
+   "picks up an object",
+   "sits down",
+   "stands up",
+   "talks to another person"
+  ],
+  "answer": 0,
+  "person": "3:46",
+  "window": [
+   1121.5,
+   1122.43
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1122.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       340.0,
+       204.0,
+       417.3,
+       348.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_40",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 18:53. What does this person do at that moment?",
+  "options": [
+   "comes in through a door",
+   "picks up an object",
+   "reads a document",
+   "goes out through a door"
+  ],
+  "answer": 3,
+  "person": "3:29",
+  "window": [
+   1130.93,
+   1134.23
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1133.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       570.7,
+       163.3,
+       651.3,
+       312.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_41",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 19:17. What does this person do at that moment?",
+  "options": [
+   "comes in through a door",
+   "stands up",
+   "talks to another person",
+   "sits down"
+  ],
+  "answer": 0,
+  "person": "3:31",
+  "window": [
+   1155.67,
+   1158.27
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1157.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       586.7,
+       159.3,
+       646.0,
+       304.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_42",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 19:25. What does this person do at that moment?",
+  "options": [
+   "picks up an object",
+   "puts down an object",
+   "talks to another person",
+   "reads a document"
+  ],
+  "answer": 1,
+  "person": "3:50",
+  "window": [
+   1164.87,
+   1165.57
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1165.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       316.7,
+       202.0,
+       395.3,
+       346.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_43",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 19:26. What does this person do at that moment?",
+  "options": [
+   "comes in through a door",
+   "stands up",
+   "sits down",
+   "talks to another person"
+  ],
+  "answer": 2,
+  "person": "3:54",
+  "window": [
+   1165.17,
+   1166.47
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1166.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       314.7,
+       238.0,
+       388.0,
+       348.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_44",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 19:32. What does this person do at that moment?",
+  "options": [
+   "talks on a phone",
+   "talks to another person",
+   "puts down an object",
+   "reads a document"
+  ],
+  "answer": 1,
+  "person": "3:34",
+  "window": [
+   1166.97,
+   1176.87
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1172.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       248.7,
+       240.7,
+       314.0,
+       360.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_45",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 19:32. What does this person do at that moment?",
+  "options": [
+   "talks on a phone",
+   "talks to another person",
+   "stands up",
+   "comes in through a door"
+  ],
+  "answer": 1,
+  "person": "3:35",
+  "window": [
+   1166.97,
+   1176.87
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1172.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       328.0,
+       230.0,
+       393.3,
+       349.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_46",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 19:46. What does this person do at that moment?",
+  "options": [
+   "sits down",
+   "uses a phone in the hand",
+   "goes out through a door",
+   "picks up an object"
+  ],
+  "answer": 1,
+  "person": "3:34",
+  "window": [
+   1172.23,
+   1200.03
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1186.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       248.7,
+       243.3,
+       314.0,
+       360.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_47",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 19:49. What does this person do at that moment?",
+  "options": [
+   "puts down an object",
+   "comes in through a door",
+   "reads a document",
+   "talks to another person"
+  ],
+  "answer": 2,
+  "person": "3:57",
+  "window": [
+   1177.17,
+   1200.03
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1189.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       329.3,
+       233.3,
+       396.7,
+       350.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_48",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 20:12. What does this person do at that moment?",
+  "options": [
+   "stands up",
+   "goes out through a door",
+   "picks up an object",
+   "uses a phone in the hand"
+  ],
+  "answer": 3,
+  "person": "4:2",
+  "window": [
+   1200.07,
+   1223.37
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1212.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       248.0,
+       245.3,
+       314.7,
+       360.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_49",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 20:32. What does this person do at that moment?",
+  "options": [
+   "goes out through a door",
+   "picks up an object",
+   "sits down",
+   "reads a document"
+  ],
+  "answer": 3,
+  "person": "4:1",
+  "window": [
+   1200.07,
+   1263.03
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1232.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       332.7,
+       230.0,
+       404.7,
+       349.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_50",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 20:31. What does this person do at that moment?",
+  "options": [
+   "talks to another person",
+   "stands up",
+   "reads a document",
+   "goes out through a door"
+  ],
+  "answer": 1,
+  "person": "4:4",
+  "window": [
+   1229.87,
+   1231.37
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1231.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       244.7,
+       220.0,
+       317.3,
+       358.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_51",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 20:31. What does this person do at that moment?",
+  "options": [
+   "uses a phone in the hand",
+   "picks up an object",
+   "talks on a phone",
+   "puts down an object"
+  ],
+  "answer": 1,
+  "person": "4:4",
+  "window": [
+   1230.53,
+   1231.57
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1231.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       244.7,
+       220.0,
+       317.3,
+       358.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_52",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 21:04. What does this person do at that moment?",
+  "options": [
+   "sits down",
+   "puts down an object",
+   "uses a phone in the hand",
+   "stands up"
+  ],
+  "answer": 3,
+  "person": "4:28",
+  "window": [
+   1263.53,
+   1264.57
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1264.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       942.7,
+       146.0,
+       985.3,
+       242.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_53",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 21:35. What does this person do at that moment?",
+  "options": [
+   "sits down",
+   "picks up an object",
+   "talks on a phone",
+   "goes out through a door"
+  ],
+  "answer": 1,
+  "person": "4:59",
+  "window": [
+   1294.2,
+   1295.7
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1295.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       1060.7,
+       84.0,
+       1102.0,
+       166.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_54",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 21:36. What does this person do at that moment?",
+  "options": [
+   "stands up",
+   "comes in through a door",
+   "puts down an object",
+   "sits down"
+  ],
+  "answer": 2,
+  "person": "4:59",
+  "window": [
+   1295.8,
+   1296.2
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1296.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       1066.0,
+       84.7,
+       1106.7,
+       165.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_55",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 23:14. What does this person do at that moment?",
+  "options": [
+   "talks to another person",
+   "talks on a phone",
+   "stands up",
+   "goes out through a door"
+  ],
+  "answer": 2,
+  "person": "4:9",
+  "window": [
+   1392.87,
+   1394.37
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1394.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       318.0,
+       215.3,
+       390.0,
+       346.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_56",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 23:14. What does this person do at that moment?",
+  "options": [
+   "picks up an object",
+   "talks on a phone",
+   "reads a document",
+   "talks to another person"
+  ],
+  "answer": 0,
+  "person": "4:9",
+  "window": [
+   1393.7,
+   1394.2
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1394.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       318.0,
+       215.3,
+       390.0,
+       346.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_57",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 23:17. What does this person do at that moment?",
+  "options": [
+   "talks to another person",
+   "sits down",
+   "comes in through a door",
+   "puts down an object"
+  ],
+  "answer": 1,
+  "person": "4:16",
+  "window": [
+   1395.87,
+   1397.23
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1397.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       877.3,
+       170.7,
+       954.7,
+       295.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_58",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 23:55. What does this person do at that moment?",
+  "options": [
+   "picks up an object",
+   "goes out through a door",
+   "sits down",
+   "reads a document"
+  ],
+  "answer": 1,
+  "person": "4:12",
+  "window": [
+   1434.6,
+   1436.0
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1435.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       547.3,
+       146.0,
+       624.0,
+       313.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_59",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 24:33. What does this person do at that moment?",
+  "options": [
+   "goes out through a door",
+   "sits down",
+   "picks up an object",
+   "talks on a phone"
+  ],
+  "answer": 1,
+  "person": "4:21",
+  "window": [
+   1472.53,
+   1473.37
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1473.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       952.0,
+       148.7,
+       1008.0,
+       240.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_60",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 25:03. What does this person do at that moment?",
+  "options": [
+   "puts down an object",
+   "talks to another person",
+   "goes out through a door",
+   "reads a document"
+  ],
+  "answer": 2,
+  "person": "5:2",
+  "window": [
+   1500.47,
+   1504.93
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1503.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       585.3,
+       162.7,
+       650.0,
+       307.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_61",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 26:21. What does this person do at that moment?",
+  "options": [
+   "goes out through a door",
+   "talks on a phone",
+   "stands up",
+   "sits down"
+  ],
+  "answer": 2,
+  "person": "5:8",
+  "window": [
+   1580.57,
+   1581.2
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1581.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       892.7,
+       154.7,
+       954.7,
+       290.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_62",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 26:52. What does this person do at that moment?",
+  "options": [
+   "comes in through a door",
+   "talks on a phone",
+   "stands up",
+   "sits down"
+  ],
+  "answer": 2,
+  "person": "5:11",
+  "window": [
+   1611.6,
+   1612.73
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1612.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       800.0,
+       188.7,
+       867.3,
+       306.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_now_63",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 27:02. What does this person do at that moment?",
+  "options": [
+   "puts down an object",
+   "reads a document",
+   "picks up an object",
+   "sits down"
+  ],
+  "answer": 3,
+  "person": "5:12",
+  "window": [
+   1620.9,
+   1622.77
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1622.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       940.7,
+       134.0,
+       996.0,
+       230.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_what_0",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 0:38. What does this person do at about 0:49?",
+  "options": [
+   "reads a document",
+   "comes in through a door",
+   "sits down",
+   "goes out through a door"
+  ],
+  "answer": 2,
+  "person": "0:111",
+  "window": [
+   48.7,
+   49.67
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 38.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       980.0,
+       139.3,
+       1045.3,
+       270.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_what_1",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 7:21. What does this person do at about 7:51?",
+  "options": [
+   "puts down an object",
+   "uses a phone in the hand",
+   "talks to another person",
+   "goes out through a door"
+  ],
+  "answer": 1,
+  "person": "1:22",
+  "window": [
+   452.9,
+   489.23
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 441.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       880.0,
+       174.0,
+       943.3,
+       294.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_what_2",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 7:09. What does this person do at about 8:06?",
+  "options": [
+   "stands up",
+   "comes in through a door",
+   "puts down an object",
+   "talks to another person"
+  ],
+  "answer": 0,
+  "person": "1:22",
+  "window": [
+   486.07,
+   487.33
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 429.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       881.3,
+       173.3,
+       944.7,
+       294.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_what_3",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 19:47. What does this person do at about 19:31?",
+  "options": [
+   "talks to another person",
+   "picks up an object",
+   "stands up",
+   "talks on a phone"
+  ],
+  "answer": 0,
+  "person": "3:34",
+  "window": [
+   1166.97,
+   1176.87
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1187.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       248.7,
+       243.3,
+       314.0,
+       360.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G506_what_4",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "bus.G506",
+  "group": "bus.G506",
+  "duration": 1800.1,
+  "path": "data/datasets/meva_action_test/meva_bus.G506.30min.mp4",
+  "question": "One person is marked at 25:20. What does this person do at about 26:20?",
+  "options": [
+   "reads a document",
+   "stands up",
+   "comes in through a door",
+   "sits down"
+  ],
+  "answer": 1,
+  "person": "5:8",
+  "window": [
+   1580.57,
+   1581.2
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1520.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       879.3,
+       180.7,
+       933.3,
+       290.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hospital.G341_now_0",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "hospital.G341",
+  "group": "hospital.G341",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_hospital.G341.30min.mp4",
+  "question": "One person is marked at 4:04. What does this person do at that moment?",
+  "options": [
+   "uses a phone in the hand",
+   "sits down",
+   "picks up an object",
+   "reads a document"
+  ],
+  "answer": 0,
+  "person": "0:42",
+  "window": [
+   228.97,
+   258.6
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 244.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       291.3,
+       320.0,
+       322.7,
+       400.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G424_now_0",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G424",
+  "group": "school.G424",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_school.G424.30min.mp4",
+  "question": "One person is marked at 2:48. What does this person do at that moment?",
+  "options": [
+   "sits down",
+   "picks up an object",
+   "comes in through a door",
+   "talks to another person"
+  ],
+  "answer": 3,
+  "person": "0:28",
+  "window": [
+   146.2,
+   190.33
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 168.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       639.3,
+       494.0,
+       684.7,
+       598.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G424_now_1",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G424",
+  "group": "school.G424",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_school.G424.30min.mp4",
+  "question": "One person is marked at 2:49. What does this person do at that moment?",
+  "options": [
+   "goes out through a door",
+   "puts down an object",
+   "talks to another person",
+   "stands up"
+  ],
+  "answer": 2,
+  "person": "0:30",
+  "window": [
+   147.27,
+   190.33
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 169.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       668.7,
+       500.7,
+       716.0,
+       600.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G424_now_2",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G424",
+  "group": "school.G424",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_school.G424.30min.mp4",
+  "question": "One person is marked at 4:44. What does this person do at that moment?",
+  "options": [
+   "stands up",
+   "goes out through a door",
+   "talks to another person",
+   "reads a document"
+  ],
+  "answer": 2,
+  "person": "0:60",
+  "window": [
+   279.1,
+   288.4
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 284.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       490.0,
+       458.7,
+       530.7,
+       548.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G424_now_3",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G424",
+  "group": "school.G424",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_school.G424.30min.mp4",
+  "question": "One person is marked at 4:44. What does this person do at that moment?",
+  "options": [
+   "talks to another person",
+   "puts down an object",
+   "picks up an object",
+   "comes in through a door"
+  ],
+  "answer": 0,
+  "person": "0:59",
+  "window": [
+   279.1,
+   288.4
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 284.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       655.3,
+       533.3,
+       707.3,
+       650.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G424_now_4",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G424",
+  "group": "school.G424",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_school.G424.30min.mp4",
+  "question": "One person is marked at 11:15. What does this person do at that moment?",
+  "options": [
+   "sits down",
+   "talks to another person",
+   "stands up",
+   "comes in through a door"
+  ],
+  "answer": 1,
+  "person": "2:20",
+  "window": [
+   663.57,
+   685.87
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 675.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       657.3,
+       496.0,
+       712.0,
+       610.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G424_now_5",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G424",
+  "group": "school.G424",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_school.G424.30min.mp4",
+  "question": "One person is marked at 14:27. What does this person do at that moment?",
+  "options": [
+   "uses a phone in the hand",
+   "reads a document",
+   "stands up",
+   "sits down"
+  ],
+  "answer": 0,
+  "person": "2:50",
+  "window": [
+   863.47,
+   871.33
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 867.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       1014.7,
+       426.0,
+       1068.7,
+       518.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G424_now_6",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G424",
+  "group": "school.G424",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_school.G424.30min.mp4",
+  "question": "One person is marked at 16:42. What does this person do at that moment?",
+  "options": [
+   "stands up",
+   "uses a phone in the hand",
+   "talks to another person",
+   "talks on a phone"
+  ],
+  "answer": 2,
+  "person": "3:57",
+  "window": [
+   991.73,
+   1012.5
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1002.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       730.7,
+       490.0,
+       786.7,
+       607.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G424_now_7",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G424",
+  "group": "school.G424",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_school.G424.30min.mp4",
+  "question": "One person is marked at 17:52. What does this person do at that moment?",
+  "options": [
+   "picks up an object",
+   "stands up",
+   "talks to another person",
+   "sits down"
+  ],
+  "answer": 2,
+  "person": "3:39",
+  "window": [
+   1062.8,
+   1082.2
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1072.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       634.7,
+       450.0,
+       687.3,
+       550.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G424_now_8",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G424",
+  "group": "school.G424",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_school.G424.30min.mp4",
+  "question": "One person is marked at 17:58. What does this person do at that moment?",
+  "options": [
+   "picks up an object",
+   "comes in through a door",
+   "talks to another person",
+   "puts down an object"
+  ],
+  "answer": 2,
+  "person": "3:41",
+  "window": [
+   1069.4,
+   1087.57
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1078.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       605.3,
+       471.3,
+       662.7,
+       580.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G424_now_9",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G424",
+  "group": "school.G424",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_school.G424.30min.mp4",
+  "question": "One person is marked at 18:02. What does this person do at that moment?",
+  "options": [
+   "puts down an object",
+   "sits down",
+   "talks to another person",
+   "reads a document"
+  ],
+  "answer": 2,
+  "person": "3:43",
+  "window": [
+   1071.57,
+   1091.87
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1082.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       662.7,
+       440.0,
+       722.7,
+       540.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G424_now_10",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G424",
+  "group": "school.G424",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_school.G424.30min.mp4",
+  "question": "One person is marked at 18:18. What does this person do at that moment?",
+  "options": [
+   "puts down an object",
+   "uses a phone in the hand",
+   "talks to another person",
+   "sits down"
+  ],
+  "answer": 2,
+  "person": "3:46",
+  "window": [
+   1086.37,
+   1109.43
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1098.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       684.0,
+       458.7,
+       742.7,
+       557.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G424_now_11",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G424",
+  "group": "school.G424",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_school.G424.30min.mp4",
+  "question": "One person is marked at 18:34. What does this person do at that moment?",
+  "options": [
+   "reads a document",
+   "talks on a phone",
+   "comes in through a door",
+   "uses a phone in the hand"
+  ],
+  "answer": 3,
+  "person": "3:75",
+  "window": [
+   1105.2,
+   1123.07
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1114.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       987.3,
+       530.7,
+       1034.7,
+       648.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G424_now_12",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G424",
+  "group": "school.G424",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_school.G424.30min.mp4",
+  "question": "One person is marked at 18:38. What does this person do at that moment?",
+  "options": [
+   "talks on a phone",
+   "stands up",
+   "sits down",
+   "talks to another person"
+  ],
+  "answer": 3,
+  "person": "3:32",
+  "window": [
+   1108.33,
+   1127.5
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1118.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       912.0,
+       550.7,
+       966.7,
+       671.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G424_now_13",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G424",
+  "group": "school.G424",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_school.G424.30min.mp4",
+  "question": "One person is marked at 19:09. What does this person do at that moment?",
+  "options": [
+   "reads a document",
+   "comes in through a door",
+   "puts down an object",
+   "talks to another person"
+  ],
+  "answer": 3,
+  "person": "3:34",
+  "window": [
+   1135.17,
+   1162.7
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1149.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       690.7,
+       454.7,
+       742.0,
+       554.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G424_now_14",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G424",
+  "group": "school.G424",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_school.G424.30min.mp4",
+  "question": "One person is marked at 22:58. What does this person do at that moment?",
+  "options": [
+   "talks on a phone",
+   "goes out through a door",
+   "uses a phone in the hand",
+   "picks up an object"
+  ],
+  "answer": 3,
+  "person": "4:31",
+  "window": [
+   1377.37,
+   1378.1
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1378.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       546.0,
+       438.7,
+       584.7,
+       518.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G424_what_0",
+  "dataset": "meva",
+  "kind": "what",
+  "video": "school.G424",
+  "group": "school.G424",
+  "duration": 1800.0,
+  "path": "data/datasets/meva_action_test/meva_school.G424.30min.mp4",
+  "question": "One person is marked at 14:07. What does this person do at about 14:27?",
+  "options": [
+   "uses a phone in the hand",
+   "stands up",
+   "talks on a phone",
+   "sits down"
+  ],
+  "answer": 0,
+  "person": "2:50",
+  "window": [
+   863.47,
+   871.33
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 847.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       810.0,
+       590.0,
+       870.0,
+       719.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G505_now_0",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G505",
+  "group": "bus.G505",
+  "duration": 1800.4,
+  "path": "data/datasets/meva_action_test/meva_bus.G505.30min.mp4",
+  "question": "One person is marked at 17:13. What does this person do at that moment?",
+  "options": [
+   "uses a phone in the hand",
+   "picks up an object",
+   "stands up",
+   "puts down an object"
+  ],
+  "answer": 1,
+  "person": "3:82",
+  "window": [
+   1032.8,
+   1033.77
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1033.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       588.0,
+       250.7,
+       665.3,
+       413.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G505_now_1",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G505",
+  "group": "bus.G505",
+  "duration": 1800.4,
+  "path": "data/datasets/meva_action_test/meva_bus.G505.30min.mp4",
+  "question": "One person is marked at 17:43. What does this person do at that moment?",
+  "options": [
+   "comes in through a door",
+   "puts down an object",
+   "talks on a phone",
+   "uses a phone in the hand"
+  ],
+  "answer": 1,
+  "person": "3:44",
+  "window": [
+   1062.57,
+   1063.53
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1063.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       560.0,
+       242.0,
+       624.0,
+       396.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G505_now_2",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G505",
+  "group": "bus.G505",
+  "duration": 1800.4,
+  "path": "data/datasets/meva_action_test/meva_bus.G505.30min.mp4",
+  "question": "One person is marked at 17:46. What does this person do at that moment?",
+  "options": [
+   "uses a phone in the hand",
+   "talks on a phone",
+   "sits down",
+   "puts down an object"
+  ],
+  "answer": 3,
+  "person": "3:53",
+  "window": [
+   1066.0,
+   1066.97
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1066.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       544.0,
+       230.0,
+       603.3,
+       376.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G505_now_3",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G505",
+  "group": "bus.G505",
+  "duration": 1800.4,
+  "path": "data/datasets/meva_action_test/meva_bus.G505.30min.mp4",
+  "question": "One person is marked at 17:51. What does this person do at that moment?",
+  "options": [
+   "uses a phone in the hand",
+   "picks up an object",
+   "puts down an object",
+   "goes out through a door"
+  ],
+  "answer": 1,
+  "person": "3:59",
+  "window": [
+   1070.5,
+   1071.13
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1071.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       499.3,
+       232.7,
+       557.3,
+       372.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G505_now_4",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G505",
+  "group": "bus.G505",
+  "duration": 1800.4,
+  "path": "data/datasets/meva_action_test/meva_bus.G505.30min.mp4",
+  "question": "One person is marked at 17:58. What does this person do at that moment?",
+  "options": [
+   "comes in through a door",
+   "reads a document",
+   "picks up an object",
+   "uses a phone in the hand"
+  ],
+  "answer": 2,
+  "person": "3:70",
+  "window": [
+   1077.03,
+   1078.0
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1078.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       239.3,
+       236.0,
+       306.7,
+       351.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G505_now_5",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G505",
+  "group": "bus.G505",
+  "duration": 1800.4,
+  "path": "data/datasets/meva_action_test/meva_bus.G505.30min.mp4",
+  "question": "One person is marked at 17:58. What does this person do at that moment?",
+  "options": [
+   "uses a phone in the hand",
+   "reads a document",
+   "goes out through a door",
+   "puts down an object"
+  ],
+  "answer": 3,
+  "person": "3:70",
+  "window": [
+   1077.47,
+   1078.13
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1078.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       239.3,
+       236.0,
+       306.7,
+       351.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G505_now_6",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G505",
+  "group": "bus.G505",
+  "duration": 1800.4,
+  "path": "data/datasets/meva_action_test/meva_bus.G505.30min.mp4",
+  "question": "One person is marked at 18:13. What does this person do at that moment?",
+  "options": [
+   "puts down an object",
+   "talks to another person",
+   "sits down",
+   "picks up an object"
+  ],
+  "answer": 1,
+  "person": "3:115",
+  "window": [
+   1087.37,
+   1098.3
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1093.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       461.3,
+       208.0,
+       518.0,
+       355.3
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bus.G505_now_7",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "bus.G505",
+  "group": "bus.G505",
+  "duration": 1800.4,
+  "path": "data/datasets/meva_action_test/meva_bus.G505.30min.mp4",
+  "question": "One person is marked at 18:13. What does this person do at that moment?",
+  "options": [
+   "puts down an object",
+   "reads a document",
+   "talks on a phone",
+   "talks to another person"
+  ],
+  "answer": 3,
+  "person": "3:116",
+  "window": [
+   1087.37,
+   1098.3
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1093.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       481.3,
+       230.7,
+       546.0,
+       374.0
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G339_now_0",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G339",
+  "group": "school.G339",
+  "duration": 1800.9,
+  "path": "data/datasets/meva_action_test/meva_school.G339.30min.mp4",
+  "question": "One person is marked at 23:10. What does this person do at that moment?",
+  "options": [
+   "uses a phone in the hand",
+   "talks to another person",
+   "goes out through a door",
+   "picks up an object"
+  ],
+  "answer": 1,
+  "person": "4:30",
+  "window": [
+   1383.97,
+   1396.4
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1390.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       387.3,
+       336.0,
+       430.7,
+       422.7
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "school.G339_now_1",
+  "dataset": "meva",
+  "kind": "now",
+  "video": "school.G339",
+  "group": "school.G339",
+  "duration": 1800.9,
+  "path": "data/datasets/meva_action_test/meva_school.G339.30min.mp4",
+  "question": "One person is marked at 24:21. What does this person do at that moment?",
+  "options": [
+   "talks on a phone",
+   "goes out through a door",
+   "stands up",
+   "picks up an object"
+  ],
+  "answer": 0,
+  "person": "4:72",
+  "window": [
+   1459.83,
+   1462.0
+  ],
+  "marks": [
+   {
+    "frame": null,
+    "t": 1461.0,
+    "people": [
+     {
+      "label": "",
+      "box": [
+       1090.0,
+       83.3,
+       1142.7,
+       172.0
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]

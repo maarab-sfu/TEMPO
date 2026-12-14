@@ -152,3 +152,13 @@ Written on 2026-12-13, before any recogniser was trained and before any of these
 - Main comparison: the recogniser against `notes` on `now`, accuracy averaged over the actions so that frequent ones do not
   dominate, 95% interval from a bootstrap over the cameras. It goes into the system only if that interval is above zero.
 - One run. Whatever comes out is reported.
+
+Fixed on 2026-12-13 before the test videos were looked at or run:
+
+- Recogniser: V-JEPA 2 ViT-L, its last 4 of 24 layers, its pooling and a new last layer taught for 6 rounds of 6,000
+  close-ups; round 4 kept, the best on validation (average precision 77.2). Weights SHA-256 `6f4b2bf02e52426d…`.
+- An answer is the option with the highest mean over three close-ups, at -0.5, 0 and +0.5 s.
+- Validation, labelled boxes, right action among four, averaged over the actions: recogniser 93.0%, 3B model 69.4% (the
+  latter on at most 60 close-ups of each action).
+- Development questions on bus.G331, the system's own tracks, `now`, averaged over the actions: question alone 21.0%,
+  32 frames 33.5%, 3B model with the close-up 70.2%, `notes` 71.0%, recogniser 92.5%.
