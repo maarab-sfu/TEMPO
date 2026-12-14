@@ -37,6 +37,7 @@ MEVA = {"test": [(ROOT / "data/datasets/meva_test", c) for c in
         "actions": [(ROOT / "data/datasets/meva_action_test", c) for c in
                     ("bus.G506", "hospital.G341", "school.G424", "school.G328", "bus.G505", "school.G339")],
         "actions_dev": [(ROOT / "data/datasets/meva_demo", "bus.G331")]}
+SMALL = (60, 80)   # ... and of the people in the split actions_small
 PER_ACTION = 12    # test 3: questions about one action per video
 PER_VIDEO = 2      # CHIRLA questions of each kind per video
 MIN_HEIGHT = 80    # pixels, so that the marked person can be recognised
@@ -273,6 +274,9 @@ def spread(acts, rng, most):
     return sorted((a for rows in kinds.values() for a in rng.sample(rows, min(most, len(rows)))), key=lambda a: a[1])
 
 
+MEVA["actions_small"] = MEVA["actions"]
+
+
 def meva_questions(split, rng):
     out, short = [], split.startswith("actions")
     for folder, camera in MEVA[split]:
@@ -299,7 +303,8 @@ def meva_questions(split, rng):
                         "marks": [{"frame": None, "t": t, "people": people}]})
 
         def big(box):
-            return box[3] - box[1] >= MIN_HEIGHT
+            height = box[3] - box[1]
+            return SMALL[0] <= height < SMALL[1] if split == "actions_small" else height >= MIN_HEIGHT
 
         def alone(person, t):
             mine = boxes[person][t]
@@ -323,6 +328,8 @@ def meva_questions(split, rng):
                 options, answer = shuffled(rng, ACTIONS[name], wrong_actions(person, start, end))
                 add("now", f"One person is marked at {clock(t)}. What does this person do at that moment?", options,
                     answer, t, [{"label": "", "box": boxes[person][t]}], person, (start, end))
+            if split == "actions_small":
+                continue
 
         def earlier(act):
             """Seconds at which the person can be marked, well away from the action; before it if possible."""
@@ -365,7 +372,7 @@ def _array(rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--split", choices=("dev", "test", "actions", "actions_dev"), default="test")
+    parser.add_argument("--split", choices=("dev", "test", "actions", "actions_small", "actions_dev"), default="test")
     args = parser.parse_args()
     rng = random.Random(0)
     people = [] if args.split.startswith("actions") else chirla_questions("train" if args.split == "dev" else "test", rng)

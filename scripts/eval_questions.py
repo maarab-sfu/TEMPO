@@ -498,7 +498,7 @@ def score_actions(questions, target, new="actions", old="notes", same_room="bus.
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("action", choices=("run", "score"))
-    parser.add_argument("--split", choices=("dev", "test", "actions", "actions_dev"), required=True)
+    parser.add_argument("--split", choices=("dev", "test", "actions", "actions_small", "actions_dev"), required=True)
     parser.add_argument("--methods", nargs="+", default=["blind", "uniform", "clip", "near", "notes", "lookup"])
     parser.add_argument("--dataset", choices=("chirla", "meva"))
     args = parser.parse_args()

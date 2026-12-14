@@ -162,3 +162,12 @@ Fixed on 2026-12-13 before the test videos were looked at or run:
   latter on at most 60 close-ups of each action).
 - Development questions on bus.G331, the system's own tracks, `now`, averaged over the actions: question alone 21.0%,
   32 frames 33.5%, 3B model with the close-up 70.2%, `notes` 71.0%, recogniser 92.5%.
+
+Added on 2026-12-13 after counting the questions and before any result on these videos was seen:
+
+- The rules above give only 90 questions of the kind `now`, 64 of them from bus.G506, and none from school.G328: in most of
+  these cameras people stand far away, and a marked person must be at least 80 pixels tall. The test and the rule for
+  using the recogniser stay as they are; with so few cameras its interval says little about new ones.
+- Second set, `actions_small`: the same videos and rules, `now` only, people 60 to 80 pixels tall (60 was the smallest in
+  training). It shows whether the result holds on the other cameras and for small people. It is reported next to the main
+  test and does not change the decision.
