@@ -27,6 +27,8 @@ object-history pipeline (who left it, who took it).
 | scenes | Qwen2.5-VL-3B captions one frame every 10 s | 1.5 min |
 | summary | Per-minute summaries and a whole-video summary written from the notes above | 2.0 min |
 
+Short actions are recognised when a question is asked, not here: see below.
+
 About 13 minutes plus fingerprinting for a 30-minute video (121 people in 694 tracks, 181 scene notes). Every stage is cached,
 so an interrupted build resumes.
 
@@ -40,6 +42,13 @@ The question's **time range** ("first 5 minutes", "between 2:00 and 4:30", "afte
 | person | "What does the guy in the grey hoodie do?" | 1. Score every person in the time range by measured clothing colours, words in their description and CLIP. 2. Check the 12 best twice, on views from up to three of their tracks: SAM 3.1 must detect the phrase *on that person* (not a neighbour), and Qwen must answer "yes" to "Is this a ⟨description⟩?" (probability from its logits). 3. Tell the story of all their tracks: for each phase (standing, sitting, walking), how the person moved (from the track geometry) plus a Qwen caption of a crop around them. Qwen also checks "Is this person sitting down?" every few seconds, and every second around a change, which times when they sit down and get up; Qwen writes a short answer from that timeline only, followed by the exact first and last sighting. Other people are offered in case the wrong one was picked. A question that fits many people ("what does this guy do?") is answered with "Which person do you mean?" and photos to click; "he" and "she" mean the person talked about before, if there is one. Questions with "when" or "timestamps" get the timeline itself instead of Qwen's retelling. Questions about being in view (when somebody comes, leaves or returns, how often, how long, "is he there at 12:30?") are answered by a program from the tracked times (`presence.py`), not by Qwen. |
 | scene | "What happens in the last 3 minutes?" | Summaries and captions of the window; for specific questions, CLIP-retrieved frames plus nearby notes go to Qwen. |
 | object | "Who took the bag?" | The object-history pipeline below. |
+
+**Short actions** (`src/video_memory/actions.py`). The rest of the memory looks once per second, but putting a bag down takes
+about half a second. So for person questions, V-JEPA 2 [[17]](#ref-17), already taught hand actions [[18]](#ref-18), looks at close-ups of that person (16 pictures over
+2 s). It was fine-tuned here on ten MEVA actions. Asked about a moment ("what does he do at 1:48?"), TEMPO names the most
+likely of the ten. Unasked, it only reports sitting down, standing up, reading, using a phone and talking to somebody:
+picking up, putting down and using a door gave too many false alarms. This part is optional and needs weights you train
+yourself (below); without them TEMPO answers as before.
 
 ### 3. Object history (`src/object_history/`)
 
@@ -76,6 +85,9 @@ Models:
   Hugging Face on first use. All are public, so no login is needed and a stored (possibly expired) Hugging Face token is
   not sent. Once they are cached, `HF_HUB_OFFLINE=1` skips the Hub entirely (the CLI scripts do
   this by default).
+- **Action recogniser** (optional): `models/actions.safetensors` (200 MB) is not in this repository, because GitHub does not
+  take files that large. Train it in about 95 minutes, after preparing the data (see "Short actions" under Evaluation). Its base
+  model, V-JEPA 2 ViT-L (1.5 GB, MIT licence), downloads on first use.
 
 ### Docker
 
@@ -171,8 +183,8 @@ second row is a follow-up prompted by the first test, so it is not an independen
 | Qwen2.5-VL-7B, 32 even frames | 33.8% | 29.7% |
 | Question only | 34.6% | 32.8% |
 
-The memory helps with leaving and returning (9.3 points over even frames, 95% interval 1.1 to 19.4). It does not help
-with short actions. The visual details cost 3.5 IDF1 points; using them only in doubtful cases wins back about half and
+The memory helps with leaving and returning (9.3 points over even frames, 95% interval 1.1 to 19.4). It did not help
+with short actions, which led to the recogniser below. The visual details cost 3.5 IDF1 points; using them only in doubtful cases wins back about half and
 still gives fewer people somebody else's identity than leaving them out.
 
 ```bash
@@ -187,6 +199,35 @@ python scripts/eval_questions.py run --split test --methods blind uniform clip n
     notes:no_details notes:no_joining notes:botsort_yolo11x uniform7b notes:doubtful lookup:doubtful
 python scripts/eval_questions.py score --split test
 python scripts/make_report.py                  # figures and PDF; needs matplotlib, mistune and Chrome or Edge
+```
+
+### Short actions
+
+Which of four actions does the marked person do at this moment? Six MEVA cameras that were used neither for training nor
+for any choice, one run, accuracy averaged over the actions (chance 25%; report, section 5.5):
+
+| Method | Main test (90 questions) | Small people, 60 to 80 px (73) |
+|---|---|---|
+| **TEMPO now, with the recogniser** | **92.5%** | **98.4%** |
+| Qwen2.5-VL-3B with the same close-up | 62.9% | 57.1% |
+| TEMPO before | 54.2% | 33.9% |
+| Qwen2.5-VL-3B, 32 frames around the moment | 42.8% | 38.0% |
+| Question only | 34.4% | 28.2% |
+
+The gain over TEMPO before is 38 points (95% interval 32 to 84), but 64 of the 90 questions come from one camera. Without
+options, the first choice among all ten actions is right in 79% and 85%. Reported unasked: reading 68% right and 93%
+found, sitting down 75% and 50%, standing up 62% and 57%, using a phone 95% and 19%, talking to somebody 51% and 3%.
+
+```bash
+python scripts/make_action_clips.py --split train    # downloads and cuts 150 clips, keeps about 10 GB
+python scripts/make_action_clips.py --split val
+python scripts/train_actions.py                      # -> models/actions.safetensors; goes on after a crash
+python scripts/fetch_meva_test.py --actions
+python scripts/eval_questions.py run --split actions --methods blind near notes closeup actions
+python scripts/eval_questions.py score --split actions          # the same with --split actions_small
+python scripts/eval_action_moment.py --split actions
+python scripts/eval_action_timeline.py look --split actions
+python scripts/eval_action_timeline.py score --split actions
 ```
 
 ### Who is who
@@ -307,8 +348,11 @@ small case sets are sanity checks, not benchmark scores.
   splits: one person can appear as two or three entries. People seen only as a sliver can still be confused;
   somebody who changes clothes becomes a new person.
 - **Small people.** Qwen2.5-VL-3B sees people that are ~100 px tall; it sometimes gets gender or
-  details wrong (it called the woman in blue "male" twice), and many quick changes
-  (standing up, entering) are still missed.
+  details wrong (it called the woman in blue "male" twice).
+- **Actions nobody asks about.** The recogniser knows ten actions from MEVA's surveillance videos. Unasked, it misses most phone
+  use and conversations, and does not report picking up, putting down or doors. Asked about a moment when none of
+  the ten happens, it may still name one.
+- **Short actions make person answers slower**, by up to 40 s for somebody who is in view for long.
 - **Summaries** come from a 3B model and stay generic for long videos.
 - **Fixed cameras** suit the object-history and movement reasoning; edited videos (cuts) only get
   the caption- and frame-based answers.
@@ -351,3 +395,8 @@ Compared methods:
 14. <a id="ref-14"></a>**BoT-SORT.** Aharon et al., *BoT-SORT: Robust Associations Multi-Pedestrian Tracking*, 2022. [arXiv:2206.14651](https://arxiv.org/abs/2206.14651)
 15. <a id="ref-15"></a>**YOLO11.** Jocher and Qiu, *Ultralytics YOLO11*, 2024. [code](https://github.com/ultralytics/ultralytics) (AGPL-3.0, used for the comparison only)
 16. <a id="ref-16"></a>**4-bit compression.** Dettmers et al., *QLoRA: Efficient Finetuning of Quantized LLMs*, 2023. [arXiv:2305.14314](https://arxiv.org/abs/2305.14314); Qwen2.5-VL-7B is from [[4]](#ref-4)
+
+Short actions:
+
+17. <a id="ref-17"></a>**V-JEPA 2.** Assran et al., *V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning*, 2025. [arXiv:2506.09985](https://arxiv.org/abs/2506.09985), [model](https://huggingface.co/facebook/vjepa2-vitl-fpc16-256-ssv2)
+18. <a id="ref-18"></a>**Something-Something.** Goyal et al., *The "something something" video database for learning and evaluating visual common sense*, ICCV 2017. [arXiv:1706.04261](https://arxiv.org/abs/1706.04261). The V-JEPA 2 weights used here were already taught on it by their authors

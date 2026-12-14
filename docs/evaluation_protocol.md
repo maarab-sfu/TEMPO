@@ -184,3 +184,11 @@ videos:
   - *Asked about a moment:* the first choice among all ten actions (`scripts/eval_action_moment.py`); on bus.G331 77%
     right, and 82% when it is at least 50% sure, which is when TEMPO says it.
 - These do not change the decision above; they say how far it carries over to the app.
+
+Results, 2026-12-13 (one run each, nothing changed afterwards; full tables in section 5.5 of the report):
+
+- Main test: recogniser 92.5%, `notes` 54.2%, difference 38.3 points, interval 32.2 to 83.9. It is above zero, so the
+  recogniser became part of the system. Without bus.G506: 81.7% and 34.3%, difference 47.3 (25.6 to 100.0).
+- `actions_small`: 98.4% and 33.9%. `what`, only 6 questions: 6 and 4 right.
+- First choice among ten: 79% of 90 and 85% of 73; when at least 50% sure, 79% and 85%.
+- Unasked: lower than on bus.G331 and incomplete, most of all for talking to somebody.
