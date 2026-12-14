@@ -47,6 +47,33 @@ class CloseupTests(unittest.TestCase):
         self.assertTrue((np.diff(seen) > 0).all())
 
 
+class TimelineTests(unittest.TestCase):
+    def seen(self, n, **sure):
+        out = np.zeros((n, len(actions.ACTIONS)))
+        for action, values in sure.items():
+            for t, value in values.items():
+                out[t, actions.ACTIONS.index(action.replace("_", " "))] = value
+        return out
+
+    def test_a_short_action_is_one_moment(self):
+        seen = self.seen(20, sits_down={4: 0.7, 5: 0.9, 6: 0.8, 15: 0.6})
+        found = actions.timeline(range(20), seen, {"sits down": 0.5})
+        self.assertEqual([f[:3] for f in found], [(5, 5, "sits down"), (15, 15, "sits down")])
+
+    def test_a_lasting_action_is_joined_over_gaps(self):
+        seen = self.seen(40, talks_on_a_phone={3: 0.9, 4: 0.9, 7: 0.9, 30: 0.9})
+        found = actions.timeline(range(40), seen, {"talks on a phone": 0.5})
+        self.assertEqual([f[:3] for f in found], [(3, 7, "talks on a phone")])  # a single moment is not enough
+
+    def test_an_action_without_a_limit_is_not_reported(self):
+        self.assertEqual(actions.timeline(range(5), self.seen(5, sits_down={2: 1.0}), {"stands up": 0.5}), [])
+
+    def test_small_people_are_not_judged(self):
+        rows = [[0.0, 0, 0, 20, 100, 0.9], [1.0, 0, 0, 20, 30, 0.9], [1.4, 0, 0, 20, 100, 0.9]]
+        self.assertEqual([t for t, _ in actions.moments_of(rows, 1280)], [0.0, 1.4])
+        self.assertEqual(actions.moments_of(rows, 4000), [])
+
+
 class ActionScoreTests(unittest.TestCase):
     def test_a_frequent_action_does_not_dominate(self):
         correct = np.array([1.0] * 9 + [0.0])

@@ -8,6 +8,7 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 import cv2
 import numpy as np
@@ -18,6 +19,7 @@ from src.video_memory import ask as asking
 from src.video_memory import colors as colours
 from src.video_memory import describe as text
 from src.video_memory import looks as details
+from src.video_memory.actions import ACTIONS, LIMITS
 from src.video_memory.build import MemoryConfig, Models, build_memory, load_memory
 from src.video_memory.identity import IdentityConfig, join, views_of
 from src.video_memory.looks import QUESTIONS
@@ -470,7 +472,8 @@ class EndToEndTests(unittest.TestCase):
         cls.video = root / "hallway.avi"
         make_video(cls.video)
         cls.segmenter, cls.vlm = FakeSegmenter(), FakeVLM()
-        cls.models = Models(segmenter=cls.segmenter, vlm=cls.vlm, clip=FakeClip(), reid=FakeReID())
+        cls.models = Models(segmenter=cls.segmenter, vlm=cls.vlm, clip=FakeClip(), reid=FakeReID(),
+                            actions=lambda: None)
         cls.cache = root / "memory"
         cls.folder = build_memory(cls.video, cls.cache, MemoryConfig(scene_seconds=10.0), cls.models)
         cls.memory = load_memory(cls.folder)
@@ -507,6 +510,33 @@ class EndToEndTests(unittest.TestCase):
         self.assertTrue(any("comes in from the left" in fact for fact in result["facts"]), result["facts"])
         for item in result["evidence"]:
             self.assertTrue((Path(result["run_dir"]) / item["image"]).is_file())
+
+    def test_recognised_actions_are_told_at_their_time(self):
+        def recogniser(info, moments):
+            out = np.zeros((len(moments), len(ACTIONS)))
+            out[[round(t) == 9 for t, _ in moments], ACTIONS.index("picks up an object")] = 0.99
+            return out
+
+        models = Models(segmenter=self.segmenter, vlm=self.vlm, clip=FakeClip(), reid=FakeReID(), actions=lambda: recogniser)
+        with mock.patch.dict(LIMITS, {"picks up an object": 0.5}):
+            result = asking.ask(self.folder, "What does the woman in the blue top do in the first 30 seconds?", models)
+        told = [fact for fact in result["facts"] if "At 0:09: picks up an object." in fact]
+        self.assertEqual(len(told), 1, result["facts"])
+        shown = [e for e in result["evidence"] if e.get("action")]
+        self.assertEqual([e["caption"] for e in shown], ["picks up an object"])
+        self.assertTrue((Path(result["run_dir"]) / shown[0]["image"]).is_file())
+
+    def test_a_question_about_a_second_gets_the_likeliest_action(self):
+        def recogniser(info, moments):
+            out = np.zeros((len(moments), len(ACTIONS)))
+            out[[abs(t - 9) < 1 for t, _ in moments], ACTIONS.index("puts down an object")] = 0.9
+            return out
+
+        models = Models(segmenter=self.segmenter, vlm=self.vlm, clip=FakeClip(), reid=FakeReID(), actions=lambda: recogniser)
+        result = asking.ask(self.folder, "What does the woman in the blue top do at 0:09?", models)
+        self.assertTrue(result["answer"].startswith("At 0:09 it looks like this person puts down an object."), result["answer"])
+        later = asking.ask(self.folder, "What does the woman in the blue top do at 0:14?", models)
+        self.assertNotIn("it looks like", later["answer"])  # not sure enough: nothing is said
 
     def test_a_glimpse_does_not_decide_who_is_meant(self):
         def person(identity, description, count, **more):
@@ -617,7 +647,8 @@ class ApiTests(unittest.TestCase):
         cls.api, cls.saved = api, (api.CACHE, api._video, api.models)
         api.CACHE = root / "memory"
         api._video = lambda video_id: video
-        fakes = Models(segmenter=FakeSegmenter(), vlm=FakeVLM(), clip=FakeClip(), reid=FakeReID())
+        fakes = Models(segmenter=FakeSegmenter(), vlm=FakeVLM(), clip=FakeClip(), reid=FakeReID(),
+                            actions=lambda: None)
         api.models = lambda: fakes
         cls.client = TestClient(app)
 

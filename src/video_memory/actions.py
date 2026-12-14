@@ -21,6 +21,13 @@ FRAMES = 16      # pictures in a close-up
 SECONDS = 2.0    # ... spread over this long
 SIDE = 256       # pixels
 WIDTH = 1280     # the video is brought to this width first, as in training
+LASTING = {"uses a phone in the hand", "talks on a phone", "talks to another person", "reads a document"}
+# Least probability to report an action that nobody asked about: about three in four are right on the development video.
+# The other five are too rare: even above 0.95 most reports of picking up, putting down or using a door were false.
+LIMITS = {"sits down": 0.9, "stands up": 0.9, "uses a phone in the hand": 0.9, "talks to another person": 0.9,
+          "reads a document": 0.4}
+MOMENT_LIMIT = 0.5   # ... and to name the most likely action when somebody asks about one moment
+MIN_HEIGHT = 50  # pixels at WIDTH: smaller people are not judged
 ROOM = 1.5       # the square is this much larger than the person: things they reach for must be inside
 
 
@@ -70,16 +77,66 @@ class ActionRecogniser:
             raise FileNotFoundError(f"{weights} is missing: train it with scripts/train_actions.py.")
         self.network = Network(len(ACTIONS), weights=weights).cuda().eval()
 
-    def __call__(self, info, moments, batch=8):
-        """[moment, action] -> 0..1. ``moments`` as in ``closeups``."""
+    def __call__(self, info, moments, batch=8, together=48):
+        """[moment, action] -> 0..1. ``moments`` as in ``closeups``; in time order, frames are read only once."""
         import torch
 
         out = [np.zeros((0, len(ACTIONS)))]
-        for start in range(0, len(moments), batch):
-            pictures = torch.from_numpy(closeups(info, moments[start:start + batch]).copy()).cuda()
-            with torch.inference_mode(), torch.autocast("cuda", torch.bfloat16):
-                out.append(self.network(pictures).float().sigmoid().cpu().numpy())
+        for first in range(0, len(moments), together):
+            pictures = torch.from_numpy(closeups(info, moments[first:first + together]).copy())
+            for start in range(0, len(pictures), batch):
+                with torch.inference_mode(), torch.autocast("cuda", torch.bfloat16):
+                    out.append(self.network(pictures[start:start + batch].cuda()).float().sigmoid().cpu().numpy())
         return np.concatenate(out)
+
+
+def at_moment(recogniser, info, rows, t):
+    """The most likely of all ten actions at ``t``, or None. ``rows`` as in ``moments_of``, in video pixels."""
+    near = [r[:5] for r in rows if abs(r[0] - t) <= 3]
+    if not near or min(abs(r[0] - t) for r in near) > 1.5:
+        return None
+    sure = recogniser(info, [(t + d, near) for d in (-0.5, 0.0, 0.5)]).mean(axis=0)
+    return ACTIONS[int(np.argmax(sure))] if sure.max() >= MOMENT_LIMIT else None
+
+
+# -- from probabilities to a timeline ------------------------------------------------------
+
+def moments_of(rows, width, step=1.0):
+    """[(time, rows)] at which one person can be judged: ``rows`` [time, x1, y1, x2, y2, ...] in pixels of ``width``."""
+    rows, out, last = sorted(r[:5] for r in rows), [], -1e9
+    for row in rows:
+        if row[0] - last >= step - 0.01 and (row[4] - row[2]) * WIDTH / width >= MIN_HEIGHT:
+            out.append((row[0], [r for r in rows if abs(r[0] - row[0]) <= 3]))
+            last = row[0]
+    return out
+
+
+def timeline(times, probabilities, limits, gap=4.0, apart=3.0):
+    """[(start, end, action, how sure)] of one person, in time order.
+
+    ``times`` [n] about a second apart, ``probabilities`` [n, action], ``limits`` {action: least probability}; an action
+    without a limit is never reported. Short actions are the moments of highest probability, at least ``apart`` seconds
+    from each other; lasting ones are stretches of at least two moments, joined over gaps of up to ``gap`` seconds.
+    """
+    times, out = np.asarray(times, float), []
+    for action, limit in limits.items():
+        sure = np.asarray(probabilities, float)[:, ACTIONS.index(action)]
+        above = np.flatnonzero(sure >= limit)
+        if action in LASTING:
+            runs = []
+            for k in above:
+                if runs and times[k] - times[runs[-1][-1]] <= gap:
+                    runs[-1].append(k)
+                else:
+                    runs.append([k])
+            out += [(float(times[r[0]]), float(times[r[-1]]), action, float(sure[r].mean())) for r in runs if len(r) > 1]
+        else:
+            taken = []
+            for k in sorted(above, key=lambda k: -sure[k]):
+                if all(abs(times[k] - times[j]) >= apart for j in taken):
+                    taken.append(k)
+                    out.append((float(times[k]), float(times[k]), action, float(sure[k])))
+    return sorted(out)
 
 
 # -- the network ---------------------------------------------------------------------------

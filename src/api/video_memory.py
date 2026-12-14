@@ -6,6 +6,7 @@ right after upload, or on request for videos uploaded earlier.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 import re
 import threading
@@ -47,6 +48,13 @@ def _video(video_id):
         raise HTTPException(status_code=404, detail=str(exc))
 
 
+@lru_cache(maxsize=1)
+def get_actions():
+    from src.video_memory.build import _default_actions
+
+    return _default_actions()
+
+
 def models():
     """Share the API's models: SAM 3.1 with object history, CLIP and Qwen with the RAG pipeline."""
     from src.api.main import get_pipeline
@@ -61,7 +69,7 @@ def models():
             pipeline.vlm = VisionLanguageModel()
         return pipeline.vlm
 
-    return Models(segmenter=get_segmenter, vlm=vlm, clip=lambda: get_pipeline().encoder)
+    return Models(segmenter=get_segmenter, vlm=vlm, clip=lambda: get_pipeline().encoder, actions=get_actions)
 
 
 def memory_state(video_id, video_path):

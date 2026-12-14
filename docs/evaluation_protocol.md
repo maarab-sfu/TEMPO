@@ -171,3 +171,16 @@ Added on 2026-12-13 after counting the questions and before any result on these 
 - Second set, `actions_small`: the same videos and rules, `now` only, people 60 to 80 pixels tall (60 was the smallest in
   training). It shows whether the result holds on the other cameras and for small people. It is reported next to the main
   test and does not change the decision.
+
+Results of both sets were then seen: the recogniser passed. Added on 2026-12-13 before looking at anything below on the test
+videos:
+
+- The test gives four options; TEMPO itself has none. Two further measures, chosen on bus.G331 and run once on the six
+  test cameras:
+  - *Unasked:* which reported actions are right, and how many labelled ones are found, with the recogniser looking once
+    a second (`scripts/eval_action_timeline.py`). On bus.G331 picking up, putting down, the doors and talking on a phone
+    were mostly false alarms at every limit, so TEMPO never reports them unasked. Limits of the others: sits down,
+    stands up, uses a phone and talks to another person 0.9, reads a document 0.4 (75 to 77% right there).
+  - *Asked about a moment:* the first choice among all ten actions (`scripts/eval_action_moment.py`); on bus.G331 77%
+    right, and 82% when it is at least 50% sure, which is when TEMPO says it.
+- These do not change the decision above; they say how far it carries over to the app.

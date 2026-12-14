@@ -89,12 +89,20 @@ def _default_reid():
     return PersonReID()
 
 
+def _default_actions():
+    """The recogniser of short actions, or None if it was not trained on this computer: it is optional."""
+    from src.video_memory.actions import WEIGHTS, ActionRecogniser
+
+    return ActionRecogniser() if WEIGHTS.is_file() else None
+
+
 class Models:
     """Models created on first use. Pass instances or zero-argument factories."""
 
-    def __init__(self, segmenter=None, vlm=None, clip=None, reid=None):
+    def __init__(self, segmenter=None, vlm=None, clip=None, reid=None, actions=None):
         self._sources = {"segmenter": segmenter or _default_segmenter, "vlm": vlm or _default_vlm,
-                         "clip": clip or _default_clip, "reid": reid or _default_reid}
+                         "clip": clip or _default_clip, "reid": reid or _default_reid,
+                         "actions": actions or _default_actions}
         self._values = {}
 
     def get(self, name):

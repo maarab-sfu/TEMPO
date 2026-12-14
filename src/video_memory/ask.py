@@ -20,6 +20,7 @@ import numpy as np
 from src.object_history import video as videos
 from src.object_history.geometry import box_iou
 from src.object_history.scan import PERSON_WORDS, is_person_phrase
+from src.video_memory import actions
 from src.video_memory import colors as colours
 from src.video_memory import describe as text
 from src.video_memory import looks as details
@@ -115,6 +116,12 @@ def parse_time_range(question, duration):
             if end > start:
                 return start, end, question[match.start():match.end()]
     return None
+
+
+def asked_second(question):
+    """The second of "what does he do at 1:48?", or None."""
+    match = re.search(rf"\b(?:at|around|near|about) {MOMENT}", question.lower())
+    return _moment(_span(match, 0)) if match else None
 
 
 def _span(match, number):
@@ -703,7 +710,30 @@ def look_for_answer(memory, info, question, seed, window, vlm, run_dir, looks=48
     return answer, evidence
 
 
-def narrate_person(memory, info, question, phrase, seed, window, vlm, run_dir, max_moments=12):
+def _video_rows(memory, info, seed, window):
+    """[time, x1, y1, x2, y2] of one person in the pixels of the video itself."""
+    scale = info.width / memory.data["size"][0]
+    return [[r[0], *(v * scale for v in r[1:5])] for i in pieces_of(memory, seed, window) for r in memory.people[i]["track"]
+            if window[0] - 3 <= r[0] <= window[1] + 3]
+
+
+def seen_actions(memory, info, seed, window, recogniser, most=400):
+    """[(start, end, action, how sure)] of one person: sitting down, getting up, reading, using a phone, talking.
+
+    Looks once a second, or less often if the person is in view for longer than ``most`` seconds.
+    """
+    if recogniser is None:
+        return []
+    moments = [m for m in actions.moments_of(_video_rows(memory, info, seed, window), info.width) if window[0] <= m[0] <= window[1]]
+    if len(moments) > most:
+        moments = [moments[round(k)] for k in np.linspace(0, len(moments) - 1, most)]
+    if not moments:
+        return []
+    return actions.timeline([t for t, _ in moments], recogniser(info, moments), actions.LIMITS)
+
+
+def narrate_person(memory, info, question, phrase, seed, window, vlm, run_dir, max_moments=12, recogniser=None,
+                   max_actions=8):
     """A timeline of one person (one line per phase) and a short written answer."""
     size = tuple(memory.data["size"])
     group = pieces_of(memory, seed, window)
@@ -727,16 +757,33 @@ def narrate_person(memory, info, question, phrase, seed, window, vlm, run_dir, m
     for (start, end, number), count in zip(captioned, _looks_per_phase(captioned, max_moments)):
         edges = np.linspace(start, end, count + 1)
         moments += [(start, *_telling_moment(visible[number], a, b)) for a, b in zip(edges, edges[1:])]
-    images = dict(videos.iter_frames(info, sorted({info.frame_at(t) for _, t, _ in moments}), size))
-    evidence, views = [], []
+    # Sitting down and getting up are told by the phases; the recogniser adds them only where the phases say nothing.
+    changes = [b[0] for a, b in zip(spans, spans[1:]) if a[2] == b[2] and seated[a[0]] != seated[b[0]]]
+    done = [a for a in seen_actions(memory, info, seed, window, recogniser)
+            if a[2] not in ("sits down", "stands up") or all(abs(a[0] - t) > 10 for t in changes)]
+    asked, likely = asked_second(question), None
+    if recogniser is not None and asked is not None and window[0] <= asked <= window[1]:
+        likely = actions.at_moment(recogniser, info, _video_rows(memory, info, seed, (asked - 3, asked + 3)), asked)
+        if likely:  # this answers the question; what was found around that second would only repeat or contradict it
+            done = [a for a in done if a[2] in actions.LASTING or abs(a[0] - asked) > 3]
+            done.append((asked, asked, likely, 1.0))
+    pictured = []
+    for start, _, action, _ in sorted(sorted(done, key=lambda a: (a[0] != asked, a[2] in actions.LASTING, -a[3]))[:max_actions]):
+        row = min((r for s in visible for r in s["track"]), key=lambda r: abs(r[0] - start))
+        pictured.append((row[0], row[1:5], action))
+    images = dict(videos.iter_frames(info, sorted({info.frame_at(t) for t in [*(m[1] for m in moments),
+                                                                              *(p[0] for p in pictured)]}), size))
+    evidence, views, width = [], [], min(960, size[0])
+
+    def picture(name, image, box):
+        videos.write_jpeg(run_dir / name, videos.resize(text.boxed(image, box), (width, round(width * size[1] / size[0]))), 85)
+
     for number, (start, t, box) in enumerate(moments, start=1):
         image = images.get(info.frame_at(t))
         if image is None:
             continue
         name = f"moment_{number:02d}.jpg"
-        shown = text.boxed(image, box)
-        width = min(960, size[0])
-        videos.write_jpeg(run_dir / name, videos.resize(shown, (width, round(width * size[1] / size[0]))), 85)
+        picture(name, image, box)
         views.append(text.to_pil(context_view(image, box)))
         evidence.append({"t": round(t, 2), "time": text.clock(t), "person": memory.people[seed]["id"],
                          "box": [round(v, 1) for v in box], "image": name, "span": start})
@@ -751,8 +798,16 @@ def narrate_person(memory, info, question, phrase, seed, window, vlm, run_dir, m
     captions = {}
     for item in evidence:
         said = captions.setdefault(item["span"], [])
-        if item.get("caption") and item["caption"] not in [c for _, c in said]:
-            said.append((item["time"], item["caption"]))
+        if item.get("caption") and item["caption"] not in [c for _, _, c in said]:
+            said.append((item["t"], item["time"], item["caption"]))
+    for number, (t, box, action) in enumerate(pictured, start=1):
+        image = images.get(info.frame_at(t))
+        if image is not None:
+            name = f"action_{number:02d}.jpg"
+            picture(name, image, box)
+            evidence.append({"t": round(t, 2), "time": text.clock(t), "person": memory.people[seed]["id"],
+                             "box": [round(v, 1) for v in box], "image": name, "caption": action, "action": True})
+    evidence.sort(key=lambda e: e["t"])
 
     facts = []
     for position, (start, end, number) in enumerate(spans):
@@ -780,7 +835,12 @@ def narrate_person(memory, info, question, phrase, seed, window, vlm, run_dir, m
             parts.append("still in view" if end >= window[1] - 2
                          else f"leaves at the {stretch['leaves']} edge" if stretch["leaves"] else "then lost from view")
         line = f"{text.clock(start)}-{text.clock(end)}: {'; '.join(parts)}."
-        line += "".join(f" At {time}: {caption}" for time, caption in captions.get(start, []))
+        following = spans[position + 1][0] if position + 1 < len(spans) else math.inf
+        told = [(t, f" At {time}: {caption}") for t, time, caption in captions.get(start, [])]
+        told += [(a, f" At {text.clock(a)}: {what}." if what not in actions.LASTING or a == b else
+                  f" From {text.clock(a)} to {text.clock(b)}: {what}.")
+                 for a, b, what, _ in done if (start <= a or position == 0) and a < following]
+        line += "".join(words for _, words in sorted(told))
         facts.append(line)
         if end == stretch["last_seen"] and number + 1 < len(visible) and visible[number + 1]["first_seen"] - end >= 15:
             facts.append(f"{text.clock(end)}-{text.clock(visible[number + 1]['first_seen'])}: "
@@ -801,11 +861,13 @@ def narrate_person(memory, info, question, phrase, seed, window, vlm, run_dir, m
                   f"The person asked about ({label}) was tracked in these stretches:\n- " + "\n- ".join(facts)
                   + f"\nIn short: {ending}"
                   + "\n\nAnswer the question in two to five sentences, in time order, like someone who watched the "
-                    "video. Always say when they sit down, get up, come in or leave. Use only the timeline: do not "
+                    "video. Always say when they sit down, get up, come in or leave, and the actions given with a time. Use only the timeline: do not "
                     "add places, objects or actions it does not mention. Losing sight of the person for a while does not mean they left.")
         answer = whole_sentences(text.clean(vlm.answer_text(prompt, max_new_tokens=360), 2000))
     if not answer:
         answer = f"I found {label}. " + " ".join(facts)
+    if likely:
+        answer = f"At {text.clock(asked)} it looks like this person {likely}.\n\n{answer}"
     # The VLM's wording can blur when the person came and left; the tracked times are exact, so state them.
     return f"{answer}\n\n{ending}", [*facts, ending], evidence
 
@@ -951,7 +1013,8 @@ def _story(memory, info, question, phrase, seed, ranked, scores, verified, windo
     elif needs_a_look(question, phrase):
         answer, evidence = look_for_answer(memory, info, question, seed, window, models.get("vlm"), run_dir)
     if not answer or (not kinds and TELL_ALL.search(question)):
-        story, facts, moments = narrate_person(memory, info, question, phrase, seed, window, models.get("vlm"), run_dir)
+        story, facts, moments = narrate_person(memory, info, question, phrase, seed, window, models.get("vlm"), run_dir,
+                                               recogniser=models.get("actions"))
         answer = f"{answer}\n\n{story}" if answer else story
         evidence = sorted([*evidence, *moments], key=lambda e: e["t"])
     crop = _copy_crop(memory, seed, run_dir)
