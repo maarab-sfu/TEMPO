@@ -70,23 +70,33 @@ def closeups(info, moments):
 
 
 class ActionRecogniser:
-    """How sure the network is of each of ``ACTIONS`` around a moment."""
+    """How sure the network is of each of ``ACTIONS`` around a moment.
+
+    It is on the graphics card only while it looks: next to SAM 3.1 and Qwen, 16 GB would overflow, and then every
+    model becomes several times slower.
+    """
 
     def __init__(self, weights=WEIGHTS):
         if not Path(weights).is_file():
             raise FileNotFoundError(f"{weights} is missing: train it with scripts/train_actions.py.")
-        self.network = Network(len(ACTIONS), weights=weights).cuda().eval()
+        self.network = Network(len(ACTIONS), weights=weights).eval()
 
     def __call__(self, info, moments, batch=8, together=48):
         """[moment, action] -> 0..1. ``moments`` as in ``closeups``; in time order, frames are read only once."""
         import torch
 
         out = [np.zeros((0, len(ACTIONS)))]
-        for first in range(0, len(moments), together):
-            pictures = torch.from_numpy(closeups(info, moments[first:first + together]).copy())
-            for start in range(0, len(pictures), batch):
-                with torch.inference_mode(), torch.autocast("cuda", torch.bfloat16):
-                    out.append(self.network(pictures[start:start + batch].cuda()).float().sigmoid().cpu().numpy())
+        torch.cuda.empty_cache()
+        self.network.cuda()
+        try:
+            for first in range(0, len(moments), together):
+                pictures = torch.from_numpy(closeups(info, moments[first:first + together]).copy())
+                for start in range(0, len(pictures), batch):
+                    with torch.inference_mode(), torch.autocast("cuda", torch.bfloat16):
+                        out.append(self.network(pictures[start:start + batch].cuda()).float().sigmoid().cpu().numpy())
+        finally:
+            self.network.cpu()
+            torch.cuda.empty_cache()
         return np.concatenate(out)
 
 
