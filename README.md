@@ -234,7 +234,7 @@ python scripts/eval_action_timeline.py score --split actions
 
 ### Who is who
 
-39 people in the MEVA bus video below were labelled by hand (`data/benchmarks/identity_meva.json`). Every
+39 people in the MEVA bus video below were labelled from photo sheets by the AI assistant, not by a person (`data/benchmarks/identity_meva.json`). Every
 person counts the same, so a ten-second passer-by matters as much as somebody who sits there all day:
 `python scripts/eval_identity.py outputs/video_memory/<memory folder>`.
 
