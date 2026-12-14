@@ -53,7 +53,10 @@ class Sam31Segmenter:
         self.dtype = torch.bfloat16 if device == "cuda" and torch.cuda.is_bf16_supported() else torch.float32
         self.device = device
         self.resolution = resolution
-        model = make_sam_from_state_dict(str(checkpoint)).eval().to(device=device, dtype=self.dtype)
+        # mmap reads the 3.5 GB from disk as needed. Otherwise they are in RAM twice, more than Docker on Windows gets.
+        weights = torch.load(checkpoint, map_location="cpu", weights_only=True, mmap=True)
+        model = make_sam_from_state_dict(weights).eval().to(device=device, dtype=self.dtype)
+        del weights
         self.detector = model.get_detector_context()
         self.tracker = model.get_tracking_context()
         self.interactive = model.get_interactive_context()
