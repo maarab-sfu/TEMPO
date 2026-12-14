@@ -26,8 +26,19 @@ QUESTIONS = [
     {"group": "Follow one person", "kind": "person", "seek": 764, "q": "Does he come back?"},
     {"group": "Follow one person", "kind": "person", "seek": 750, "q": "Is he there at 12:30?"},
     {"group": "Follow one person", "kind": "person", "seek": 31, "q": "What does he do?",
-     "note": "The times come from tracking. A 3B model wrote the descriptions, and some are wrong: at 5:40 he is sitting, "
-             "but no phone is visible."},
+     "note": "The times come from tracking. A 3B model wrote the descriptions, and some are wrong: at 5:40 and 9:02 he is "
+             "sitting, but no phone is visible."},
+    # Chosen from MEVA's labels before any answer was seen; all of them are shown.
+    {"group": "Name a short action", "kind": "person", "seek": 157, "q": "What does he do at 2:40?",
+     "note": "Right: he takes a newspaper from the rack."},
+    {"group": "Name a short action", "kind": "person", "seek": 292, "q": "What does he do at 4:56?",
+     "note": "Right: he sits down on the bench."},
+    {"group": "Name a short action", "kind": "person", "seek": 768, "q": "What does he do at 12:52?",
+     "note": "The first line is right. The description below it is not: he does not sit down again, and the newspaper "
+             "belongs to the man behind him."},
+    {"group": "Name a short action", "kind": "person", "seek": 1208, "new": True,
+     "q": "What does the person in black with red and white striped track pants do at 20:11?",
+     "note": "Sitting down is right. TEMPO does not say that they first put a bag on the bench, and the book is a phone."},
     {"group": "Find somebody else", "kind": "person", "seek": 1211, "new": True,
      "q": "How long is the person in black with red and white striped track pants there?"},
     {"group": "Find somebody else", "kind": "person", "seek": 900, "new": True,
